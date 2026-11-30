@@ -20,36 +20,63 @@ class CompassFlow(BrowserCase):
     def test_schnellfoto_works_on_small_screen_and_offline(self):
         page = self.page
         page.set_viewport_size({"width": 320, "height": 740})
-        page.add_init_script("localStorage.setItem('tab', 't6')")
-        page.goto(self.url)
-        expect(page.locator("#t6")).to_be_visible()
-        expect(page.locator("#quick-setting")).to_have_text("Wahlrad: AUTO")
+        page.goto(self.url + "#s=portrait.tag.steh.bokeh.s50")
+        page.get_by_role("button", name="Schnellfoto").click()
+        compass_state = page.evaluate("localStorage.getItem('st')")
+        kind = page.get_by_role("combobox", name="Aufnahmeart")
+        bright = page.get_by_role("radio", name="Viel Licht")
+        dim = page.get_by_role("radio", name="Wenig Licht")
+        result = page.locator("#quick-setting")
+        hint = page.locator("#quick-check")
+        expect(kind).to_have_value("Landschaft")
+        expect(bright).to_be_checked()
+        expect(result).to_have_text("Wahlrad: AUTO")
         self.assertTrue(page.evaluate("""() => [...document.querySelectorAll('nav button')].every(button => {
           const label = button.lastElementChild.getBoundingClientRect();
           const bounds = button.getBoundingClientRect();
           return bounds.width >= 44 && label.left >= bounds.left && label.right <= bounds.right;
         })"""))
-        for label, setting in (
-            ("Bewegtes Porträt", "Wahlrad: S · Zeit: 1/250 s"),
-            ("Ruhiges Porträt", "Wahlrad: A · kleine Blendenzahl"),
-            ("Produkt", "Wahlrad: A · Blende: f/8"),
-            ("Gruppe", "Wahlrad: A · Blende: f/5,6"),
-            ("Landschaft", "Wahlrad: AUTO"),
-        ):
-            page.get_by_role("button", name=label, exact=True).click()
-            expect(page.locator("#quick-setting")).to_have_text(setting)
-            expect(page.get_by_role("button", name=label, exact=True)).to_have_attribute("aria-pressed", "true")
-        page.get_by_role("button", name="Bewegtes Porträt").focus()
-        page.keyboard.press("Enter")
-        expect(page.locator("#quick-setting")).to_contain_text("1/250 s")
+        cases = {
+            "Landschaft": ("AUTO", "AUTO"),
+            "Street Photography": ("1/500 s", "1/250 s"),
+            "Modelling / Fashion": ("f/5,6", "kleinste Blendenzahl"),
+            "Ruhiges Porträt": ("kleine Blendenzahl", "kleinste Blendenzahl"),
+            "Bewegtes Porträt": ("1/250 s", "1/125 s"),
+            "Gruppe": ("f/5,6", "f/5,6"),
+            "Produkt": ("f/8", "f/8"),
+            "Sport / Action": ("1/1000 s", "1/500 s"),
+            "Architektur": ("f/8", "kleinste Blendenzahl"),
+        }
+        expect(kind.locator("option")).to_have_count(len(cases))
+        bright_hints = {}
+        for label, (setting, _) in cases.items():
+            kind.select_option(label=label)
+            expect(bright).to_be_checked()
+            expect(result).to_contain_text(setting)
+            bright_hints[label] = hint.inner_text()
+        bright.focus()
+        page.keyboard.press("ArrowRight")
+        expect(dim).to_be_checked()
+        expect(kind).to_have_value("Architektur")
+        for label, (_, setting) in cases.items():
+            kind.select_option(label=label)
+            expect(dim).to_be_checked()
+            expect(result).to_contain_text(setting)
+            expect(hint).not_to_be_empty()
+            self.assertNotEqual(hint.inner_text(), bright_hints[label])
+        self.assertEqual(page.evaluate("localStorage.getItem('st')"), compass_state)
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
         page.wait_for_function("navigator.serviceWorker.controller !== null")
         self.context.set_offline(True)
         response = page.reload()
         self.assertTrue(response.ok and response.from_service_worker)
         expect(page.locator("#t6")).to_be_visible()
-        page.get_by_role("button", name="Produkt").click()
-        expect(page.locator("#quick-setting")).to_contain_text("f/8")
+        expect(bright).to_be_checked()
+        kind.focus()
+        page.keyboard.press("s")
+        expect(kind).to_have_value("Street Photography")
+        dim.check()
+        expect(result).to_contain_text("1/250 s")
         page.get_by_role("button", name="Mehr Hilfe im Kompass").click()
         expect(page.locator("#t1")).to_be_visible()
 

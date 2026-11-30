@@ -4,7 +4,9 @@ Stand 26. November 2026. Der Ausbau setzt auf dem dokumentierten Stand [83b1d4b]
 
 ## Schnellfoto-Erweiterung vom 30. November 2026
 
-Der neue Tab **Schnellfoto** zeigt kurze Startempfehlungen für Landschaft, bewegtes und ruhiges Porträt, Produkt und Gruppe. Er verwendet AUTO, A oder S und höchstens eine vorrangige Einstellung. Die Kompass-Auswahl und die übrigen Bereiche bleiben über ihre bisherigen Wege bedienbar. [Plan und Abnahme Q-01 bis Q-05](plans/004-schnellfoto-tab.md)
+In v14 bietet **Schnellfoto** neun Aufnahmearten und zwei Lichtstufen. Alle 18 Kombinationen, die Offline-Nutzung und der Wechsel von v13 auf v14 sind lokal in Chromium geprüft. [Plan und Abnahme Q-06 bis Q-08](plans/004-schnellfoto-tab.md)
+
+Mit v13 kam der Tab **Schnellfoto** hinzu. Er zeigte kurze Startempfehlungen für Landschaft, bewegtes und ruhiges Porträt, Produkt und Gruppe. Er verwendet AUTO, A oder S und höchstens eine vorrangige Einstellung. Die Kompass-Auswahl und die übrigen Bereiche bleiben über ihre bisherigen Wege bedienbar. [Plan und Abnahme Q-01 bis Q-05](plans/004-schnellfoto-tab.md)
 
 Die lokale Browserprüfung bestand aus drei Integrationsfällen einschließlich des neuen 320-Pixel- und Offline-Falls, 13 Stabilitätsfällen und neun PWA-Fällen. Dabei wurden die sechs Navigationsschaltflächen, Tastaturwahl, gespeicherter Bereich, Offline-Neustart und ältere App-Clients geprüft. Ein Gerätetest an der α6400 sowie die Prüfung der Produktionsseite stehen für diese Erweiterung aus.
 

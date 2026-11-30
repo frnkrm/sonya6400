@@ -2,6 +2,10 @@
 
 Hier stehen nachvollziehbare Änderungen am Projekt. Neue Einträge kommen nach oben; zukünftige Vorhaben stehen in der [Roadmap](docs/ROADMAP.md).
 
+## Schnellfoto mit Lichtwahl (v14)
+
+- Die Liste enthält jetzt auch Street Photography, Modelling / Fashion, Sport / Action und Architektur. Zu jeder Aufnahmeart lassen sich „Viel Licht“ und „Wenig Licht“ wählen. [Konzept und Abnahme](docs/plans/004-schnellfoto-tab.md)
+
 ## 30. November 2026 — Schnellfoto (v13)
 
 - Ein eigener Tab zeigt fünf kurze Empfehlungen für Landschaft, bewegtes und ruhiges Porträt, Produkt und Gruppe. Die Auswahl nennt AUTO, A oder S und höchstens eine vorrangige Einstellung. Eine knappe Voraussetzung erinnert an passende ISO- und Autofokuseinstellungen. [Plan und Abnahme](docs/plans/004-schnellfoto-tab.md)

@@ -31,6 +31,7 @@ Die native Windows-App und das Display der α6400 zeigten im Gerätetest überei
 | Kennungen | Umfang | Stand und Nachweis |
 | --- | --- | --- |
 | Q-01 bis Q-05 | Neuer Tab mit fünf direkten Kameraempfehlungen, fachlichen Grenzen und gezielter Abnahme | [Plan 004 und Ergebnis](plans/004-schnellfoto-tab.md), umgesetzt und lokal geprüft |
+| Q-06 bis Q-08 | Neun Aufnahmearten mit unabhängiger Lichtwahl und Offline-Abnahme | [Erweiterung in Plan 004](plans/004-schnellfoto-tab.md), umgesetzt und lokal geprüft |
 
 ## Ideenparkplatz
 

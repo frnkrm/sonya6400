@@ -23,7 +23,7 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 3. Bei Landschaft bestimmen unter anderem Wind, Stativ, Brennweite und Bildziel die Zeitstrategie. Bei den vier älteren Motiven fließen deren bisherigen Regeln in dieselbe Berechnung der tatsächlich empfohlenen Werte ein.
 4. Der Kompass rendert Werte und Bedienfolge. Die Teilen-Karte bezieht ihre Angaben aus derselben Empfehlung. Die gespeicherten Slot-Checklisten verwenden stabile IDs. Die Werkzeuge rechnen lokal mit den sichtbaren Eingaben.
 
-Der Schnellfoto-Tab `t6` zeigt fünf feste Startempfehlungen für AUTO, A und S. Seine Zielwahl verändert die Kompass-Auswahl nicht. Der Schalter „Mehr Hilfe im Kompass“ öffnet den bestehenden Bereich. Die Texte stehen direkt in [index.html](../index.html); die Tab-Navigation speichert den letzten Bereich mit dem vorhandenen Schlüssel `tab`.
+Im Schnellfoto-Tab `t6` bestimmt die Kombination aus Aufnahmeart und Lichtstufe die Empfehlung für AUTO, A oder S. Die native Auswahlliste und die zwei Radiofelder halten die Auswahl für die geöffnete Seite. Die Empfehlungstexte stehen direkt in [index.html](../index.html). Der vorhandene Schlüssel `tab` merkt sich den zuletzt geöffneten Bereich.
 
 Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefenrechnungen zählt die tatsächliche Brennweite. Die Bokeh-Anzeige drückt eine relative Wirkung bei angenommenem gleichem Motivabstand aus. Annahmen und Herstellerquellen dokumentiert die [Fachreferenz](research/sony-a6400-kamera-objektive.md).
 

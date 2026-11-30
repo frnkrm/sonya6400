@@ -25,6 +25,7 @@ V7 = "ca5aac4c0656b24458b711f2613e612b7e9165e3"
 V8 = "fa280c7b26e106c0f5b77591ac4a32f694f13316"
 V10 = "3d89c7285e766d092539a01ed93ab20ba4ddf41a"
 V11 = "8695e2230b308ee57f7568964eb1b64aa8646630"
+V13 = "f9b43efed486e8b576c8db4819d9255ccae90830"
 
 
 class Deploy(SimpleHTTPRequestHandler):
@@ -115,6 +116,25 @@ class OfflineAndUpdate(unittest.TestCase):
             self.assertIn(src, cached)
         self.tab.evaluate("async () => Promise.all((await caches.keys()).map(k => caches.delete(k)))")
         self.assertEqual(self.tab.reload().status, 503)
+
+    def test_v13_client_upgrades_to_schnellfoto_light_choice(self):
+        self.http.old_files = {
+            name: subprocess.check_output(["git", "show", f"{V13}:{name}"], cwd=ROOT)
+            for name in ("index.html", "sw.js")
+        }
+        self.http.legacy = True
+        self.open_app()
+        self.tab.get_by_role("button", name="Schnellfoto").click()
+        expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v13")
+        self.http.legacy = False
+        self.tab.evaluate("navigator.serviceWorker.ready.then(reg => reg.update()).then(() => true)")
+        expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", RELEASE)
+        self.http.offline = True
+        self.assertTrue(self.tab.reload().from_service_worker)
+        self.tab.get_by_role("button", name="Schnellfoto").click()
+        self.tab.get_by_label("Aufnahmeart").select_option(label="Modelling / Fashion")
+        self.tab.get_by_role("radio", name="Wenig Licht").check()
+        expect(self.tab.locator("#quick-setting")).to_contain_text("kleinste Blendenzahl")
 
     def test_v4_client_upgrades_to_offline_transfer_view(self):
         self.http.old_files = {

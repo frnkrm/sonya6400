@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-release" content="v13">
+<meta name="app-release" content="v14">
 <title>Sony α6400 Spickzettel: Einstellungen für Landschaft, Porträt und Street</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0e">
@@ -58,9 +58,15 @@ nav button.on{background:rgba(255,107,0,.16);color:var(--or2);font-weight:600}
  nav button{min-width:0;min-height:44px;flex-direction:row;gap:4px;padding:4px;font-size:.73rem}
  nav button .i{font-size:1.1rem}
 }
-.quick-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.quick-choices button{min-height:54px;text-align:left;background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:10px 12px}
-.quick-choices button[aria-pressed="true"]{border-color:var(--or);background:rgba(255,107,0,.16);color:var(--or2);font-weight:700}
+.quick-controls { display:grid; gap:16px; }
+.quick-controls label[for], .quick-controls legend { display:block; margin-bottom:6px; color:var(--mu); font-weight:600; }
+.quick-controls select { width:100%; min-height:48px; padding:8px 12px; border:1px solid var(--ln); border-radius:12px; color:var(--tx); background:var(--s1); font:inherit; color-scheme:dark; }
+.quick-controls fieldset { margin:0; border:0; padding:0; min-width:0; }
+.quick-light { display:flex; gap:8px; }
+.quick-light label { flex:1; display:flex; align-items:center; justify-content:center; gap:8px; min-height:46px; border:1px solid var(--ln); border-radius:12px; background:var(--s1); cursor:pointer; }
+.quick-light label:has(:checked) { color:var(--or2); border-color:var(--or); }
+.quick-light input { margin:0; accent-color:var(--or); }
+@media(min-width:580px){ .quick-controls { grid-template-columns:1fr 1fr; align-items:end; } }
 .quick-result{margin-top:16px;padding:18px;border:1px solid rgba(255,107,0,.35);border-radius:20px;background:var(--s1)}
 .quick-result strong{display:block;color:var(--or2);font-size:1.55rem;line-height:1.25}
 .quick-result p{margin:10px 0 0}
@@ -183,18 +189,24 @@ code{background:var(--s2);padding:1px 7px;border-radius:7px}
 
 <section class="tab" id="t6" aria-labelledby="quick-title">
 <h2 id="quick-title">Schnellfoto</h2>
-<div class="quick-choices" role="group" aria-label="Aufnahmeziel">
-<button type="button" data-quick="landscape" aria-pressed="true">Landschaft</button>
-<button type="button" data-quick="moving" aria-pressed="false">Bewegtes Porträt</button>
-<button type="button" data-quick="portrait" aria-pressed="false">Ruhiges Porträt</button>
-<button type="button" data-quick="product" aria-pressed="false">Produkt</button>
-<button type="button" data-quick="group" aria-pressed="false">Gruppe</button>
+<div class="quick-controls" id="quick-controls">
+  <div>
+    <label for="quick-kind">Aufnahmeart</label>
+    <select id="quick-kind"></select>
+  </div>
+  <fieldset>
+    <legend>Licht am Motiv</legend>
+    <div class="quick-light">
+      <label><input type="radio" name="quick-light" value="bright" checked> Viel Licht</label>
+      <label><input type="radio" name="quick-light" value="dim"> Wenig Licht</label>
+    </div>
+  </fieldset>
 </div>
 <div class="quick-result" role="status" aria-live="polite" aria-atomic="true">
-<strong id="quick-setting">Wahlrad: AUTO</strong>
-<p id="quick-check">Fokus auf die Landschaft legen und Bild prüfen.</p>
+<strong id="quick-setting"></strong>
+<p id="quick-check"></p>
 </div>
-<p class="quick-note">Startwerte für die α6400. ISO und Autofokus sollten für deine Aufnahme bereits passend eingestellt sein.</p>
+<p class="quick-note">Startwerte für Auto ISO und Autofokus. Fehlt die empfohlene Blende am Objektiv, wähle den nächsten verfügbaren Wert.</p>
 <button class="mini" id="quick-more" type="button">Mehr Hilfe im Kompass</button>
 </section>
 
@@ -297,20 +309,56 @@ function showTab(id){
 tabs.forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.t)})});
 
 /* ---------- Schnellfoto ---------- */
-const quickSettings={
- landscape:["Wahlrad: AUTO","Fokus auf die Landschaft legen und Bild prüfen."],
- moving:["Wahlrad: S · Zeit: 1/250 s","Helligkeit und Bewegungsschärfe am Foto prüfen."],
- portrait:["Wahlrad: A · kleine Blendenzahl","Auf das Auge fokussieren und die Schärfe prüfen."],
- product:["Wahlrad: A · Blende: f/8","Wichtige Produktteile auf Schärfe und Verwacklung prüfen."],
- group:["Wahlrad: A · Blende: f/5,6","Fokus und Schärfe der vorderen und hinteren Personen prüfen."]
+const quickSettings = {
+  "Landschaft": {
+    bright: ["Wahlrad: AUTO", "Lege den Fokus auf das Hauptmotiv in der Landschaft."],
+    dim: ["Wahlrad: AUTO", "Stütze die Kamera auf, damit ruhende Details auch bei langer Belichtung scharf bleiben."]
+  },
+  "Street Photography": {
+    bright: ["Wahlrad: S · Zeit: 1/500 s", "Löse mitten im Schritt aus, um die Bewegung festzuhalten."],
+    dim: ["Wahlrad: S · Zeit: 1/250 s", "Warte, bis die Person ins Licht eines Schaufensters oder einer Laterne tritt."]
+  },
+  "Modelling / Fashion": {
+    bright: ["Wahlrad: A · Blende: f/5,6", "Prüfe, ob das vordere Auge und die wichtigen Details des Outfits scharf sind."],
+    dim: ["Wahlrad: A · kleinste Blendenzahl", "Lass das Model die Pose kurz halten und fokussiere auf das nähere Auge."]
+  },
+  "Ruhiges Porträt": {
+    bright: ["Wahlrad: A · kleine Blendenzahl", "Lege den Fokus auf das nähere Auge."],
+    dim: ["Wahlrad: A · kleinste Blendenzahl", "Drehe das Gesicht zur Lichtquelle, damit die Augen gut zu erkennen sind."]
+  },
+  "Bewegtes Porträt": {
+    bright: ["Wahlrad: S · Zeit: 1/250 s", "Prüfe beim ersten Bild, ob das Gesicht im Gehen scharf bleibt."],
+    dim: ["Wahlrad: S · Zeit: 1/125 s", "Erwische einen langsamen Moment, etwa die Pause zwischen zwei Schritten."]
+  },
+  "Gruppe": {
+    bright: ["Wahlrad: A · Blende: f/5,6", "Prüfe nach der Aufnahme die Gesichter in der vorderen und hinteren Reihe."],
+    dim: ["Wahlrad: A · Blende: f/5,6", "Stelle die Gruppe nah an ein Fenster oder eine andere große Lichtquelle."]
+  },
+  "Produkt": {
+    bright: ["Wahlrad: A · Blende: f/8", "Prüfe, ob die wichtigen Details vorne und hinten scharf sind."],
+    dim: ["Wahlrad: A · Blende: f/8", "Lege die Kamera für die längere Belichtung auf eine feste Unterlage."]
+  },
+  "Sport / Action": {
+    bright: ["Wahlrad: S · Zeit: 1/1000 s", "Prüfe an Händen oder Füßen, ob die Bewegung eingefroren ist."],
+    dim: ["Wahlrad: S · Zeit: 1/500 s", "Fotografiere im hellsten Bereich, damit schnelle Bewegungen gut belichtet werden."]
+  },
+  "Architektur": {
+    bright: ["Wahlrad: A · Blende: f/8", "Halte die Kamera gerade, damit senkrechte Gebäudekanten gerade bleiben."],
+    dim: ["Wahlrad: A · kleinste Blendenzahl", "Stütze die Kamera beim Fotografieren aus der Hand an einer Wand ab."]
+  }
 };
-document.querySelectorAll("[data-quick]").forEach(function(button){
- button.addEventListener("click",function(){
-  document.querySelectorAll("[data-quick]").forEach(function(choice){choice.setAttribute("aria-pressed",String(choice===button))});
-  $("quick-setting").textContent=quickSettings[button.dataset.quick][0];
-  $("quick-check").textContent=quickSettings[button.dataset.quick][1];
- });
-});
+const quickKind = $("quick-kind");
+for (const kind of Object.keys(quickSettings)) {
+  quickKind.add(new Option(kind));
+}
+function renderQuickSetting() {
+  const light = $("quick-controls").querySelector("input:checked").value;
+  const [setting, hint] = quickSettings[quickKind.value][light];
+  $("quick-setting").textContent = setting;
+  $("quick-check").textContent = hint;
+}
+$("quick-controls").addEventListener("change", renderQuickSetting);
+renderQuickSetting();
 $("quick-more").addEventListener("click",function(){showTab("t1")});
 
 /* ---------- Kompass-Daten ---------- */

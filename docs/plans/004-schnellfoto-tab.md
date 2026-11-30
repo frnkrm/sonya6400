@@ -4,10 +4,36 @@
 
 - **Status:** Erledigt. Lokal im Browser geprüft.
 - **Erstellt / umgesetzt:** 30. November 2026
-- **Roadmap-Punkt:** Q-01 bis Q-05 in der [Roadmap](../ROADMAP.md)
+- **Roadmap-Punkt:** Q-01 bis Q-08 in der [Roadmap](../ROADMAP.md)
 - **Ausgangscommit:** `15968bbe2067a1d3fb8968d605cdc34bed51a68e`
 
-## Problem und Ziel
+## Erweiterung um Aufnahmearten und Licht (v14)
+
+**Umgesetzt und lokal geprüft.** Unter „Aufnahmeart“ öffnet sich eine kompakte Auswahlliste. Daneben beziehungsweise darunter steht die einzige Zusatzwahl mit „Viel Licht“ und „Wenig Licht“. Der Einstieg bleibt Landschaft bei viel Licht. Beim Wechsel der Aufnahmeart gilt die gewählte Lichtstufe weiter und umgekehrt. Beide Werte gelten für die geöffnete Seite.
+
+| Aufnahmeart | Viel Licht | Wenig Licht |
+| --- | --- | --- |
+| Landschaft | AUTO | AUTO, Kamera abstützen |
+| Street Photography | S, 1/500 s für Bewegung | S, 1/250 s für gehende Menschen |
+| Modelling / Fashion | A, f/5,6 für Pose und Outfit | A, kleinste verfügbare Blendenzahl für eine gehaltene Pose |
+| Ruhiges Porträt | A, kleine Blendenzahl | A, kleinste verfügbare Blendenzahl |
+| Bewegtes Porträt | S, 1/250 s | S, 1/125 s für langsame Bewegung |
+| Gruppe | A, f/5,6 | A, f/5,6 für mehrere Personen, Gruppe zum Licht drehen |
+| Produkt | A, f/8 | A, f/8 für Details in der Tiefe, Kamera auflegen |
+| Sport / Action | S, 1/1000 s | S, 1/500 s als Kompromiss |
+| Architektur | A, f/8 | A, kleinste verfügbare Blendenzahl aus der Hand |
+
+Modelling meint hier ein posiertes Shooting bei vorhandenem Licht. Eine kurze Zeit hilft bei Bewegung. Bei halb so langer Belichtungszeit fällt bei gleicher Blende eine Lichtstufe weg. Die α6400 wählt in S die Blende und in A die Zeit. Bei knapper Beleuchtung kann in S die Aufnahme zu dunkel oder in A die Zeit aus der Hand zu lang werden. Produkt und Gruppe behalten ihre Blende für die Schärfentiefe. Die Zahlen sind fotografische Startwerte. Die hinterlegten Herstellerhinweise und die Bewegungsstufen im Kompass bilden die fachliche Grundlage. [Fachreferenz](../research/sony-a6400-kamera-objektive.md) · [Sony zur Zeitwahl mit Auto ISO](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264687.html) · [Kompass-Empfehlungen](../../legacy.js)
+
+1. **Q-06** Die neun Aufnahmearten als beschriftete Liste und die Lichtstufen als zwei unmittelbar erreichbare Alternativen in Schnellfoto ergänzen.
+2. **Q-07** Pro Kombination einen Modus mit höchstens einem Wert und einem kurzen Praxishinweis ausgeben. Die Berechnung braucht ausschließlich die beiden lokalen Eingaben.
+3. **Q-08** Alle 18 Kombinationen, Wechsel in beiden Richtungen, Bedienung per Tastatur, 320-Pixel-Ansicht und Offline-Nutzung prüfen. Den Übergang von v13 auf v14 mit einem bestehenden Client testen.
+
+**Ergebnis für v14.** In Chromium bestanden alle 18 Kombinationen bei 320 Pixeln Breite, darunter der Wechsel der Aufnahmeart mit bereits gewähltem „Wenig Licht“. Die Tastatur bedient beide Eingaben. Nach dem Offline-Neustart lassen sich Liste und Lichtwahl erneut verwenden. Ein bestehender v13-Client erhielt v14 und zeigte die neue Empfehlung auch offline. Für diesen Stand bestanden die drei Integrationsfälle und der gezielte Updatefall. Die Startwerte beruhen auf der Fachreferenz und fotografischer Ableitung. Der direkte Abruf der Sony-Hilfe ergab HTTP 403. Praktische Kameraaufnahmen stehen aus. [Browserprüfung](../../tests/integration.py) · [Updateprüfung](../../tests/pwa.py)
+
+## Ausgangskonzept (v13)
+
+### Problem und Ziel
 
 Der [Kompass](../../index.html) bietet sechs Schnellstarts, verlangt danach aber die Arbeit mit Motiv, Licht, Bewegung, Look und gegebenenfalls Objektiv sowie den Blick auf eine ausführliche Bedienfolge. Die [Slots](../../index.html) sind für gespeicherte Einstellungen gedacht. Für ein spontanes Foto fehlt eine kurze, direkt am Moduswahlrad umsetzbare Empfehlung.
 
@@ -69,7 +95,7 @@ Betroffen sind [index.html](../../index.html) für Navigation, Tab und Zielwahl 
 | Q-04 | Mit Tastatur und 320-Pixel-Mobilbildschirm bedienen; Seite offline neu öffnen | Sechs Navigationsziele bleiben lesbar und berührbar; Auswahl, Fokus und Inhalte bleiben erreichbar | lokal bestanden |
 | Q-05 | Alte `tab`-Werte und alle bisherigen Tabs öffnen | Vorhandene Navigation, gespeicherte Auswahl und Funktionen arbeiten weiter | lokal bestanden |
 
-## Ergebnis und Prüfgrenze
+## Ergebnis und Prüfgrenze für v13
 
 Der Tab und die Auswahl stehen in [index.html](../../index.html). Der neue `t6`-Wert läuft über die vorhandene Tab-Speicherung. Die App-Marke und der [Service Worker](../../sw.js) verwenden v13. Die fünf Ziele verändern weder `st` noch das Einstellungslink-Format.
 

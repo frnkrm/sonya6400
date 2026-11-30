@@ -7,7 +7,7 @@ Eine deutschsprachige Web-App mit Kamera-Empfehlungen für Landschaft, Porträt,
 ## Was die App bietet
 
 - **Kompass:** Blende, Belichtungszeit, ISO, Fokus und Bedienfolge passend zur ausgewählten Situation.
-- **Schnellfoto:** Direkt zu AUTO, A oder S mit höchstens einer vorrangigen Einstellung für Landschaft, Porträt, Produkt oder Gruppe.
+- **Schnellfoto:** Wähle eine von neun Aufnahmearten, etwa Street Photography oder Modelling / Fashion, und dazu „Viel Licht“ oder „Wenig Licht“. Du erhältst den Kameramodus und höchstens eine Einstellung.
 - **9 Objektivprofile** und ein anpassbarer Kamera-Bag.
 - **6 Schnellstart-Presets** sowie freie Auswahl von Motiv, Licht, Bewegung und Look.
 - **6 Bereiche:** Kompass, Schnellfoto, Slots, Tasten, Wissen und Lightroom.
@@ -65,7 +65,7 @@ Dann **[http://localhost:8080/](http://localhost:8080/)** öffnen. Datei bearbei
 | [Erster Plan: Stabilisierung](docs/plans/001-stabilisierung.md) | Konkretes erstes Arbeitspaket mit Abnahmekriterien |
 | [Plan 002: Landschaft und Kamerafunktionen](docs/plans/002-landschaft-und-kamerafunktionen.md) | Anforderungen und Abnahmekriterien für die 26 Punkte K-01 bis K-26 |
 | [Plan 003: Kameraverbindung und Presetübertragung](docs/plans/003-kameraverbindung-und-presettransfer.md) | C-01 bis C-08: Übertragungsprofil, USB-Adapter, Rücklesung, Oberfläche und Abnahme |
-| [Plan 004: Schnellfoto-Tab](docs/plans/004-schnellfoto-tab.md) | Umgesetzte direkte Kameraempfehlungen und Abnahme Q-01 bis Q-05 |
+| [Plan 004: Schnellfoto-Tab](docs/plans/004-schnellfoto-tab.md) | Umgesetzte direkte Kameraempfehlungen und Abnahme Q-01 bis Q-08 |
 | [Kamera- und Objektivrecherche](docs/research/sony-a6400-kamera-objektive.md) | Herstellerdaten, Aufnahmebeispiele, Grenzen und Quellen |
 | [Verbindung und Presettransfer](docs/research/sony-a6400-verbindung-und-presettransfer.md) | Belegte Sony-/Community-Wege und offene Hardwareprüfungen H-01 bis H-10 |
 | [Ursprünglicher Implementierungsauftrag](docs/CODEX-AUFTRAG.md) | Ausgangsauftrag der USB-Erweiterung |
