@@ -17,6 +17,42 @@ class CompassFlow(BrowserCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
+    def test_schnellfoto_works_on_small_screen_and_offline(self):
+        page = self.page
+        page.set_viewport_size({"width": 320, "height": 740})
+        page.add_init_script("localStorage.setItem('tab', 't6')")
+        page.goto(self.url)
+        expect(page.locator("#t6")).to_be_visible()
+        expect(page.locator("#quick-setting")).to_have_text("Wahlrad: AUTO")
+        self.assertTrue(page.evaluate("""() => [...document.querySelectorAll('nav button')].every(button => {
+          const label = button.lastElementChild.getBoundingClientRect();
+          const bounds = button.getBoundingClientRect();
+          return bounds.width >= 44 && label.left >= bounds.left && label.right <= bounds.right;
+        })"""))
+        for label, setting in (
+            ("Bewegtes Porträt", "Wahlrad: S · Zeit: 1/250 s"),
+            ("Ruhiges Porträt", "Wahlrad: A · kleine Blendenzahl"),
+            ("Produkt", "Wahlrad: A · Blende: f/8"),
+            ("Gruppe", "Wahlrad: A · Blende: f/5,6"),
+            ("Landschaft", "Wahlrad: AUTO"),
+        ):
+            page.get_by_role("button", name=label, exact=True).click()
+            expect(page.locator("#quick-setting")).to_have_text(setting)
+            expect(page.get_by_role("button", name=label, exact=True)).to_have_attribute("aria-pressed", "true")
+        page.get_by_role("button", name="Bewegtes Porträt").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#quick-setting")).to_contain_text("1/250 s")
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        self.context.set_offline(True)
+        response = page.reload()
+        self.assertTrue(response.ok and response.from_service_worker)
+        expect(page.locator("#t6")).to_be_visible()
+        page.get_by_role("button", name="Produkt").click()
+        expect(page.locator("#quick-setting")).to_contain_text("f/8")
+        page.get_by_role("button", name="Mehr Hilfe im Kompass").click()
+        expect(page.locator("#t1")).to_be_visible()
+
     def test_slot_uses_current_compass_and_preserves_checks(self):
         page = self.page
         page.goto(self.url + "#s=gruppe.nacht.geh.bokeh.t210&mm=210")

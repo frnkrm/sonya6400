@@ -2,6 +2,12 @@
 
 Stand 26. November 2026. Der Ausbau setzt auf dem dokumentierten Stand [83b1d4b](https://github.com/frnkrm/sonya6400/commit/83b1d4b29d70f95ce4b56254d9b8dc89539fb7ce) auf. Die Anforderungen und Einzelnachweise stehen in [Plan 001](plans/001-stabilisierung.md) und [Plan 002](plans/002-landschaft-und-kamerafunktionen.md).
 
+## Schnellfoto-Erweiterung vom 30. November 2026
+
+Der neue Tab **Schnellfoto** zeigt kurze Startempfehlungen für Landschaft, bewegtes und ruhiges Porträt, Produkt und Gruppe. Er verwendet AUTO, A oder S und höchstens eine vorrangige Einstellung. Die Kompass-Auswahl und die übrigen Bereiche bleiben über ihre bisherigen Wege bedienbar. [Plan und Abnahme Q-01 bis Q-05](plans/004-schnellfoto-tab.md)
+
+Die lokale Browserprüfung bestand aus drei Integrationsfällen einschließlich des neuen 320-Pixel- und Offline-Falls, 13 Stabilitätsfällen und neun PWA-Fällen. Dabei wurden die sechs Navigationsschaltflächen, Tastaturwahl, gespeicherter Bereich, Offline-Neustart und ältere App-Clients geprüft. Ein Gerätetest an der α6400 sowie die Prüfung der Produktionsseite stehen für diese Erweiterung aus.
+
 ## Technische Befunde
 
 | ID | Fehler im Ausgangsstand | Korrektur und zugehöriger Prüfpfad |

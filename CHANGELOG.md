@@ -2,6 +2,11 @@
 
 Hier stehen nachvollziehbare Änderungen am Projekt. Neue Einträge kommen nach oben; zukünftige Vorhaben stehen in der [Roadmap](docs/ROADMAP.md).
 
+## 30. November 2026 — Schnellfoto (v13)
+
+- Ein eigener Tab zeigt fünf kurze Empfehlungen für Landschaft, bewegtes und ruhiges Porträt, Produkt und Gruppe. Die Auswahl nennt AUTO, A oder S und höchstens eine vorrangige Einstellung. Eine knappe Voraussetzung erinnert an passende ISO- und Autofokuseinstellungen. [Plan und Abnahme](docs/plans/004-schnellfoto-tab.md)
+- Die Navigation unterstützt sechs Bereiche und den neuen gespeicherten Tabwert `t6`. Die Offline-Version wurde auf v13 erhöht. Drei Integrations-, 13 Stabilitäts- und neun PWA-Browserfälle bestanden lokal.
+
 ## Native Profilübertragung unter Windows (v12)
 
 - Die lokale Windows-App liest jetzt ISO, Blende und Zeit für eine gemeinsame Vorschau. Nach einem Klick auf **Einstellungen übertragen** versucht sie die schreibbaren Profilwerte einzustellen und zeigt für jedes Feld die Rücklesung. An der ILCE-6400 bestätigten Kompass und Kameradisplay nach der automatischen Übertragung des M-Profils ISO Auto, f/3,5 und 1/125 s. Windows-Einzeltests und gphoto2 über WSL sind weiterhin separat erreichbar. [Einrichtung und Gerätetest](docs/WINDOWS-USB.md#ein-profil-mit-windows-übertragen)

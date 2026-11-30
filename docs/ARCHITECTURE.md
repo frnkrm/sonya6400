@@ -6,7 +6,7 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 
 | Datei | Verantwortung |
 | --- | --- |
-| [index.html](../index.html) | Fünf Bereiche, sechs Schnellstarts, Bag, Speicher, Dialoge, Teilen, Wetter und Verknüpfung der Module |
+| [index.html](../index.html) | Sechs Bereiche einschließlich Schnellfoto, sechs Kompass-Schnellstarts, Bag, Speicher, Dialoge, Teilen, Wetter und Verknüpfung der Module |
 | [legacy.js](../legacy.js) | Ausgangsempfehlungen für Porträt, Gruppe, Street und City |
 | [camera.js](../camera.js) | Neun konkrete Objektivprofile, gültige Brennweiten und Blenden, Landschaftsszenarien und gemeinsame Ableitung der Empfehlung |
 | [guide-ui.js](../guide-ui.js), [guide.css](../guide.css) | Brennweite, situationsabhängige Landschaftseingaben, Begründungen und Aufnahmecheckliste |
@@ -23,6 +23,8 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 3. Bei Landschaft bestimmen unter anderem Wind, Stativ, Brennweite und Bildziel die Zeitstrategie. Bei den vier älteren Motiven fließen deren bisherigen Regeln in dieselbe Berechnung der tatsächlich empfohlenen Werte ein.
 4. Der Kompass rendert Werte und Bedienfolge. Die Teilen-Karte bezieht ihre Angaben aus derselben Empfehlung. Die gespeicherten Slot-Checklisten verwenden stabile IDs. Die Werkzeuge rechnen lokal mit den sichtbaren Eingaben.
 
+Der Schnellfoto-Tab `t6` zeigt fünf feste Startempfehlungen für AUTO, A und S. Seine Zielwahl verändert die Kompass-Auswahl nicht. Der Schalter „Mehr Hilfe im Kompass“ öffnet den bestehenden Bereich. Die Texte stehen direkt in [index.html](../index.html); die Tab-Navigation speichert den letzten Bereich mit dem vorhandenen Schlüssel `tab`.
+
 Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefenrechnungen zählt die tatsächliche Brennweite. Die Bokeh-Anzeige drückt eine relative Wirkung bei angenommenem gleichem Motivabstand aus. Annahmen und Herstellerquellen dokumentiert die [Fachreferenz](research/sony-a6400-kamera-objektive.md).
 
 ## Gespeicherte Auswahl und Links
@@ -31,7 +33,7 @@ Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefen
 | --- | --- |
 | `st` | Auswahl im Kompass als JSON, mit geprüften Standardwerten für fehlende Felder |
 | `bag` | JSON-Liste der Objektiv-IDs |
-| `tab` | Zuletzt geöffneter Bereich von `t1` bis `t5` |
+| `tab` | Zuletzt geöffneter Bereich `t1` bis `t6`; bisherige Werte bleiben gültig |
 | `ck0_0` bis `ck4_3` | 20 Haken in den fünf ursprünglichen Slot-Karten |
 
 `st` speichert unter anderem Motiv, Licht, Bewegung, Look und Objektiv. Für frühere Daten ergänzt die Normalisierung die kurze Brennweite des aktiven Objektivs, RAW, Handaufnahme, ruhige Berge und Fokus auf die Ferne. Bei einem Zoom wird die manuelle Brennweite auf den Modellbereich begrenzt. Die neue situative Aufnahmecheckliste gehört zur gerade gewählten Einstellung und ist von den dauerhaft gespeicherten Slot-Haken unabhängig.

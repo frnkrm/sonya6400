@@ -1,6 +1,6 @@
 # Roadmap
 
-Stand 25. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
+Stand 30. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
@@ -25,6 +25,12 @@ Stand 25. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Er
 | H-01 bis H-10 | Erkennung, tatsächliche Schreibbarkeit, Persistenz, MR und ergänzende Möglichkeiten an einer α6400 | [Offenes Hardwareprotokoll](plans/003-kameraverbindung-und-presettransfer.md#hardwareprotokoll) |
 
 Die native Windows-App und das Display der α6400 zeigten im Gerätetest übereinstimmend feste ISO 400. Nach dem einzelnen WPD-Schritt von 400 auf 500 zeigte das Display ISO 500, die sofortige Rücklesung von v9 noch ISO 400. Die separate Windows-Lesung bestätigte ISO 500. Mit v10 stimmten die automatische Rücklesung und die Anzeige der α6400 nach dem ISO-Schritt auf 500 überein. Im v11-Blendentest bestätigten Kompass und Display f/9 nach dem Schritt ab f/8. Im separaten Zeittest von 1/125 s auf 1/160 s bestätigten Rücklesung und Display ebenfalls den Zielwert. Damit sind die drei nativen Windows-Einzelschritte aus H-02 geprüft. Für den separaten WSL-Weg ist am getesteten Setup der Timeout bei PTP OpenSession reproduziert. Für H-06 blieben ISO 500, f/9 und 1/160 s nach USB-Trennung und Neustart am Display erhalten. Mit v12 ist auch die native Übertragung des importierten M-Profils an der α6400 geprüft. Rücklesung und Display bestätigten ISO Auto, f/3,5 und 1/125 s. Der manuelle MR-Test wurde übersprungen. [Blendentest](WINDOWS-USB.md#zuerst-die-blende-testen) · [Zeittest](WINDOWS-USB.md#belichtungszeit-separat-testen)
+
+## Schnellfoto
+
+| Kennungen | Umfang | Stand und Nachweis |
+| --- | --- | --- |
+| Q-01 bis Q-05 | Neuer Tab mit fünf direkten Kameraempfehlungen, fachlichen Grenzen und gezielter Abnahme | [Plan 004 und Ergebnis](plans/004-schnellfoto-tab.md), umgesetzt und lokal geprüft |
 
 ## Ideenparkplatz
 

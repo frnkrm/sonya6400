@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-release" content="v12">
+<meta name="app-release" content="v13">
 <title>Sony α6400 Spickzettel: Einstellungen für Landschaft, Porträt und Street</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b0e">
@@ -52,6 +52,20 @@ nav{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bo
 nav button{flex:1;background:none;border:0;border-radius:20px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mu);font-size:.68rem;min-height:56px;transition:background .2s}
 nav button .i{font-size:1.3rem;line-height:1.15}
 nav button.on{background:rgba(255,107,0,.16);color:var(--or2);font-weight:600}
+@media(max-width:360px){
+ body{padding-bottom:calc(120px + env(safe-area-inset-bottom,0))}
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px}
+ nav button{min-width:0;min-height:44px;flex-direction:row;gap:4px;padding:4px;font-size:.73rem}
+ nav button .i{font-size:1.1rem}
+}
+.quick-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.quick-choices button{min-height:54px;text-align:left;background:var(--s1);border:1px solid var(--ln);border-radius:16px;padding:10px 12px}
+.quick-choices button[aria-pressed="true"]{border-color:var(--or);background:rgba(255,107,0,.16);color:var(--or2);font-weight:700}
+.quick-result{margin-top:16px;padding:18px;border:1px solid rgba(255,107,0,.35);border-radius:20px;background:var(--s1)}
+.quick-result strong{display:block;color:var(--or2);font-size:1.55rem;line-height:1.25}
+.quick-result p{margin:10px 0 0}
+.quick-note{color:var(--mu);font-size:.87rem;line-height:1.4}
+#quick-more{min-height:44px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--s2);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;font-size:.93rem;min-height:48px;transition:transform .1s}
 .chip:active{transform:scale(.96)}
@@ -167,6 +181,23 @@ code{background:var(--s2);padding:1px 7px;border-radius:7px}
 <div id="photo-tools"></div>
 </section>
 
+<section class="tab" id="t6" aria-labelledby="quick-title">
+<h2 id="quick-title">Schnellfoto</h2>
+<div class="quick-choices" role="group" aria-label="Aufnahmeziel">
+<button type="button" data-quick="landscape" aria-pressed="true">Landschaft</button>
+<button type="button" data-quick="moving" aria-pressed="false">Bewegtes Porträt</button>
+<button type="button" data-quick="portrait" aria-pressed="false">Ruhiges Porträt</button>
+<button type="button" data-quick="product" aria-pressed="false">Produkt</button>
+<button type="button" data-quick="group" aria-pressed="false">Gruppe</button>
+</div>
+<div class="quick-result" role="status" aria-live="polite" aria-atomic="true">
+<strong id="quick-setting">Wahlrad: AUTO</strong>
+<p id="quick-check">Fokus auf die Landschaft legen und Bild prüfen.</p>
+</div>
+<p class="quick-note">Startwerte für die α6400. ISO und Autofokus sollten für deine Aufnahme bereits passend eingestellt sein.</p>
+<button class="mini" id="quick-more" type="button">Mehr Hilfe im Kompass</button>
+</section>
+
 <section class="tab" id="t2">
 <h2>5-Slot Setup</h2>
 <p style="color:var(--mu);margin:0">Vorschläge für drei interne und zwei Karten-Speicherplätze. Die Werte berücksichtigen dein Objektiv und die eingestellte Brennweite. Beim aktiven Speicherplatz siehst du die aktuelle Kompass-Einstellung.</p>
@@ -219,6 +250,7 @@ code{background:var(--s2);padding:1px 7px;border-radius:7px}
 <div class="md" id="md" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="mdt" tabindex="-1"><div class="gr"></div><h3 id="mdt"></h3><div id="mdb"></div><button class="chip on" id="mdx" type="button"><span>Fertig</span></button></div></div>
 <nav id="nav" aria-label="Hauptnavigation">
 <button data-t="t1" class="on"><span class="i" aria-hidden="true">⚡</span><span>Kompass</span></button>
+<button data-t="t6" aria-label="Schnellfoto"><span class="i" aria-hidden="true">📷</span><span>Schnell</span></button>
 <button data-t="t2"><span class="i" aria-hidden="true">💾</span><span>Slots</span></button>
 <button data-t="t3"><span class="i" aria-hidden="true">🎛️</span><span>Tasten</span></button>
 <button data-t="t4"><span class="i" aria-hidden="true">💡</span><span>Wissen</span></button>
@@ -263,6 +295,23 @@ function showTab(id){
  if(viewingLink)history.replaceState({tab:id,hash:location.hash},"");
 }
 tabs.forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.t)})});
+
+/* ---------- Schnellfoto ---------- */
+const quickSettings={
+ landscape:["Wahlrad: AUTO","Fokus auf die Landschaft legen und Bild prüfen."],
+ moving:["Wahlrad: S · Zeit: 1/250 s","Helligkeit und Bewegungsschärfe am Foto prüfen."],
+ portrait:["Wahlrad: A · kleine Blendenzahl","Auf das Auge fokussieren und die Schärfe prüfen."],
+ product:["Wahlrad: A · Blende: f/8","Wichtige Produktteile auf Schärfe und Verwacklung prüfen."],
+ group:["Wahlrad: A · Blende: f/5,6","Fokus und Schärfe der vorderen und hinteren Personen prüfen."]
+};
+document.querySelectorAll("[data-quick]").forEach(function(button){
+ button.addEventListener("click",function(){
+  document.querySelectorAll("[data-quick]").forEach(function(choice){choice.setAttribute("aria-pressed",String(choice===button))});
+  $("quick-setting").textContent=quickSettings[button.dataset.quick][0];
+  $("quick-check").textContent=quickSettings[button.dataset.quick][1];
+ });
+});
+$("quick-more").addEventListener("click",function(){showTab("t1")});
 
 /* ---------- Kompass-Daten ---------- */
 var LENS = LegacyCompass.profiles;
