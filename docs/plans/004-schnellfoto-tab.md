@@ -1,5 +1,7 @@
 # Plan 004 — Schnellfoto-Tab
 
+Die Schnellfoto-Fassungen v13 und v14 sind hier als Projektgeschichte dokumentiert. Ab v15 bündelt die [Slotwahl aus Plan 005](005-slot-refactoring.md) die Aufnahmearten.
+
 ## Eckdaten
 
 - **Status:** Erledigt. Lokal im Browser geprüft.

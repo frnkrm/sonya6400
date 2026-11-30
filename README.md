@@ -1,20 +1,21 @@
 # Sony α6400 Spickzettel
 
-Eine deutschsprachige Web-App mit Kamera-Empfehlungen für Landschaft, Porträt, Street, Gruppenfotos und City Lights.
+Ein deutschsprachiger Spickzettel fürs Fotografieren mit der Sony α6400. Wähle dein Motiv und rufe die angezeigte Nummer am Moduswahlrad unter **MR** ab.
 
-**[Website öffnen](https://sonyalpha6400.frnkrm.com/)** · **[Repository](https://github.com/frnkrm/sonya6400)** · **[Entwicklungsstand](docs/STATUS.md)**
+**[Website](https://sonyalpha6400.frnkrm.com/)** · **[Lokaler Entwicklungsstand](docs/STATUS.md)** · **[Refactoringplan und offene Aufgaben](docs/plans/005-slot-refactoring.md)**
 
-## Was die App bietet
+## Fotografieren mit Slots
 
-- **Kompass:** Blende, Belichtungszeit, ISO, Fokus und Bedienfolge passend zur ausgewählten Situation.
-- **Schnellfoto:** Wähle eine von neun Aufnahmearten, etwa Street Photography oder Modelling / Fashion, und dazu „Viel Licht“ oder „Wenig Licht“. Du erhältst den Kameramodus und höchstens eine Einstellung.
-- **9 Objektivprofile** und ein anpassbarer Kamera-Bag.
-- **6 Schnellstart-Presets** sowie freie Auswahl von Motiv, Licht, Bewegung und Look.
-- **6 Bereiche:** Kompass, Schnellfoto, Slots, Tasten, Wissen und Lightroom.
-- Gespeicherte Auswahl und Checklisten im Browser.
-- Lichtvorschlag anhand Standort und Wetter; bei Ausfällen eine Uhrzeitschätzung.
-- Teilbare Einstellungslinks und eine als PNG speicherbare Karte.
-- Installation als Web-App und Offline-Nutzung nach erfolgreichem Laden der benötigten Dateien.
+| Auf der Kamera | Auf der eingerichteten Speicherkarte |
+| --- | --- |
+| **1** Alltag und Straße | **M1** Gruppe |
+| **2** Porträt und Mode | **M2** Neon und Stadt bei Nacht |
+| **3** Porträt bei wenig Licht | **M3** Landschaft, Architektur und Produkt |
+| | **M4** Sport und Action |
+
+Vergleiche beim ersten Abruf die angezeigten Werte mit deiner Kamera. Nach deiner Bestätigung zeigt die Website nur die Einstellungen, die für das gewählte Bild geändert werden müssen. Passt der Abruf bereits, erscheint **„Bereit zum Fotografieren“**. Bei einer anderen Karte oder einer geänderten Belegung kannst du die Bestätigung pro Speicherplatz aufheben. Die Bestätigung gilt für den Browser, in dem du sie gegeben hast.
+
+Für Spezialfälle bietet der **Kompass** neun Objektivprofile, freie Einstellungen und Fotorechner. Unter **Nachschlagen** findest du Hilfe zu Tasten, typischen Aufnahmeproblemen und Lightroom. Einstellungslinks, PNG-Karten und die installierbare Offline-Fassung stehen weiterhin zur Verfügung.
 
 ## Die α6400 unter Windows per USB testen
 
@@ -24,20 +25,20 @@ Beim Gerätetest mit v10 bestätigten die automatische Rücklesung und die α640
 
 ## Eine Empfehlung an die Kamera übertragen
 
-Wähle zuerst dein Motiv und die Aufnahmebedingungen. Die optionale Verbindung zeigt, welche Werte für ISO, Blende und Belichtungszeit im gewählten Modus übertragen werden können. Die Rückmeldung nennt den pro Feld zurückgelesenen Wert. Fokus, Stabilisierung und weitere manuelle Schritte bleiben im Kompass sichtbar.
+Wähle nach der Slotwahl **Im Kompass öffnen**. Du kannst dein Motiv auch direkt im Kompass zusammenstellen. Die optionale Verbindung zeigt, welche Werte für ISO, Blende und Belichtungszeit im gewählten Modus übertragen werden können. Die Rückmeldung nennt den pro Feld zurückgelesenen Wert. Fokus, Stabilisierung und weitere manuelle Schritte bleiben im Kompass sichtbar.
 
 Öffne im Kompass **Kameraverbindung & Profil** und wähle **Empfehlung als JSON speichern**. Öffne die lokale Anwendung auf dem Rechner am USB-Kabel, wähle **Profil aus Datei laden** und verbinde deine α6400 im USB-Modus **PC-Fernbedienung**. Stelle die Verbindung in der Oberfläche auf **USB am Computer** und lies die Istwerte ein. Prüfe die Vorschau und klicke auf **Einstellungen übertragen**. Zum Ausprobieren ohne Kamera gibt es eine gekennzeichnete Simulation. Beim Test des Windows-Profils unter v12 bestätigten Kompass und Kameradisplay nach der Übertragung im Modus M alle drei Zielwerte: ISO Auto, f/3,5 und 1/125 s. [Lokale Einrichtung](docs/DEVELOPMENT.md#lokale-usb-anwendung) · [Hardwareprotokoll](docs/plans/003-kameraverbindung-und-presettransfer.md#hardwareprotokoll)
 
 ## Eine Landschaftsaufnahme vorbereiten
 
-Wähle im Kompass **Landschaft**, dein Objektiv und die aktuelle Brennweite. Für bewegte Blätter kannst du Wind angeben. Bei einem Wasserfall entscheidest du, ob das Wasser weich oder eingefroren erscheinen soll. Der Kompass zeigt die dazugehörigen Startwerte und führt dich durch die Kontrolle am Probebild.
+Wähle **M3** für eine Landschaft. Für einen Wasserfall, Wind oder einen Sternenhimmel öffne die freien Einstellungen im Kompass und wähle dein Objektiv und die aktuelle Brennweite. Für bewegte Blätter kannst du Wind angeben. Bei einem Wasserfall entscheidest du, ob das Wasser weich oder eingefroren erscheinen soll. Der Kompass zeigt die dazugehörigen Startwerte und führt dich durch die Kontrolle am Probebild.
 
 Zu den aufklappbaren Hilfen gehören ND-Filter, Intervallaufnahmen, Langzeitbelichtung und Schärfentiefe. Bei einem misslungenen Foto hilft die Fehlerdiagnose, den nächsten Versuch zu planen. Modellgrenzen und Herstellerquellen stehen in der [Fachreferenz](docs/research/sony-a6400-kamera-objektive.md).
 
 ## Technischer Stand
 
 - Statische Website mit **HTML, CSS und JavaScript**, aus Netlify nach GitHub exportiert.
-- Der Kompass startet in [index.html](index.html). Die zuständigen Regel- und Oberflächenmodule beschreibt die [Architektur](docs/ARCHITECTURE.md).
+- Die Slotwahl startet in [index.html](index.html). Die zuständigen Regel- und Oberflächenmodule beschreibt die [Architektur](docs/ARCHITECTURE.md).
 - Der Browser lädt die Projektdateien direkt. Python 3 genügt für den lokalen Webserver.
 - Einstellungen bleiben lokal im Browser. Für die Wetterfunktion werden nach Standortfreigabe gerundete Koordinaten an Open-Meteo gesendet.
 - Bekannte technische Befunde und noch nicht geprüfte fachliche Aussagen stehen in [STATUS](docs/STATUS.md).
@@ -60,6 +61,8 @@ Dann **[http://localhost:8080/](http://localhost:8080/)** öffnen. Datei bearbei
 
 | Datei | Wofür? |
 | --- | --- |
+| [Plan 005 · Slot-Refactoring](docs/plans/005-slot-refactoring.md) | Slotbelegung, Ergebnisse und priorisierte Folgearbeiten für Web, Hardware und spätere Clients |
+| [Slotprüfung](docs/research/sony-a6400-slotpruefung.md) | Speicherabruf, Modellgrenzen und Quellen für die sieben Vorschläge |
 | [STATUS](docs/STATUS.md) | Bestandsaufnahme, konkrete Befunde und Grenzen der bisherigen Prüfung |
 | [ROADMAP](docs/ROADMAP.md) | Arbeitsstand, Prüfgrenzen und Ideen für spätere Vorhaben |
 | [Erster Plan: Stabilisierung](docs/plans/001-stabilisierung.md) | Konkretes erstes Arbeitspaket mit Abnahmekriterien |

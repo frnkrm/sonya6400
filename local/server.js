@@ -23,9 +23,10 @@ const MIME = {
 const PUBLIC = new Set([
   "index.html", "manifest.webmanifest", "sw.js", "apple-touch-icon.png", "og-image.png",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-  "camera.js", "legacy.js", "guide-ui.js", "guide.css", "photo-tools.js", "photo-tools.css",
+  "lens-catalog.js", "legacy.js", "camera.js", "slot-guide.js", "slot-ui.js", "slot-ui.css",
+  "app.js", "app.css", "guide-ui.js", "guide.css", "photo-calculations.js", "photo-tools.js", "photo-tools.css",
   "transfer-profile.js", "transfer-engine.js", "transfer-ui.js", "transfer.css",
-  "docs/research/sony-a6400-kamera-objektive.md"
+  "docs/research/sony-a6400-kamera-objektive.md", "docs/research/sony-a6400-slotpruefung.md"
 ]);
 
 function fail(code, message, status) {

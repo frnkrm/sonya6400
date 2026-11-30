@@ -32,6 +32,7 @@ const TransferUI = (() => {
   let root;
   let recommendation;
   let recommendationKey;
+  let usesSlotGuide = false;
   let imported;
   let disabledProfile = false;
   let snapshot;
@@ -161,7 +162,7 @@ const TransferUI = (() => {
 
   function describeProfile() {
     const p = profile();
-    el("hand").hidden = !p;
+    el("hand").hidden = !p || (usesSlotGuide && !imported);
     if (!p) {
       el("profile").textContent = "Profil ungültig. Eine passende Datei laden oder die aktuelle Empfehlung wählen.";
       return;
@@ -173,6 +174,7 @@ const TransferUI = (() => {
     el("profile").textContent = [origin, "Modus " + p.mode, CameraGuide.profiles[p.lens].model + " bei " +
       fmt(p.focalMm) + " mm (manuelle Angabe)", value("aperture", p.aperture), iso, shutter].join(" · ");
 
+    if (el("hand").hidden) return;
     const steps = [
       "Moduswahlrad auf " + p.mode + " stellen. Objektiv und " + fmt(p.focalMm) + " mm an der Kamera prüfen.",
       "Blende " + value("aperture", p.aperture) + " und " + iso + " einstellen."
@@ -570,10 +572,15 @@ const TransferUI = (() => {
     }
   }
 
-  function render(container, next) {
+  function render(container, next, fromSlot = false) {
     if (!root) init(container);
     const key = JSON.stringify(next);
-    if (key === recommendationKey) return;
+    const contextChanged = usesSlotGuide !== fromSlot;
+    usesSlotGuide = fromSlot;
+    if (key === recommendationKey) {
+      if (contextChanged) describeProfile();
+      return;
+    }
     const first = !recommendation;
     recommendation = next;
     recommendationKey = key;

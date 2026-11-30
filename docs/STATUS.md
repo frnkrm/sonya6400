@@ -1,6 +1,19 @@
 # Projektstand
 
-Stand 26. November 2026. Der Ausbau setzt auf dem dokumentierten Stand [83b1d4b](https://github.com/frnkrm/sonya6400/commit/83b1d4b29d70f95ce4b56254d9b8dc89539fb7ce) auf. Die Anforderungen und Einzelnachweise stehen in [Plan 001](plans/001-stabilisierung.md) und [Plan 002](plans/002-landschaft-und-kamerafunktionen.md).
+Stand 30. November 2026. Die bisherigen Ergebnisprotokolle stehen unten in zeitlicher Folge.
+
+## Lokale Arbeitsfassung v15
+
+Die Slotwahl löst die beiden bisherigen Schnellwege ab. Die sieben Vorschläge decken die Aufnahmearten aus v14 ab, wobei die ersten fünf ihre bisherige Nummer behalten. Für das Urteil „Bereit zum Fotografieren“ zählt die ausdrücklich bestätigte Belegung des jeweiligen Slots. Die Geräteversuche früherer Versionen haben die persönliche MR-Belegung nicht ermittelt. Ein physischer Abruf inklusive Kartenwechsel, ein Test auf realen Mobilgeräten und die Produktionsprüfung sind offen. [Plan und Aufgabenliste](plans/005-slot-refactoring.md) · [Herstellerprüfung](research/sony-a6400-slotpruefung.md)
+
+| Prüfung für v15 | Beobachtung |
+| --- | --- |
+| JavaScript-Regeln, Profilimport, Übertragung und lokaler Dienst | 80 von 80 Node-Tests bestanden. Die Slotfälle prüfen unter anderem alle angebotenen Varianten an beiden Brennweitenenden der neun Objektive, beschädigte Bestätigungen und den Unterschied zwischen Ändern und Prüfen. |
+| Chromium und PWA | 48 von 48 Browserfällen bestanden. Geprüft sind unter anderem die Migration aus v14, ältere installierte Clients, blockierter Speicher, Tastaturfokus, Slotlinks, PNG, der JSON-Export und die USB-Oberfläche mit simuliertem Gerät. |
+| Mobile Darstellung | Bei 390 × 800 Pixeln sind alle sieben Motive ohne Scrollen sichtbar. Bei 320 Pixeln Breite und doppelter Grundschrift bleiben die geprüften Ansichten einschließlich der aufgeklappten Einrichtung innerhalb des Bildschirms. |
+| Lokaler USB-Webserver | Seine echte statische Auslieferung im Browser geladen, den Service Worker aktiviert und offline aus M4 ein Profil mit fester 1/1000 s exportiert. Bei diesem Versuch wurde keine Kamera angeschlossen. |
+
+Die Browserprüfungen liefen in Chromium 156 mit Playwright 1.62. Safari/WebKit, System-Teilen auf einem Telefon und die Aufnahme an einer realen Kamera gehören zur praktischen Folgeabnahme. [Prüfbefehle](DEVELOPMENT.md) · [Aufgaben und Abnahmekriterien](plans/005-slot-refactoring.md)
 
 ## Schnellfoto-Erweiterung vom 30. November 2026
 

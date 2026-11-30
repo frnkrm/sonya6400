@@ -6,7 +6,7 @@ Diese Hinweise gelten für das gesamte Projekt. Konkrete aktuelle Nutzeraufträg
 
 1. [README](README.md), [Bestandsaufnahme](docs/STATUS.md) und [Architektur](docs/ARCHITECTURE.md) lesen.
 2. Die betroffenen Quelldateien im aktuellen Branch prüfen; Dokumentation kann hinter dem Code liegen.
-3. Passende Punkte in [ROADMAP](docs/ROADMAP.md), [Plan 001](docs/plans/001-stabilisierung.md), [Plan 002](docs/plans/002-landschaft-und-kamerafunktionen.md) und [Plan 003](docs/plans/003-kameraverbindung-und-presettransfer.md) beachten. Bereits abgenommene Arbeit anhand des aktuellen Codes erhalten; nicht erneut aufbauen.
+3. Passende Punkte in [ROADMAP](docs/ROADMAP.md), [Plan 001](docs/plans/001-stabilisierung.md), [Plan 002](docs/plans/002-landschaft-und-kamerafunktionen.md), [Plan 003](docs/plans/003-kameraverbindung-und-presettransfer.md) und [Plan 005](docs/plans/005-slot-refactoring.md) beachten. Bereits abgenommene Arbeit anhand des aktuellen Codes erhalten; nicht erneut aufbauen.
 4. Nur den beauftragten Umfang umsetzen. Ein dokumentierter Vorschlag ist kein Auftrag zur sofortigen Implementierung.
 
 ## Technischer Rahmen
@@ -21,11 +21,11 @@ Diese Hinweise gelten für das gesamte Projekt. Konkrete aktuelle Nutzeraufträg
 ## Bestehende Schnittstellen erhalten
 
 - DOM-IDs, Objektiv-IDs und Auswahlwerte werden an mehreren Stellen verwendet.
-- `localStorage`: `st`, `bag`, `tab` sowie `ck0_0` bis `ck4_3`.
-- Einstellungslinks: `#s=<motiv>.<licht>.<bew>.<look>.<lens>`.
+- `localStorage`: `st`, `bag`, `tab`, die frühen Checklistenwerte `ck0_0` bis `ck4_3` und die bestätigte Basis je Slot. Aktuelle Schlüssel und Linkfelder stehen in der [Architektur](docs/ARCHITECTURE.md#gespeicherte-auswahl-und-links).
+- Einstellungslinks: `#s=<motiv>.<licht>.<bew>.<look>.<lens>` mit optionalen Zusatzfeldern. Bei einem Slotlink gehört die Slot-ID zum Aufnahmeziel. Eine persönliche Kamerabestätigung wird nur lokal gespeichert.
 - Gespeicherte Werte und Linkparameter als ungeprüfte Eingaben behandeln. Erlaubte Werte über eigene Objekteigenschaften beziehungsweise explizite Wertemengen prüfen.
 - Bei Umbenennungen oder Formatänderungen vorhandene Links und gespeicherte Daten kompatibel übernehmen oder eine nachvollziehbare Migration ergänzen.
-- Nach Änderungen an Kameraempfehlungen Kompass, Bedienfolge, Slots, Wissenstexte und geteilte PNG-Karten auf Übereinstimmung prüfen.
+- Nach Änderungen an Kameraempfehlungen Slotabruf, freie Einstellungen, Handgriffe, Wissen, PNG-Karte und JSON-Transfer auf Übereinstimmung prüfen. Die [Slotprüfung](docs/research/sony-a6400-slotpruefung.md) nennt bestätigte Gerätefunktionen und fotografische Startwerte.
 - Neue Objektivprofile gegen alle betroffenen Motive, Lichtklassen und Blendenregeln prüfen.
 
 ## Fachliche Inhalte und Oberfläche

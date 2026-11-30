@@ -42,6 +42,20 @@ const profile = {
   aperture: 8, iso: {kind: "fixed", value: 100}, shutter: {kind: "fixed", seconds: 1}
 };
 
+test("Die lokale USB-Oberfläche liefert alle im HTML eingebundenen App-Dateien", async t => {
+  const {origin} = await setup(t);
+  const page = await fetch(origin);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  const files = Array.from(html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g), match => match[1]);
+  assert.ok(files.includes("slot-guide.js"));
+  for (const file of files) {
+    const response = await fetch(new URL(file, origin));
+    assert.equal(response.status, 200, file);
+    assert.match(response.headers.get("content-type"), file.endsWith(".js") ? /javascript/ : /text\/css/);
+  }
+});
+
 test("Kamerasitzung verlangt lokale Adresse, Ursprung und gültige Sitzung", async t => {
   const {origin, session, post, writes} = await setup(t);
   assert.equal((await fetch(origin + "/local/server.js")).status, 404);

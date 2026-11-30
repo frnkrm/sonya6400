@@ -4,6 +4,7 @@ Stand 30. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Er
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| UX-01 bis UX-07 | Slotwahl, Einrichtungsabgleich, gemeinsame Daten und etappenweiser Umbau des Gesamtprojekts | [Plan 005 mit offenen Aufgaben und Abnahme](plans/005-slot-refactoring.md) |
 | F-01, F-03, F-04, F-05 | Zustand, Einstellungslinks, Wetter und Tastatur | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
 | F-02, F-06, F-07 | Offline-Einstieg, Cache-Installation und Clientwechsel | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
 | K-01 bis K-09 | Landschaft, Wind, Stativ, Nah-Fern-Fokus, Wasser, Sonne, Schnee und Sterne | [Plan 002](plans/002-landschaft-und-kamerafunktionen.md) |
@@ -26,7 +27,9 @@ Stand 30. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Er
 
 Die native Windows-App und das Display der α6400 zeigten im Gerätetest übereinstimmend feste ISO 400. Nach dem einzelnen WPD-Schritt von 400 auf 500 zeigte das Display ISO 500, die sofortige Rücklesung von v9 noch ISO 400. Die separate Windows-Lesung bestätigte ISO 500. Mit v10 stimmten die automatische Rücklesung und die Anzeige der α6400 nach dem ISO-Schritt auf 500 überein. Im v11-Blendentest bestätigten Kompass und Display f/9 nach dem Schritt ab f/8. Im separaten Zeittest von 1/125 s auf 1/160 s bestätigten Rücklesung und Display ebenfalls den Zielwert. Damit sind die drei nativen Windows-Einzelschritte aus H-02 geprüft. Für den separaten WSL-Weg ist am getesteten Setup der Timeout bei PTP OpenSession reproduziert. Für H-06 blieben ISO 500, f/9 und 1/160 s nach USB-Trennung und Neustart am Display erhalten. Mit v12 ist auch die native Übertragung des importierten M-Profils an der α6400 geprüft. Rücklesung und Display bestätigten ISO Auto, f/3,5 und 1/125 s. Der manuelle MR-Test wurde übersprungen. [Blendentest](WINDOWS-USB.md#zuerst-die-blende-testen) · [Zeittest](WINDOWS-USB.md#belichtungszeit-separat-testen)
 
-## Schnellfoto
+## Schnellfoto in v13 und v14
+
+In v15 übernehmen die sieben Slots die Aufnahmearten dieses früheren Reiters. Die folgende Tabelle dokumentiert den Ausgangsstand. [Aktueller Einstieg](plans/005-slot-refactoring.md)
 
 | Kennungen | Umfang | Stand und Nachweis |
 | --- | --- | --- |

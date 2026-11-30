@@ -2,6 +2,12 @@
 
 Hier stehen nachvollziehbare Änderungen am Projekt. Neue Einträge kommen nach oben; zukünftige Vorhaben stehen in der [Roadmap](docs/ROADMAP.md).
 
+## Slotwahl und Profilabgleich (v15, lokaler Stand)
+
+- Die Website beginnt mit sieben Motiven samt Kameraspeicher. Die fünf bisherigen Zuordnungen bleiben erhalten. M3 deckt Landschaft, Architektur und Produkt ab, M4 schnelle Bewegung. Der frühere Schnellfoto-Reiter und die sechs separaten Schnellstarts gehen in dieser Auswahl auf.
+- Ein einmaliger Abgleich merkt sich konkrete Werte pro Slot. Beim nächsten Abruf zeigt die Website die Abweichungen zur gewünschten Aufnahme. Kameratipps und weiterführende Einstellungen lassen sich bei Bedarf öffnen.
+- Der gemeinsame Objektivkatalog, die Slotregeln und die Fotorechner sind ohne Browser verwendbar. Die statische Oberfläche und der lokale USB-Dienst verwenden dieselben Dateien. [Umsetzung und nächste Etappen](docs/plans/005-slot-refactoring.md) · [Herstellerprüfung](docs/research/sony-a6400-slotpruefung.md)
+
 ## Schnellfoto mit Lichtwahl (v14)
 
 - Die Liste enthält jetzt auch Street Photography, Modelling / Fashion, Sport / Action und Architektur. Zu jeder Aufnahmeart lassen sich „Viel Licht“ und „Wenig Licht“ wählen. [Konzept und Abnahme](docs/plans/004-schnellfoto-tab.md)

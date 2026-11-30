@@ -125,6 +125,8 @@ class TransferFlow(BrowserCase):
 
     def open_panel(self, url):
         self.page.goto(url)
+        if not self.page.locator("#t1").is_visible():
+            self.page.get_by_role("button", name="Kompass", exact=True).click()
         summary = self.page.locator("#transfer-panel > summary")
         summary.focus()
         summary.press("Enter")
@@ -235,6 +237,7 @@ class TransferFlow(BrowserCase):
         transport.select_option("windows")
         expect(apply).to_be_disabled()
         read.click()
+        expect(apply).to_be_enabled()
         delayed = []
         page.route("**/api/apply", lambda route: delayed.append(route))
         with page.expect_request("**/api/apply"):

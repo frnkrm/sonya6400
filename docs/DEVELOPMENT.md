@@ -1,6 +1,6 @@
 # Entwicklung und Veröffentlichung
 
-Stand: 25.11.2026 · Ausgangscode: `678e440489266b9fb514d9688f4d0f66c5a5543e`.
+Stand 30. November 2026 · Arbeitsfassung v15.
 
 Zurück zum [Überblick](../README.md) · [Architektur](ARCHITECTURE.md) · [Befunde](STATUS.md) · [Roadmap](ROADMAP.md)
 
@@ -44,7 +44,7 @@ node --test tests/*.test.js
 python3 -m unittest discover -s tests -p '*.py' -v
 ```
 
-Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Für die Update-Tests braucht der Checkout die Git-Objekte `678e440489266b9fb514d9688f4d0f66c5a5543e` (v3), `1aa7cd744d18c9460127836e7d678ce6670a92ee` (v4), `3449a1f2819b8b1b97279861746efd06050038bf` (v5), `5dc338e8f7a0cafb90ef61425ff5d0590369dece` (v6), `ca5aac4c0656b24458b711f2613e612b7e9165e3` (v7), `fa280c7b26e106c0f5b77591ac4a32f694f13316` (v8), `3d89c7285e766d092539a01ed93ab20ba4ddf41a` (v10) und `8695e2230b308ee57f7568964eb1b64aa8646630` (v11). Bei einer flachen Kopie die Historie bis zu diesen Commits ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
+Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Die in [pwa.py](../tests/pwa.py) benannten historischen Git-Objekte müssen lokal verfügbar sein. Dazu gehören v12 (`66724917d205f1fb9574835feed96cf32b3ae6f3`), v13 (`f9b43efed486e8b576c8db4819d9255ccae90830`) und v14 (`25a5594e375894191ae4f7c69388ac293b643008`). Bei einer flachen Kopie die Historie bis zum ältesten Prüffall v3 ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
 
 Auf einem Entwicklungsrechner ohne Playwright kann eine virtuelle Python-Umgebung außerhalb des Repositorys verwendet werden:
 
@@ -97,8 +97,10 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 
 ### Grundfunktionen und Empfehlungen
 
-- [ ] Alle fünf Bereiche öffnen; der aktive Bereich ist erkennbar und wird nach Neuladen wiederhergestellt.
-- [ ] Alle sechs Schnellstarts prüfen: Auswahl, Empfehlung und Anleitung passen zusammen.
+- [ ] In einem frischen Profil einen der sieben Slots wählen. Die Abgleichhilfe erklärt Abruf und Ersteinrichtung.
+- [ ] Eine konkrete Variante bestätigen, danach dieselbe und eine abweichende Aufnahme prüfen. Bei passender Belegung ist die Änderungsliste leer. Ein anderes Objektiv, eine andere Karte und eine aufgehobene Bestätigung getrennt prüfen.
+- [ ] Einen Slotlink in einem frischen Profil öffnen und die Werte mit PNG und JSON im Kompass vergleichen. Der Empfänger führt seinen eigenen Abgleich durch.
+- [ ] Vom früheren Tab `t6` zur Slotwahl wechseln. Alte Links, Bag und frühere Haken in vorhandenen Browserprofilen prüfen.
 - [ ] Motiv, Licht, Bewegung, Look und Objektiv einzeln ändern; keine JavaScript-Fehler oder leeren Werte.
 - [ ] Besonders prüfen: dunkles Gruppenfoto, bewegte Personen, City/Sweetspot als Stativmodus und lichtschwaches Teleobjektiv.
 - [ ] Werte in Hauptansicht, Schrittfolge und geteiltem Bild stimmen überein.
@@ -107,7 +109,7 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 
 - [ ] Bag bearbeiten; mindestens ein Objektiv bleibt ausgewählt.
 - [ ] Das aktuell verwendete Objektiv ausblenden; die App wechselt nachvollziehbar zu einem verfügbaren Objektiv.
-- [ ] Auswahl und Checklisten nach Neuladen prüfen; „Alle Haken zurücksetzen“ betrifft die Checklisten.
+- [ ] Auswahl, frühere Haken und bestätigte Basis je Slot nach Neuladen prüfen. Das Aufheben einer Bestätigung betrifft nur diesen Slot.
 - [ ] In einem getrennten Testprofil blockierten Speicher und ungültige gespeicherte Auswahlwerte testen.
 - [ ] Erwartete Wiederherstellung bei automatischer Lichtmessung prüfen: Die Messung darf eine bewusste neue Auswahl nicht überraschend überschreiben.
 
@@ -123,7 +125,7 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 
 - [ ] Standort ablehnen; verständliche Uhrzeitschätzung und weiterhin bedienbare manuelle Lichtauswahl.
 - [ ] Mit freigegebenem oder simuliertem Standort Wetterabruf prüfen; Netzwerkfehler ebenfalls testen.
-- [ ] Während einer langsamen Wetterabfrage manuell Licht wählen; Verhalten auf unbeabsichtigtes Überschreiben prüfen.
+- [ ] Während einer langsamen Wetterabfrage manuell Licht wählen oder einen Slot öffnen. Die verspätete Antwort darf die Auswahl nicht überschreiben.
 - [ ] App einmal vollständig online öffnen, Service-Worker-Aktivierung prüfen, dann offline neu laden.
 - [ ] Offline Navigation, Empfehlungen, Checklisten und Bildexport prüfen; aktuelles Wetter benötigt Netzwerk.
 - [ ] Vor dem Offline-Test eine fehlende URL öffnen; der App-Cache darf dadurch nicht durch eine Fehlerseite ersetzt werden.

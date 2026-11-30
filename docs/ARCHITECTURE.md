@@ -6,9 +6,12 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 
 | Datei | Verantwortung |
 | --- | --- |
-| [index.html](../index.html) | Sechs Bereiche einschließlich Schnellfoto, sechs Kompass-Schnellstarts, Bag, Speicher, Dialoge, Teilen, Wetter und Verknüpfung der Module |
-| [legacy.js](../legacy.js) | Ausgangsempfehlungen für Porträt, Gruppe, Street und City |
-| [camera.js](../camera.js) | Neun konkrete Objektivprofile, gültige Brennweiten und Blenden, Landschaftsszenarien und gemeinsame Ableitung der Empfehlung |
+| [index.html](../index.html), [app.css](../app.css), [app.js](../app.js) | Statischer Einstieg und Navigation, freier Kompass, Bag, Dialoge, Speicher sowie Browserfunktionen für Teilen und Wetter |
+| [slot-ui.js](../slot-ui.js), [slot-ui.css](../slot-ui.css) | Auswahl aus sieben Motiven, Abrufhilfe, Abgleich, Anzeige der notwendigen Änderungen |
+| [slot-guide.js](../slot-guide.js) | Slotkatalog und zulässige Optionen, bestätigte Basis, feldweiser Vergleich und Zielprofil für die konkrete Aufnahme |
+| [lens-catalog.js](../lens-catalog.js) | Gemeinsame Quelle für die neun Objektivmodelle samt Grenzen und fotografischen Ausgangswerten |
+| [legacy.js](../legacy.js), [camera.js](../camera.js) | Ausgangsempfehlungen der klassischen Motive, Landschaftsregeln, Objektivbegrenzung und Aufbau des Aufnahmeprofils |
+| [photo-calculations.js](../photo-calculations.js) | ND-, Intervall-, Schärfentiefen- und BULB-Berechnung in Sekunden und Millimetern |
 | [guide-ui.js](../guide-ui.js), [guide.css](../guide.css) | Brennweite, situationsabhängige Landschaftseingaben, Begründungen und Aufnahmecheckliste |
 | [photo-tools.js](../photo-tools.js), [photo-tools.css](../photo-tools.css) | Ausgabeformat und Kamerahilfen für Reihen, Verschluss, Langzeitbelichtung, ND, Intervall, Schärfentiefe und Fehlerdiagnose |
 | [sw.js](../sw.js) | Installation der Offline-Dateien, Navigation und Versionswechsel |
@@ -18,12 +21,12 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 
 ## Von der Auswahl zur Aufnahme
 
-1. Die App liest Bag, Auswahl und zuletzt geöffneten Bereich. Ein gültiger Einstellungslink liefert die Werte für den Start.
-2. Eingaben werden auf erlaubte IDs und auf den Brennweitenbereich des aktiven Objektivs geprüft. Bei einer unbekannten Zwischenblende eines Zooms greift eine konservative Grenze.
-3. Bei Landschaft bestimmen unter anderem Wind, Stativ, Brennweite und Bildziel die Zeitstrategie. Bei den vier älteren Motiven fließen deren bisherigen Regeln in dieselbe Berechnung der tatsächlich empfohlenen Werte ein.
-4. Der Kompass rendert Werte und Bedienfolge. Die Teilen-Karte bezieht ihre Angaben aus derselben Empfehlung. Die gespeicherten Slot-Checklisten verwenden stabile IDs. Die Werkzeuge rechnen lokal mit den sichtbaren Eingaben.
+1. Die Slotwahl gruppiert die Szenarien nach internem Speicher und Speicherkarte. Das Öffnen eines Slots und eine etwaige Bestätigung sind getrennte Aktionen.
+2. `SlotGuide.plan` nimmt Slot-ID, gewünschte Optionen, Objektiv, Brennweite und optional die lokal bestätigte Basis entgegen. Die Funktion begrenzt Eingaben auf die je Slot zulässigen Optionen, berechnet eine Empfehlung und liefert die passenden Vergleichsfelder. Bei variablen Zooms sind die belegten Blenden an beiden Enden maßgeblich.
+3. Ohne bestätigte Basis zeigt die Oberfläche die Einrichtung. Nach dem Abgleich bleibt die bekannte Ausgangsbelegung bestehen, wenn man das Aufnahmeziel oder die Optik ändert. Eine unveränderte Aufnahme braucht nach dem Abruf keine Einstellliste. Kartenwechsel und eine Neuregistrierung müssen vom Benutzer berücksichtigt werden.
+4. Links und PNG-Karten beschreiben die gewünschte Aufnahme. Der JSON-Export verwendet das versionierte Belichtungsprofil für den optionalen Transfer. Empfangende Browser führen ihren eigenen Abgleich durch.
 
-Im Schnellfoto-Tab `t6` bestimmt die Kombination aus Aufnahmeart und Lichtstufe die Empfehlung für AUTO, A oder S. Die native Auswahlliste und die zwei Radiofelder halten die Auswahl für die geöffnete Seite. Die Empfehlungstexte stehen direkt in [index.html](../index.html). Der vorhandene Schlüssel `tab` merkt sich den zuletzt geöffneten Bereich.
+**Grenze für eine spätere native Oberfläche.** Objektivdaten, Slotvergleich, Kameraempfehlungen, Profilvalidierung, Transferlogik und Fotorechnung lassen sich in Node ohne DOM laden. `localStorage`, URL-Fragmente, Canvas, Standortfreigabe und Service Worker gehören zur Website. Der getrennte lokale Dienst kapselt Windows-WPD und gphoto2. Die nächsten Trennschritte für browsergebundene Steuerung und Anzeige stehen im [Refactoringplan](plans/005-slot-refactoring.md).
 
 Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefenrechnungen zählt die tatsächliche Brennweite. Die Bokeh-Anzeige drückt eine relative Wirkung bei angenommenem gleichem Motivabstand aus. Annahmen und Herstellerquellen dokumentiert die [Fachreferenz](research/sony-a6400-kamera-objektive.md).
 
@@ -33,22 +36,28 @@ Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefen
 | --- | --- |
 | `st` | Auswahl im Kompass als JSON, mit geprüften Standardwerten für fehlende Felder |
 | `bag` | JSON-Liste der Objektiv-IDs |
-| `tab` | Zuletzt geöffneter Bereich `t1` bis `t6`; bisherige Werte bleiben gültig |
+| `optics` | Letzte bewusst gewählte persönliche Optik mit Objektiv-ID und Brennweite für Kompass und Slotwahl |
+| `tab` | Zuletzt geöffneter Bereich. Der historische Wert `t6` (Schnellfoto) führt zur Slotwahl. |
+| `slot.baseline.<ID>` | Explizit bestätigter Vergleichsstand für diesen Slot mit Schemafassung, Objektiv, Brennweite und konkreten Werten |
 | `ck0_0` bis `ck4_3` | 20 Haken in den fünf ursprünglichen Slot-Karten |
 
 `st` speichert unter anderem Motiv, Licht, Bewegung, Look und Objektiv. Für frühere Daten ergänzt die Normalisierung die kurze Brennweite des aktiven Objektivs, RAW, Handaufnahme, ruhige Berge und Fokus auf die Ferne. Bei einem Zoom wird die manuelle Brennweite auf den Modellbereich begrenzt. Die neue situative Aufnahmecheckliste gehört zur gerade gewählten Einstellung und ist von den dauerhaft gespeicherten Slot-Haken unabhängig.
+
+Die Detailansicht im aktuellen Browsertab liegt unter `history.state.slotView`. Sie reicht für den Offline-Neustart desselben Tabs. Ein frischer Einstieg kann die persönlichen Optikdaten und die bestätigte Basis unabhängig davon verwenden.
+
+Slotlinks tragen zusätzlich die stabile ID im Fragment, bei Sport beispielsweise `slot=M4`. Die private Vergleichsbasis wird beim Teilen ausgelassen. Einzelne Werte ohne sicheren Vergleich erscheinen als Displayprüfung, etwa die Blende nach dem Wechsel auf ein lichtschwächeres Zoom.
 
 Ein bestehender Link wie `#s=portrait.tag.steh.bokeh.s50` bleibt lesbar. Neue Links hängen Zusatzfelder im selben Fragment an, beispielsweise `#s=landscape.tag.steh.sweet.tam&mm=70&scene=detail`. Ein gültiger Link öffnet den Kompass auch beim Wechsel im selben Tab. Ein verlinktes Objektiv außerhalb des Bags bleibt vorübergehend auswählbar. Beim Bearbeiten passt sich das Fragment an die neue Einstellung an. Der Speicherwrapper hält Einstellungen während der Sitzung im Arbeitsspeicher, falls der Browser den dauerhaften Zugriff verweigert.
 
 ## Wetter und Offline-Betrieb
 
-Für die Lichtschätzung kann der Browser nach Standortfreigabe auf drei Nachkommastellen gerundete Koordinaten an Open-Meteo senden. Jede Messung ist einer Anfrage zugeordnet. Manuelle Lichtwahl, Schnellstart und eine neuere Messung haben Vorrang vor verspäteten Ergebnissen. Bei abgelehntem Standort oder fehlenden Wetterdaten schätzt die App das Licht anhand der Uhrzeit. Ein gültiger Einstellungslink und eine gespeicherte manuelle Lichtwahl lassen die automatische Startmessung aus. Das Feld `autoLight` merkt sich automatisch bestimmte Werte, damit beim nächsten regulären Start eine neue Schätzung möglich ist. Ältere Speicherstände mit gültiger Lichtwahl gelten als manuell. „Neu messen“ fordert ausdrücklich einen neuen Vorschlag an.
+Für die Lichtschätzung kann der Browser nach Standortfreigabe auf drei Nachkommastellen gerundete Koordinaten an Open-Meteo senden. Jede Messung ist einer Anfrage zugeordnet. Die Bedienung der Slots braucht keinen Standort. Eine manuelle Lichtwahl und eine neuere Messung haben Vorrang vor verspäteten Ergebnissen. Bei abgelehntem Standort oder fehlenden Wetterdaten schätzt die App das Licht anhand der Uhrzeit. Für eine neue Schätzung gibt es im Kompass „Neu messen“. Das Feld `autoLight` kennzeichnet die Herkunft der Lichtwahl. Ältere Speicherstände mit gültiger Lichtwahl gelten als manuell.
 
 Das Manifest verwendet relative Start- und Scope-Adressen. Der Service Worker sichert die Anwendungsdateien für den Offline-Start. Die Dateiliste und Cache-Version stehen im Worker. Die zugehörige Marke `app-release` im HTML muss mit der Version übereinstimmen. Pflichtdateien werden vor Aktivierung auf HTTP-Status und Typ geprüft. Nur erfolgreiche passende HTML-Antworten für den jeweiligen App-Einstieg können den Offline-Stand aktualisieren. Bei einem Wechsel von einer älteren Cache-Fassung navigiert der Worker die bereits geöffneten App-Fenster erneut. Bei einer neuen Runtime gehören die Prüfung eines frischen Profils und der Versionswechsel eines bereits geöffneten Clients zur Abnahme. Die Entwicklungsanleitung beschreibt die Testbefehle und die getrennte Kontrolle auf der Produktionsdomain. [Entwicklung und Veröffentlichung](DEVELOPMENT.md)
 
 ## Optionale Kameraanbindung
 
-Die eigentliche Aufnahmeabsicht entsteht bei der gemeinsamen Berechnung in `camera.js`. Neben den deutschen Anzeigetexten liefert die Regel strukturierte Zielwerte. Die gespeicherten Einstellungen des Kompasses und seine Einstellungslinks beschreiben weiterhin die gewünschte Aufnahme. Die Rücklesung einer angeschlossenen Kamera erscheint separat als Istwert.
+Für einen Slot liefert `SlotGuide.plan` die Aufnahmeabsicht auf Basis der Kameraregeln. Im freien Kompass berechnet `camera.js` die Aufnahmeabsicht direkt. Neben den deutschen Anzeigetexten liefert die Regel strukturierte Zielwerte. Die gespeicherten Einstellungen des Kompasses und seine Einstellungslinks beschreiben weiterhin die gewünschte Aufnahme. Die Rücklesung einer angeschlossenen Kamera erscheint separat als Istwert.
 
 ### Profil für Export und Import
 

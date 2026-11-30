@@ -25,7 +25,9 @@ V7 = "ca5aac4c0656b24458b711f2613e612b7e9165e3"
 V8 = "fa280c7b26e106c0f5b77591ac4a32f694f13316"
 V10 = "3d89c7285e766d092539a01ed93ab20ba4ddf41a"
 V11 = "8695e2230b308ee57f7568964eb1b64aa8646630"
+V12 = "66724917d205f1fb9574835feed96cf32b3ae6f3"
 V13 = "f9b43efed486e8b576c8db4819d9255ccae90830"
+V14 = "25a5594e375894191ae4f7c69388ac293b643008"
 
 
 class Deploy(SimpleHTTPRequestHandler):
@@ -40,7 +42,10 @@ class Deploy(SimpleHTTPRequestHandler):
             return
         if path == self.server.wrong_html:
             data = b"<html><title>Andere Seite</title></html>"
-        elif self.server.legacy and asset in self.server.old_files:
+        elif self.server.legacy:
+            if asset not in self.server.old_files:
+                self.send_error(404)
+                return
             data = self.server.old_files[asset]
         else:
             return super().do_GET()
@@ -117,31 +122,47 @@ class OfflineAndUpdate(unittest.TestCase):
         self.tab.evaluate("async () => Promise.all((await caches.keys()).map(k => caches.delete(k)))")
         self.assertEqual(self.tab.reload().status, 503)
 
-    def test_v13_client_upgrades_to_schnellfoto_light_choice(self):
+    def serve_previous_app(self, commit):
+        names = subprocess.check_output(
+            ["git", "ls-tree", "--name-only", commit], cwd=ROOT, text=True
+        ).splitlines()
         self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V13}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js")
+            name: subprocess.check_output(["git", "show", f"{commit}:{name}"], cwd=ROOT)
+            for name in names if name.endswith((".html", ".js", ".css", ".webmanifest", ".png", ".txt", ".xml"))
         }
         self.http.legacy = True
-        self.open_app()
-        self.tab.get_by_role("button", name="Schnellfoto").click()
-        expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v13")
+
+    def check_offline_slot_upgrade(self, commit, version, previous_tab):
+        self.serve_previous_app(commit)
+        self.tab.goto(self.url)
+        self.tab.wait_for_function("!!navigator.serviceWorker.controller")
+        expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", version)
+        self.tab.locator('nav [data-t="t2"]').click()
+        self.tab.locator('[data-k="ck0_0"]').check()
+        self.tab.locator(f'nav [data-t="{previous_tab}"]').click()
         self.http.legacy = False
         self.tab.evaluate("navigator.serviceWorker.ready.then(reg => reg.update()).then(() => true)")
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", RELEASE)
         self.http.offline = True
         self.assertTrue(self.tab.reload().from_service_worker)
-        self.tab.get_by_role("button", name="Schnellfoto").click()
-        self.tab.get_by_label("Aufnahmeart").select_option(label="Modelling / Fashion")
-        self.tab.get_by_role("radio", name="Wenig Licht").check()
-        expect(self.tab.locator("#quick-setting")).to_contain_text("kleinste Blendenzahl")
+        expect(self.tab.locator("#slot-picker")).to_be_visible()
+        expect(self.tab.locator("#slot-picker [data-slot]")).to_have_count(7)
+        self.assertEqual(self.tab.evaluate("localStorage.getItem('ck0_0')"), "1")
+        self.tab.locator('#slot-picker [data-slot="1"]').click()
+        expect(self.tab.locator("#slot-detail")).to_be_visible()
+        expect(self.tab.locator("#slot-status")).to_have_text("Profil einmal abgleichen")
+
+    def test_v12_checklist_migrates_to_offline_slot_selection(self):
+        self.check_offline_slot_upgrade(V12, "v12", "t2")
+
+    def test_v13_schnellfoto_migrates_to_offline_slot_selection(self):
+        self.check_offline_slot_upgrade(V13, "v13", "t6")
+
+    def test_v14_schnellfoto_migrates_to_offline_slot_selection(self):
+        self.check_offline_slot_upgrade(V14, "v14", "t6")
 
     def test_v4_client_upgrades_to_offline_transfer_view(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V4}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "camera.js", "legacy.js", "guide-ui.js", "photo-tools.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V4)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v4")
         self.assertEqual(self.tab.locator("#transfer-panel").count(), 0)
@@ -155,11 +176,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-status")).to_contain_text("Simulation")
 
     def test_v5_client_upgrades_to_offline_iso_test(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V5}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js", "transfer-engine.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V5)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v5")
         self.assertEqual(self.tab.locator("#transfer-iso").count(), 0)
@@ -174,11 +191,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-status")).to_contain_text("Simulation · ISO-Einzeltest · Bestätigt")
 
     def test_v6_client_updates_with_local_windows_action(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V6}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V6)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v6")
         self.assertEqual(self.tab.locator("#transfer-windows").count(), 0)
@@ -194,11 +207,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-status")).to_contain_text("Simulation")
 
     def test_v7_client_updates_windows_iso_display(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V7}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V7)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v7")
         self.http.legacy = False
@@ -216,11 +225,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-apply")).to_be_disabled()
 
     def test_v8_client_updates_to_explicit_windows_step(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V8}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V8)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v8")
         self.assertEqual(self.tab.locator("#transfer-windows-step").count(), 0)
@@ -240,11 +245,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-windows-step")).to_be_disabled()
 
     def test_v10_client_updates_to_windows_exposure_selector(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V10}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V10)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v10")
         self.assertEqual(self.tab.locator("#transfer-test").count(), 0)
@@ -265,11 +266,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.locator("#transfer-windows-step")).to_be_disabled()
 
     def test_v11_client_updates_to_native_windows_profile(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V11}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js", "transfer-ui.js", "transfer-engine.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V11)
         self.open_app()
         expect(self.tab.locator("meta[name=app-release]")).to_have_attribute("content", "v11")
         self.http.legacy = False
@@ -284,11 +281,7 @@ class OfflineAndUpdate(unittest.TestCase):
         expect(self.tab.get_by_role("button", name="Einstellungen übertragen")).to_be_disabled()
 
     def test_failed_update_and_upgrade_of_existing_tab_and_installed_app(self):
-        self.http.old_files = {
-            name: subprocess.check_output(["git", "show", f"{V3}:{name}"], cwd=ROOT)
-            for name in ("index.html", "sw.js")
-        }
-        self.http.legacy = True
+        self.serve_previous_app(V3)
         self.open_app()
         self.tab.evaluate("localStorage.setItem('ck0_0','1')")
         self.tab.evaluate("""async () => {
@@ -346,8 +339,10 @@ class OfflineAndUpdate(unittest.TestCase):
             (await (await caches.open('a6400-v2')).keys()).map(r => new URL(r.url).pathname)
         """), ["/andere/index.html"])
         self.http.offline = True
+        installed.locator('nav [data-t="t2"]').click()
         self.assertTrue(installed.reload().from_service_worker)
-        expect(installed.locator("#steps li").first).to_be_visible()
+        installed.locator('#slot-picker [data-slot="M3"]').click()
+        expect(installed.locator("#slot-status")).to_have_text("Profil einmal abgleichen")
 
 
 if __name__ == "__main__":

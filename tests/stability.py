@@ -36,6 +36,10 @@ class StabilityTests(BrowserCase):
     def active(self, group):
         return self.page.locator(f"#f-{group} [aria-pressed=true]").get_attribute("data-value")
 
+    def open_compass(self):
+        self.open()
+        self.page.get_by_role("button", name="Kompass", exact=True).click()
+
     def weather_data(self, code=0):
         return {
             "current": {"time": "2026-11-25T12:00", "temperature_2m": 8,
@@ -48,15 +52,16 @@ class StabilityTests(BrowserCase):
 
     def test_broken_storage_and_invalid_hash(self):
         self.open("#s=constructor.tag.steh.bokeh.tam", {"st": "{", "bag": '["unknown"]', "tab": "hud"})
-        expect(self.page.locator("#hud .ex")).to_be_visible()
+        expect(self.page.locator("#slot-picker")).to_be_visible()
         self.assertEqual(self.active("motiv"), "street")
         self.assertEqual(self.active("lens"), "tam")
-        self.assertEqual(self.page.evaluate("locations.length"), 1)
+        self.assertEqual(self.page.evaluate("locations.length"), 0)
 
     def test_partial_state_safe_bag_and_legacy_checklist(self):
         self.open(storage={"bag": '["s50","s50","invalid"]', "tab": "t2", "ck4_3": "1",
                            "st": '{"motiv":"gruppe","licht":"nacht","lens":"bad","look":7}'})
         expect(self.page.locator("#t2")).to_be_visible()
+        self.page.locator("#old-slots > summary").click()
         expect(self.page.locator('[data-k="ck4_3"]')).to_be_checked()
         self.assertEqual(self.active("motiv"), "gruppe")
         self.assertEqual(self.active("licht"), "nacht")
@@ -75,6 +80,7 @@ class StabilityTests(BrowserCase):
         self.open("#s=portrait.tag.steh.bokeh.sg30", {"tab": "t3", "bag": '["tam","s50"]'})
         expect(self.page.locator("#t1")).to_be_visible()
         self.page.locator('#f-licht [data-value="nacht"]').click()
+        self.page.get_by_text("Nachschlagen", exact=True).click()
         self.page.locator('nav [data-t="t4"]').click()
         self.page.reload()
         expect(self.page.locator("#t4")).to_be_visible()
@@ -89,7 +95,8 @@ class StabilityTests(BrowserCase):
         self.assertEqual(self.active("lens"), "sg30")
 
     def test_follow_link_in_same_tab_cancels_obsolete_measurement(self):
-        self.open()
+        self.open_compass()
+        self.page.locator("#wxb").click()
         self.page.locator('nav [data-t="t2"]').click()
         self.page.evaluate("location.hash='s=gruppe.nacht.geh.sweet.s50'")
         expect(self.page.locator("#t1")).to_be_visible()
@@ -131,7 +138,8 @@ class StabilityTests(BrowserCase):
             Storage.prototype[method] = () => {throw new Error('Speicher gesperrt')};
           }
         """)
-        self.open()
+        self.open_compass()
+        self.page.locator("#wxb").click()
         for group, value, key in (("motiv","portrait","Enter"), ("licht","daemm","Space")):
             button = self.page.locator(f'#f-{group} [data-value="{value}"]')
             button.focus()
@@ -141,20 +149,28 @@ class StabilityTests(BrowserCase):
         self.page.evaluate("locations[0].failure({code:1})")
         self.assertEqual(self.active("licht"), "daemm")
 
-    def test_failed_storage_write_overrides_previous_checkmark_in_session(self):
-        self.open(storage={"ck0_0":"0", "tab":"t2"})
+    def test_failed_storage_write_keeps_confirmation_for_current_session(self):
+        self.open(storage={"slot.baseline.1": "{}", "ck0_0":"1", "tab":"t2"})
         self.page.evaluate("""
           () => { Storage.prototype.setItem = () => { throw new Error("Quota exhausted"); }; }
         """)
-        self.page.locator('[data-k="ck0_0"]').check()
-        self.page.locator('nav [data-t="t3"]').click()
-        self.page.locator('nav [data-t="t2"]').click()
-        expect(self.page.locator('[data-k="ck0_0"]')).to_be_checked()
+        choice = self.page.locator('#slot-picker [data-slot="1"]')
+        choice.click()
+        status = self.page.locator("#slot-status")
+        expect(status).to_have_text("Profil einmal abgleichen")
+        self.page.locator("#slot-setup > summary").click()
+        self.page.locator("#slot-confirm").click()
+        expect(status).to_have_text("Bereit zum Fotografieren")
+        self.page.locator("#slot-back").click()
+        choice.click()
+        expect(status).to_have_text("Bereit zum Fotografieren")
+        self.assertEqual(self.page.evaluate("localStorage.getItem('slot.baseline.1')"), "{}")
 
     def test_late_weather_after_manual_choice_and_reload(self):
         pending = []
         self.page.route("https://api.open-meteo.com/**", lambda route: pending.append(route))
-        self.open()
+        self.open_compass()
+        self.page.locator("#wxb").click()
         with self.page.expect_request("https://api.open-meteo.com/**"):
             self.send_location()
         self.page.locator('#f-licht [data-value="daemm"]').click()
@@ -165,23 +181,24 @@ class StabilityTests(BrowserCase):
         self.assertEqual(self.active("licht"), "daemm")
         self.assertEqual(self.page.evaluate("locations.length"), 0)
 
-    def test_two_measurements_and_preset(self):
-        self.open()
+    def test_obsolete_measurement_does_not_replace_new_weather_or_manual_light(self):
+        self.open_compass()
         self.page.route("https://api.open-meteo.com/**",
                         lambda route: route.fulfill(json=self.weather_data(86)))
+        self.page.locator("#wxb").click()
         self.page.locator("#wxb").click()
         self.send_location()
         expect(self.page.locator("#wx")).to_contain_text("Schneeschauer")
         self.page.evaluate("locations[0].failure({code:1})")
         expect(self.page.locator("#wx")).to_contain_text("Schneeschauer")
         self.page.locator("#wxb").click()
-        self.page.locator("#pre button").first.click()
+        self.page.locator('#f-licht [data-value="tag"]').click()
         self.send_location()
         expect(self.page.locator("#wx")).to_contain_text("manuell")
         self.assertEqual(self.active("licht"), "tag")
 
     def test_unknown_code_status_schema_and_geo_errors(self):
-        self.open()
+        self.open_compass()
         responses = [(200,self.weather_data(87)), (503,{}), (200,{"current":{}})]
         def reply(route):
             status, data = responses.pop(0)
@@ -196,18 +213,23 @@ class StabilityTests(BrowserCase):
         expect(self.page.locator("#wx")).to_contain_text("Standort nicht freigegeben")
         self.assertEqual(responses, [])
 
-    def test_automatic_estimate_refreshes_on_next_visit(self):
-        self.open()
+    def test_location_measurement_requires_explicit_action_on_every_visit(self):
+        self.open_compass()
+        self.assertEqual(self.page.evaluate("locations.length"), 0)
+        self.page.locator("#wxb").click()
         self.page.evaluate("locations.at(-1).failure({code:1})")
         expect(self.page.locator("#wx")).to_contain_text("Schätzung nach Uhrzeit")
         self.page.reload()
+        self.assertEqual(self.page.evaluate("locations.length"), 0)
+        self.page.locator("#wxb").click()
         self.assertEqual(self.page.evaluate("locations.length"), 1)
 
     def test_fetch_timeout(self):
         self.page.clock.install()
         pending = []
         self.page.route("https://api.open-meteo.com/**", lambda route: pending.append(route))
-        self.open()
+        self.open_compass()
+        self.page.locator("#wxb").click()
         with self.page.expect_request("https://api.open-meteo.com/**"):
             self.send_location()
         self.page.clock.fast_forward(8100)

@@ -1,20 +1,8 @@
 // Shared by the browser, the PNG renderer and the rule tests.
 (function () {
   "use strict";
-  const sony = "https://www.sony.co.uk/electronics/";
-  const sigma = "https://www.sigma-global.com/en/lenses/";
+  const profiles = typeof module === "object" && module.exports ? require("./lens-catalog.js") : globalThis.LensCatalog;
   const guide = "https://helpguide.sony.net/ilc/1810/v1/";
-  const profiles = {
-    tam: {brand: "Tamron", model: "17–70 mm F2.8 Di III-A VC RXD (B070)", range: [17, 70], opening: [2.8, 2.8], filter: 67, near: "0,19 m (weit) / 0,39 m (tele)", stabilizer: "VC", source: "https://www.tamron.com/global/consumer/lenses/b070/spec.html"},
-    s50: {brand: "Sony", model: "E 50 mm F1.8 OSS (SEL50F18)", range: [50, 50], opening: [1.8, 1.8], filter: 49, near: "0,39 m", stabilizer: "OSS", source: sony + "camera-lenses/sel50f18/specifications"},
-    t210: {brand: "Sony", model: "E 55–210 mm F4.5–6.3 OSS (SEL55210)", range: [55, 210], opening: [4.5, 6.3], filter: 49, near: "1,00 m", stabilizer: "OSS", source: sony + "interchangeable-lenses/sel55210/specifications"},
-    k1650: {brand: "Sony", model: "E PZ 16–50 mm OSS (SELP1650, 1. Generation)", range: [16, 50], opening: [3.5, 5.6], filter: 40.5, near: "0,25–0,30 m", stabilizer: "OSS", source: sony + "camera-lenses/selp1650/specifications"},
-    sg1850: {brand: "Sigma", model: "18–50 mm F2.8 DC DN Contemporary C021", range: [18, 50], opening: [2.8, 2.8], filter: 55, near: "0,121 m (weit) / 0,30 m (tele)", stabilizer: "ohne", source: sigma + "c021_18_50_28/"},
-    sg30: {brand: "Sigma", model: "30 mm F1.4 DC DN Contemporary C016", range: [30, 30], opening: [1.4, 1.4], filter: 52, near: "0,30 m", stabilizer: "ohne", source: sigma + "c016_30_14/"},
-    sg16: {brand: "Sigma", model: "16 mm F1.4 DC DN Contemporary C017", range: [16, 16], opening: [1.4, 1.4], filter: 67, near: "0,25 m", stabilizer: "ohne", source: sigma + "c017_16_14/"},
-    sg56: {brand: "Sigma", model: "56 mm F1.4 DC DN Contemporary C018", range: [56, 56], opening: [1.4, 1.4], filter: 55, near: "0,50 m", stabilizer: "ohne", source: sigma + "c018_56_14/"},
-    s18135: {brand: "Sony", model: "E 18–135 mm F3.5–5.6 OSS (SEL18135)", range: [18, 135], opening: [3.5, 5.6], filter: 55, near: "0,45 m", stabilizer: "OSS", source: sony + "camera-lenses/sel18135/specifications"}
-  };
 
   // First option is the migration default for old settings and links.
   const options = {
@@ -47,7 +35,7 @@
     // At intermediate zoom positions the supported opening curve is unknown.
     const open = mm === wide ? profile.opening[0] : profile.opening[1];
     // Restrict advice on variable-aperture zooms to f/22 throughout the range.
-    const closed = profile.brand === "Sigma" && wide === tele ? 16 : 22;
+    const closed = profile.recommendedClosedLimit;
     return {open, closed, conservative: variable && mm > wide && mm < tele};
   }
 
@@ -124,10 +112,10 @@
     const windMinimum = s.wind === "strong" ? 500 : 250;
     const o = {
       tripod, dark, arch: false, mode: "A", slot: "Landschaft", aperture: s.depth === "near" ? 11 : 8,
-      focus: stars ? "MF" : "AF-S", fs: stars ? "Fokuslupe" : "Flex. Spot M",
+      focus: stars ? "MF" : "AF-S", fs: stars ? "Fokuslupe" : "Flex. Spot M", fieldId: stars ? "magnify" : "spotM",
       field: stars ? "Hellen Stern vergrößern" : "Flexible Spot M", evn: 0, ev: "0 EV als Ausgangspunkt",
       isoTarget: {kind: "auto", min: 100, max: dark ? 6400 : 3200}, drive: tripod ? "Selbstauslöser 2 s" : "Einzelbild",
-      drs: tripod ? "⏲ 2 s" : "Einzelbild", w: [], tip: []
+      driveId: tripod ? "timer2" : "single", drs: tripod ? "⏲ 2 s" : "Einzelbild", w: [], tip: []
     };
     if (stars) {
       o.mode = "M";

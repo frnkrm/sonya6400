@@ -1,5 +1,7 @@
 # Fachreferenz — Sony α6400, Objektive und Landschaftsfotografie
 
+Für die sieben Speicherplätze in v15 sind der Abgleich der Grundprofile, die neun Objektivdatenblätter und das Protokoll für den MR-Abruf in der [Slotprüfung](sony-a6400-slotpruefung.md) zusammengefasst.
+
 Stand: **25.11.2026** · fachliche Recherche zu den neun vorhandenen Objektivprofilen.
 
 [Überblick](../../README.md) · [Roadmap](../ROADMAP.md) · [Plan 002](../plans/002-landschaft-und-kamerafunktionen.md) · [Bestandsaufnahme](../STATUS.md)
@@ -35,7 +37,7 @@ Alle hier aufgeführten Varianten sind für Sony E-Mount und APS-C vorgesehen. B
 | --- | --- | --- | --- |
 | [Tamron 17–70 mm B070](https://www.tamron.com/global/consumer/lenses/b070/spec.html) | f/2,8 durchgehend | VC | Weite Ansichten, Wald und mittlere Ausschnitte mit einem Zoom |
 | [Sony E 50 mm SEL50F18](https://www.sony.co.uk/electronics/camera-lenses/sel50f18/specifications) | f/1,8 | OSS | Ausschnitte im Wald, einzelne Landschaftsebenen, wenig Licht |
-| [Sony E 55–210 mm SEL55210](https://www.sony.co.uk/electronics/interchangeable-lenses/sel55210/specifications) | f/4,5–6,3 | OSS | Entfernte Bergketten, verdichtete Ausschnitte, Details in der Ferne |
+| [Sony E 55–210 mm SEL55210](https://www.sony.com/electronics/support/lenses-e-mount-lenses/sel55210/specifications) | f/4,5–6,3 | OSS | Entfernte Bergketten, verdichtete Ausschnitte, Details in der Ferne |
 | [Sony E PZ 16–50 mm SELP1650](https://www.sony.co.uk/electronics/camera-lenses/selp1650/specifications) | f/3,5–5,6 | OSS | Kompakte Lösung für weite Ansichten und Wanderungen |
 | [Sigma 18–50 mm C021](https://www.sigma-global.com/en/lenses/c021_18_50_28/) | f/2,8 durchgehend | Kein OS | Kompaktes Zoom; auch für einen nahen Vordergrund interessant |
 | [Sigma 16 mm C017](https://www.sigma-global.com/en/lenses/c017_16_14/) | f/1,4 | Kein OS | Weite Landschaft und heller Einstieg für Sternenaufnahmen |
@@ -142,7 +144,7 @@ Die allgemeinen Aufnahmeprinzipien aus Nikon- und Tamron-Artikeln sind auf die �
 
 **Lautlose Aufnahme:** Elektronisches Auslesen kann bei Bewegung Verzerrungen und bei flackerndem Licht Streifen verursachen. BULB und bestimmte andere Funktionen lassen sich damit nicht kombinieren. [Sony lautlose Aufnahme](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002273510.html).
 
-**Elektronischer erster Verschlussvorhang:** Kann unter anderem bei sehr kurzen Zeiten und großer Öffnung das Bokeh oder die Belichtung beeinflussen. Sony nennt außerdem eine Vorsichtsregel für Fremdobjektive. Daraus folgt keine belegte generelle Unverträglichkeit der hier aufgeführten Sigma- und Tamron-Modelle. [Sony EFCS](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002241275.html).
+**Elektronischer erster Verschlussvorhang:** Kann unter anderem bei sehr kurzen Zeiten und großer Öffnung das Bokeh oder die Belichtung beeinflussen. Sony empfiehlt, den elektronischen ersten Verschlussvorhang bei Objektiven anderer Hersteller auszuschalten. Daraus folgt keine belegte generelle Unverträglichkeit der hier aufgeführten Sigma- und Tamron-Modelle. [Sony EFCS](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002241275.html).
 
 **BULB:** In M verfügbar, für sehr lange Aufnahmen mit Stativ und geeigneter Fernauslösung. Lautlose Aufnahme und bestimmte Bildfolgemodi sperren BULB. [Sony BULB](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264647.html).
 
@@ -157,6 +159,19 @@ Die allgemeinen Aufnahmeprinzipien aus Nikon- und Tamron-Artikeln sind auf die �
 **Intervall:** Die α6400 unterstützt 1–60 Sekunden Abstand zwischen Aufnahmestarts und 1–9999 Bilder. Die Belichtung muss zeitlich zur Serie passen; für ein fertiges Zeitraffervideo ist anschließend ein weiterer Verarbeitungsschritt nötig. [Sony Intervallfunktion](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002280327.html).
 
 **Aufnahmecheck:** Die Kamera bietet Histogramm und elektronische Wasserwaage. Als kurzer Website-Ablauf bieten sich an: Horizont richten, Bildränder prüfen, Fokus setzen, Probebild, helle Bereiche und Details vergrößert ansehen. [Sony DISP-Anzeigen](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264659.html).
+
+## Tasten, Praxishilfe und RAW-Bearbeitung
+
+Online-Abgleich am 30. November 2026 für die ILCE-6400. Tastenbelegungen sind Vorschläge zur eigenen Einrichtung. Die Lightroom-Hilfe richtet die Bearbeitung am jeweiligen Foto aus.
+
+| Thema | Konsequenz für die Bedienung | Primärquelle |
+| --- | --- | --- |
+| Speicher und Tasten | Wahlrad auf MR stellen, Nummer wählen, Mitte drücken. M1 bis M4 liegen auf der eingesetzten Karte. Foto-Tasten und bis zu zwölf Fn-Felder lassen sich individuell belegen. | [Sony Speicherabruf](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242432.html) · [Sony Tasten](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002279524.html) · [Sony Fn-Menü](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242298.html) |
+| Fokus | Die Augenpriorität im gewählten Fokusfeld setzt die aktivierte Gesichts-/Augenpriorität voraus. Für die Auswahl des rechten oder linken Auges in der dokumentierten Fassung die Motiverkennung „Mensch“ verwenden (Firmware ab 2.00). | [Sony Augen-AF](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002280585.html) · [Sony Fokusfeld](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274913.html) |
+| Zebra und Verschluss | Zebra kann einen Bereich um einen Zielwert oder eine Helligkeitsuntergrenze anzeigen. Für Objektive anderer Hersteller empfiehlt Sony, den elektronischen ersten Verschlussvorhang auszuschalten. | [Sony Zebra](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002279517.html) · [Sony Verschluss](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002241275.html) |
+| Aufnahmehilfen | Auto HDR verrechnet drei Aufnahmen und erfordert JPEG. Serienaufnahme, lautlose Aufnahme, BULB und Langzeit-Rauschminderung begrenzen RAW auf 12 Bit. Der Intervallbereich beträgt 1–60 s zwischen Aufnahmestarts und 1–9999 Aufnahmen. | [Sony HDR](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264689.html) · [Sony RAW](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002279217.html) · [Sony Intervall](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002280327.html) |
+| Smartphone | Die WLAN-Sendefunktion der α6400 wandelt RAW in JPEG um. Die Bildgrößenauswahl umfasst Original, 2M und VGA. Lightroom Mobile unterstützt den Direktimport von kompatiblen USB-Geräten und Kartenlesern. Standortdaten erfordern die eingerichtete Standortverknüpfung. | [Sony Bildversand](https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264727.html) · [Sony Standortdaten](https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274902.html) · [Adobe Direktimport](https://helpx.adobe.com/lightroom/mobile/add-and-capture-photos/add-and-import-photos/import-photos-from-card-or-cameras.html) |
+| Lightroom | Eine neutrale Bildstelle dient der Pipette als Referenz für den Weißabgleich. Schärfen, Maskieren und Rauschreduktion lassen sich am Bild beurteilen. Feste Prozentwerte für alle Aufnahmen wären eine Stilvorgabe. | [Adobe Farbe](https://helpx.adobe.com/lightroom/mobile/adjust-light-and-color/adjust-colors.html) · [Adobe Details](https://helpx.adobe.com/lightroom-classic/desktop/process-and-develop-photos/retouch-photos.html) |
 
 ## Fachliche Korrekturen gegenüber dem Ausgangsstand
 

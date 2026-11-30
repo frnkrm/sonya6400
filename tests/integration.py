@@ -1,5 +1,6 @@
 """Integrierte Abläufe vom Kompass über Speicherplätze bis zur Offline-PNG."""
 from pathlib import Path
+import json
 import struct
 import unittest
 from playwright.sync_api import expect
@@ -17,70 +18,152 @@ class CompassFlow(BrowserCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
-    def test_schnellfoto_works_on_small_screen_and_offline(self):
+    def test_all_seven_slots_fit_a_small_screen_and_work_offline(self):
         page = self.page
-        page.set_viewport_size({"width": 320, "height": 740})
-        page.goto(self.url + "#s=portrait.tag.steh.bokeh.s50")
-        page.get_by_role("button", name="Schnellfoto").click()
-        compass_state = page.evaluate("localStorage.getItem('st')")
-        kind = page.get_by_role("combobox", name="Aufnahmeart")
-        bright = page.get_by_role("radio", name="Viel Licht")
-        dim = page.get_by_role("radio", name="Wenig Licht")
-        result = page.locator("#quick-setting")
-        hint = page.locator("#quick-check")
-        expect(kind).to_have_value("Landschaft")
-        expect(bright).to_be_checked()
-        expect(result).to_have_text("Wahlrad: AUTO")
-        self.assertTrue(page.evaluate("""() => [...document.querySelectorAll('nav button')].every(button => {
-          const label = button.lastElementChild.getBoundingClientRect();
-          const bounds = button.getBoundingClientRect();
-          return bounds.width >= 44 && label.left >= bounds.left && label.right <= bounds.right;
-        })"""))
-        cases = {
-            "Landschaft": ("AUTO", "AUTO"),
-            "Street Photography": ("1/500 s", "1/250 s"),
-            "Modelling / Fashion": ("f/5,6", "kleinste Blendenzahl"),
-            "Ruhiges Porträt": ("kleine Blendenzahl", "kleinste Blendenzahl"),
-            "Bewegtes Porträt": ("1/250 s", "1/125 s"),
-            "Gruppe": ("f/5,6", "f/5,6"),
-            "Produkt": ("f/8", "f/8"),
-            "Sport / Action": ("1/1000 s", "1/500 s"),
-            "Architektur": ("f/8", "kleinste Blendenzahl"),
-        }
-        expect(kind.locator("option")).to_have_count(len(cases))
-        bright_hints = {}
-        for label, (setting, _) in cases.items():
-            kind.select_option(label=label)
-            expect(bright).to_be_checked()
-            expect(result).to_contain_text(setting)
-            bright_hints[label] = hint.inner_text()
-        bright.focus()
-        page.keyboard.press("ArrowRight")
-        expect(dim).to_be_checked()
-        expect(kind).to_have_value("Architektur")
-        for label, (_, setting) in cases.items():
-            kind.select_option(label=label)
-            expect(dim).to_be_checked()
-            expect(result).to_contain_text(setting)
-            expect(hint).not_to_be_empty()
-            self.assertNotEqual(hint.inner_text(), bright_hints[label])
-        self.assertEqual(page.evaluate("localStorage.getItem('st')"), compass_state)
-        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
-        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        page.set_viewport_size({"width": 320, "height": 640})
+        page.goto(self.url)
+        picker = page.locator("#slot-picker")
+        expect(picker).to_be_visible()
+        choices = picker.locator("[data-slot]")
+        self.assertEqual(choices.evaluate_all("nodes => nodes.map(n => n.dataset.slot)"),
+                         ["1", "2", "3", "M1", "M2", "M3", "M4"])
+        expect(page.locator("#slot-detail")).to_be_hidden()
+        page.wait_for_function("!!navigator.serviceWorker.controller")
         self.context.set_offline(True)
-        response = page.reload()
-        self.assertTrue(response.ok and response.from_service_worker)
-        expect(page.locator("#t6")).to_be_visible()
-        expect(bright).to_be_checked()
-        kind.focus()
-        page.keyboard.press("s")
-        expect(kind).to_have_value("Street Photography")
-        dim.check()
-        expect(result).to_contain_text("1/250 s")
-        page.get_by_role("button", name="Mehr Hilfe im Kompass").click()
-        expect(page.locator("#t1")).to_be_visible()
+        self.assertTrue(page.reload().from_service_worker)
+        for choice in choices.all():
+            with self.subTest(slot=choice.get_attribute("data-slot")):
+                bounds = choice.bounding_box()
+                self.assertGreaterEqual(bounds["width"], 44)
+                self.assertGreaterEqual(bounds["height"], 44)
+                choice.focus()
+                choice.press("Enter")
+                expect(page.locator("#slot-detail")).to_be_visible()
+                expect(page.locator("#slot-status")).not_to_be_empty()
+                self.assertLessEqual(page.locator("#slot-fields select:visible").count(), 3)
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                back = page.locator("#slot-back")
+                back.focus()
+                back.press("Enter")
+                expect(choice).to_be_focused()
 
-    def test_slot_uses_current_compass_and_preserves_checks(self):
+    def test_confirmed_landscape_only_shows_the_changed_aperture(self):
+        page = self.page
+        page.goto(self.url)
+        page.locator('#slot-picker [data-slot="M3"]').click()
+        confirmation = page.locator("#slot-confirm")
+        status = page.locator("#slot-status")
+        unknown = status.inner_text()
+        if not confirmation.is_visible():
+            page.locator("#slot-setup > summary").click()
+        expect(page.locator("#slot-settings")).to_contain_text("f/8")
+        confirmation.click()
+        expect(status).to_be_focused()
+        expect(status).not_to_have_text(unknown)
+        ready = status.inner_text()
+        steps = page.locator("#slot-steps li")
+        expect(steps).to_have_count(0)
+        depth = page.locator('#slot-fields [name="depth"]')
+        original_depth = depth.input_value()
+        depth.select_option("near")
+        expect(steps).to_have_count(1)
+        expect(steps).to_contain_text("f/11")
+        expect(status).not_to_have_text(ready)
+        page.locator("#slot-expert").click()
+        expect(page.locator("#t1")).to_be_visible()
+        expect(page.locator("#steps")).to_contain_text("f/11")
+        expect(page.locator("#guide-depth")).to_have_value("near")
+        page.locator('nav [data-t="t2"]').click()
+        if not depth.is_visible():
+            page.locator('#slot-picker [data-slot="M3"]').click()
+        depth.select_option(original_depth)
+        expect(steps).to_have_count(0)
+        expect(status).to_have_text(ready)
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        self.context.set_offline(True)
+        self.assertTrue(page.reload().from_service_worker)
+        if not depth.is_visible():
+            page.locator('#slot-picker [data-slot="M3"]').click()
+        expect(status).to_have_text(ready)
+        expect(steps).to_have_count(0)
+
+    def test_action_slot_shares_and_exports_its_own_shutter_speed(self):
+        page = self.page
+        page.add_init_script("""
+          Object.defineProperty(navigator, "clipboard", {value: {
+            async writeText(text) { window.copiedLink = text; }
+          }});
+        """)
+        page.goto(self.url)
+        page.locator('#slot-picker [data-slot="M4"]').click()
+        page.locator('#slot-fields [name="licht"]').select_option("daemm")
+        page.locator("#slot-setup > summary").click()
+        expect(page.locator("#slot-settings")).to_contain_text("1/500 s")
+        page.locator("#slot-share").click()
+        page.get_by_role("button", name="Link kopieren").click()
+        expect(page.locator("#shm")).to_contain_text("Link kopiert")
+        link = page.evaluate("window.copiedLink")
+        receiver = self.browser.new_context(service_workers="block")
+        self.addCleanup(receiver.close)
+        shared = receiver.new_page()
+        shared.goto(link)
+        expect(shared.locator("#slot-badge")).to_have_text("M4")
+        expect(shared.locator('#slot-fields [name="licht"]')).to_have_value("daemm")
+        expect(shared.locator("#slot-status")).to_have_text("Profil einmal abgleichen")
+        shared.locator("#slot-setup > summary").click()
+        expect(shared.locator("#slot-settings")).to_contain_text("1/500 s")
+        page.keyboard.press("Escape")
+        expect(page.locator("#slot-share")).to_be_focused()
+        page.locator("#slot-expert").click()
+        page.locator('#f-lens [data-value="s50"]').click()
+        page.locator("#transfer-panel > summary").click()
+        for light, denominator, iso_max in [("daemm", 500, 12800), ("tag", 1000, 6400)]:
+            page.locator(f'#f-licht [data-value="{light}"]').click()
+            expect(page.locator("#hud")).to_contain_text("MR M4")
+            expect(page.locator("#hud")).to_contain_text(f"1/{denominator} s")
+            with page.expect_download() as download:
+                page.locator("#transfer-export").click()
+            profile = json.loads(Path(download.value.path()).read_text())
+            self.assertEqual(profile["lens"], "s50")
+            self.assertEqual(profile["mode"], "M")
+            self.assertEqual(profile["shutter"], {"kind": "fixed", "seconds": 1 / denominator})
+            self.assertEqual(profile["iso"], {"kind": "auto", "min": 100, "max": iso_max})
+
+    def test_lens_change_separates_uncertain_values_from_required_adjustments(self):
+        page = self.page
+        page.goto(self.url)
+        page.locator('#slot-picker [data-slot="2"]').click()
+        page.locator("#slot-optics > summary").click()
+        page.locator("#slot-bag").click()
+        page.locator('[data-l="sg16"]').check()
+        page.locator("#mdx").click()
+        lens = page.locator("#slot-lens")
+        lens.select_option("sg16")
+        page.locator("#slot-setup > summary").click()
+        page.locator("#slot-confirm").click()
+        expect(page.locator("#slot-feedback")).to_have_attribute("data-state", "ready")
+        lens.select_option("t210")
+        mm = page.locator("#slot-mm")
+        mm.fill("210")
+        mm.press("Tab")
+        checks = page.locator("#slot-checks")
+        expect(checks).to_contain_text("Blende")
+        expect(checks).to_contain_text("f/6,3")
+        expect(checks).to_contain_text("SteadyShot")
+        expect(page.locator("#slot-steps")).not_to_contain_text("Blende")
+        expect(page.locator("#slot-feedback")).not_to_have_attribute("data-state", "ready")
+        lens.select_option("sg16")
+        expect(page.locator("#slot-check-block")).to_be_hidden()
+        expect(page.locator("#slot-steps")).to_be_hidden()
+        expect(page.locator("#slot-feedback")).to_have_attribute("data-state", "ready")
+        # A fresh visit shares stored data but has no prior tab's history or RAM.
+        fresh = self.context.new_page()
+        fresh.goto(self.url)
+        fresh.locator('#slot-picker [data-slot="2"]').click()
+        expect(fresh.locator("#slot-lens")).to_have_value("sg16")
+        expect(fresh.locator("#slot-feedback")).to_have_attribute("data-state", "ready")
+
+    def test_compass_details_navigation_and_bag_dialog(self):
         page = self.page
         page.goto(self.url + "#s=gruppe.nacht.geh.bokeh.t210&mm=210")
         hud = page.locator("#hud")
@@ -90,20 +173,14 @@ class CompassFlow(BrowserCase):
         )
         self.assertEqual(values["Blende"], "f/6.3")
         self.assertEqual(values["Brennweite"], "210 mm")
-        for name in ("Tasten", "Wissen", "Lightroom", "Slots"):
-            page.get_by_role("button", name=name, exact=True).click()
-        slot = page.locator("#slots .card").filter(has_text="Aktuelle Auswahl")
-        expect(slot).to_have_count(1)
-        for key in ("Blende", "ISO", "Drive", "Weißabgleich", "Brennweite"):
-            expect(slot).to_contain_text(values[key])
-        checkbox = slot.locator("input").first
-        checkbox.check()
-        page.reload()
-        expect(checkbox).to_be_checked()
-        expect(page.locator("nav [aria-current=page]")).to_contain_text("Slots")
-        page.get_by_role("button", name="Alle Haken zurücksetzen").click()
-        expect(checkbox).not_to_be_checked()
-        page.get_by_role("button", name="Kompass").click()
+        for tab in ("t3", "t4", "t5"):
+            button = page.locator(f'nav [data-t="{tab}"]')
+            if not button.is_visible():
+                page.get_by_text("Nachschlagen", exact=True).click()
+            button.click()
+            expect(page.locator("#" + tab)).to_be_visible()
+            expect(button).to_have_attribute("aria-current", "page")
+        page.get_by_role("button", name="Kompass", exact=True).click()
         page.locator("#bagb").click()
         page.locator("#mdx").focus()
         page.keyboard.press("Tab")
