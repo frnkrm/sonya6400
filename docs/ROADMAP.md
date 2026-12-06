@@ -4,6 +4,7 @@ Stand 6. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Erg
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| Vier Slotprofile und Tipps & Tricks · Entwurf | Eingereichter Entwicklungsauftrag für die spätere Umsetzung. Die Zuordnung des internen Platzes 3 ist in der Vorlage offen. | [Plan 007 im Wortlaut](plans/007-vier-slot-profile-und-tipps.md) |
 | Aufnahmeprofile · geplant | Zuerst M3 bei Nebel und Gegenlicht prüfen, danach Trefferquote und Handgriffe aller sieben Slots anhand von Vergleichsaufnahmen bewerten | [Plan 006 mit Prüfablauf und Abnahmekriterien](plans/006-aufnahmeprofile-und-belichtung.md) |
 | UX-01 bis UX-07 | Slotwahl, Einrichtungsabgleich, gemeinsame Daten und etappenweiser Umbau des Gesamtprojekts | [Plan 005 mit offenen Aufgaben und Abnahme](plans/005-slot-refactoring.md) |
 | F-01, F-03, F-04, F-05 | Zustand, Einstellungslinks, Wetter und Tastatur | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
