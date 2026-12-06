@@ -54,6 +54,8 @@ Die Einrichtung und der spätere Abruf sind zwei verschiedene Vorgänge. Das Ant
 
 ### Danach in dieser Reihenfolge
 
+Der praktische Abgleich der sieben Grundprofile beginnt mit dem gemeldeten Landschaftsfall. Die Bildvergleiche und die Entscheidung über neue Startwerte stehen in [Plan 006](006-aufnahmeprofile-und-belichtung.md).
+
 1. [ ] **Abruf am Gerät protokollieren.** Je einen internen und einen Kartenplatz zuerst mit dem real verwendeten Objektiv abrufen. Modus, Blende, ISO samt Grenzen, Zeit oder Min. VS, Fokusmodus, Fokusfeld, Bildfolge und weitere verwendete Felder mit der Anzeige vergleichen. Für die übrigen Plätze wiederholen. Karte und Objektiv im Protokoll vermerken. Die vorhandene Belegung zuerst ablesen und erhalten. Ergebnis je Feld in der Slotprüfung und unter H-07 nachtragen.
 2. [ ] **Mit Einsteigern und auf dem Handy prüfen.** Die Aufgaben „ruhiges Porträt aufnehmen“, „schnelle Bewegung einfrieren“ und „anderen Kartenplatz abrufen“ ohne Einweisung ausprobieren. Beobachten, ob Motiv, MR-Nummer und erforderliche Änderung gefunden werden. Auf iOS/Safari und Android/Chrome bei großer Schrift sowie mit VoiceOver bzw. TalkBack testen. Texte nur bei beobachteter Unklarheit erweitern.
 3. [ ] **Browserzustand und Teilen aus der App-Steuerung lösen.** Zuerst eine Referenz für alte und neue Fragmentlinks, gespeicherte Werte, gesperrten Speicher und fremde Eingaben festhalten. Dann Speicherzugriff, Standort/Wetter und Link-/PNG-Ausgabe jeweils hinter kleine eigenständige Funktionen ziehen. Nach jedem Schritt dieselben Fälle ausführen. Link-Priorität, bewusst gewähltes Licht und Rückkehrfokus erhalten.

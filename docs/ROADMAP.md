@@ -1,9 +1,10 @@
 # Roadmap
 
-Stand 30. November 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
+Stand 6. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| Aufnahmeprofile · geplant | Zuerst M3 bei Nebel und Gegenlicht prüfen, danach Trefferquote und Handgriffe aller sieben Slots anhand von Vergleichsaufnahmen bewerten | [Plan 006 mit Prüfablauf und Abnahmekriterien](plans/006-aufnahmeprofile-und-belichtung.md) |
 | UX-01 bis UX-07 | Slotwahl, Einrichtungsabgleich, gemeinsame Daten und etappenweiser Umbau des Gesamtprojekts | [Plan 005 mit offenen Aufgaben und Abnahme](plans/005-slot-refactoring.md) |
 | F-01, F-03, F-04, F-05 | Zustand, Einstellungslinks, Wetter und Tastatur | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
 | F-02, F-06, F-07 | Offline-Einstieg, Cache-Installation und Clientwechsel | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |

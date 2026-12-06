@@ -1,6 +1,10 @@
 # Projektstand
 
-Stand 30. November 2026. Die bisherigen Ergebnisprotokolle stehen unten in zeitlicher Folge.
+Stand 6. Dezember 2026.
+
+## Offener Praxisbefund zur Landschaftsbelichtung
+
+Eine Landschaftsaufnahme wirkte deutlich zu hell, möglicherweise bei dichtem Nebel. Bilddatei, Aufnahmedaten und tatsächlicher MR-Abruf stehen für die Diagnose aus. In v15 startet M3 bei 0 EV und erfasst den Messmodus der Kamera nicht. Der geplante Vergleich prüft, ob eine knappere Belichtung bildwichtige Details zurückbringt und in welchen Fällen der geringe Kontrast zum Nebel gehört. [Plan 006](plans/006-aufnahmeprofile-und-belichtung.md)
 
 ## Lokale Arbeitsfassung v15
 
