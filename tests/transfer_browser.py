@@ -126,7 +126,7 @@ class TransferFlow(BrowserCase):
     def open_panel(self, url):
         self.page.goto(url)
         if not self.page.locator("#t1").is_visible():
-            self.page.get_by_role("button", name="Kompass", exact=True).click()
+            self.navigate("t1")
         summary = self.page.locator("#transfer-panel > summary")
         summary.focus()
         summary.press("Enter")

@@ -54,7 +54,7 @@
     if (!scope && profile.shutter.kind === "minAuto") {
       const denominator = 1 / profile.shutter.seconds;
       const time = Number.isInteger(denominator) && denominator > 1 ? "1/" + denominator : profile.shutter.seconds;
-      manual.push("ISO AUTO Min. SS auf " + time + " s als Umschaltschwelle einstellen.");
+      manual.push("ISO AUTO Min. VS auf " + time + " s als Umschaltschwelle einstellen.");
     }
     if (!scope) manual.push("Profilobjektiv und " + profile.focalMm + " mm vor Ort prüfen. Fokus, Stabilisierung und Bildfolge gemäß Bedienfolge einstellen.");
     const selected = scope === "iso" ? ["iso"] : fields;

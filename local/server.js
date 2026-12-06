@@ -16,14 +16,14 @@ const MAX_BYTES = 32 * 1024;
 const SESSION_MS = 30 * 60 * 1000;
 const WINDOWS_STEP_MS = 2 * 60 * 1000;
 const MIME = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".png": "image/png",
   ".webmanifest": "application/manifest+json", ".md": "text/plain; charset=utf-8"
 };
 const PUBLIC = new Set([
   "index.html", "manifest.webmanifest", "sw.js", "apple-touch-icon.png", "og-image.png",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png",
-  "lens-catalog.js", "legacy.js", "camera.js", "slot-guide.js", "slot-ui.js", "slot-ui.css",
+  "lens-catalog.js", "legacy.js", "camera.js", "camera-rules.mjs", "slot-archive.js", "slot-guide.js", "slot-ui.js", "slot-ui.css", "tips.js", "tips.css",
   "app.js", "app.css", "guide-ui.js", "guide.css", "photo-calculations.js", "photo-tools.js", "photo-tools.css",
   "transfer-profile.js", "transfer-engine.js", "transfer-ui.js", "transfer.css",
   "docs/research/sony-a6400-kamera-objektive.md", "docs/research/sony-a6400-slotpruefung.md"

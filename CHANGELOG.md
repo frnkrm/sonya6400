@@ -2,6 +2,13 @@
 
 Hier stehen nachvollziehbare Änderungen am Projekt. Neue Einträge kommen nach oben; zukünftige Vorhaben stehen in der [Roadmap](docs/ROADMAP.md).
 
+## Drei interne Speicher und Tipps & Tricks (v16)
+
+- Die Aufnahmeansicht beginnt mit Menschen & Alltag, schneller Bewegung und ruhenden Motiven. Die vier Kartenplätze stehen für persönliche Belegungen zur Verfügung. Frühere Rezepte, Links und bestätigte Einzelwerte behalten ihre ursprüngliche Zuordnung.
+- Diagnosekarten führen vom sichtbaren Bildproblem zu einem Vergleichsbild. Helligkeit, Bewegung, Fokus, Farbe und Streifen lassen sich über `#tipps` auch offline nachschlagen.
+- Über [camera-rules.mjs](camera-rules.mjs) können andere Clients dieselben Kameraregeln als ES-Modul laden.
+- Der Abgleich unterscheidet feste Zeit, gemessene Zeit, numerische Auto-ISO-Schwelle und „Standard“. Quellen, Grenzen und offene Vergleichsaufnahmen stehen in der [Prüfmatrix](docs/research/sony-a6400-v16-pruefmatrix.md).
+
 ## Slotwahl und Profilabgleich (v15, lokaler Stand)
 
 - Die Website beginnt mit sieben Motiven samt Kameraspeicher. Die fünf bisherigen Zuordnungen bleiben erhalten. M3 deckt Landschaft, Architektur und Produkt ab, M4 schnelle Bewegung. Der frühere Schnellfoto-Reiter und die sechs separaten Schnellstarts gehen in dieser Auswahl auf.

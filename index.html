@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-release" content="v15">
+<meta name="app-release" content="v16">
 <title>Sony α6400 Spickzettel: Einstellungen für Landschaft, Porträt und Street</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151916">
@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="A6400">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Sieben Speicherplätze für die Sony α6400. Motiv wählen, gespeicherte Werte abgleichen und nur nötige Einstellungen sehen. Auch offline nutzbar.">
-<meta name="keywords" content="Sony A6400, Alpha 6400, Kamera Einstellungen, Spickzettel, Porträt, Street Fotografie, Nachtfotografie, Tamron 17-70, Sony 50mm f1.8, ISO Auto Min. SS, Lightroom ARW">
+<meta name="description" content="Drei Speicherplätze für die Sony α6400. Motiv wählen, nötige Einstellungen sehen und Hilfe zum aufgenommenen Foto finden. Auch offline nutzbar.">
+<meta name="keywords" content="Sony A6400, Alpha 6400, Kamera Einstellungen, Spickzettel, Porträt, Street Fotografie, Nachtfotografie, Tamron 17-70, Sony 50mm f1.8, ISO Auto Min. VS, Lightroom ARW">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Sony α6400 Spickzettel">
 <link rel="canonical" href="https://sonyalpha6400.frnkrm.com/" id="canon">
@@ -30,7 +30,7 @@
 <meta property="og:image:alt" content="Sony α6400 Spickzettel mit Blende, Zeit und Bokeh-Anzeige">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sony α6400 Spickzettel">
-<meta name="twitter:description" content="Sieben Speicherplätze für deine Sony α6400, auch offline.">
+<meta name="twitter:description" content="Drei Aufnahmeprofile und Hilfe zum Probebild für deine Sony α6400. Auch offline.">
 <meta name="twitter:image" content="https://sonyalpha6400.frnkrm.com/og-image.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sony α6400 Spickzettel","url":"https://sonyalpha6400.frnkrm.com/","description":"Interaktiver Kamera-Spickzettel für die Sony Alpha 6400 mit Einstellungen für Landschaft, Porträt, Street, Gruppe und Nacht.","applicationCategory":"MultimediaApplication","applicationSubCategory":"Fotografie","operatingSystem":"Android, iOS, Web","inLanguage":"de","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"image":"https://sonyalpha6400.frnkrm.com/og-image.png"}</script>
 <link rel="stylesheet" href="app.css">
@@ -38,6 +38,7 @@
 <link rel="stylesheet" href="photo-tools.css">
 <link rel="stylesheet" href="transfer.css">
 <link rel="stylesheet" href="slot-ui.css">
+<link rel="stylesheet" href="tips.css">
 </head>
 <body>
 <noscript><p>Aktiviere JavaScript, um Speicherplätze und Kameraeinstellungen auszuwählen.</p></noscript>
@@ -45,11 +46,11 @@
 <header class="masthead">
   <div class="brand"><span class="logo" aria-hidden="true">α</span><div><h1>Sony α6400</h1><span>Spickzettel</span></div></div>
   <nav id="nav" aria-label="Hauptnavigation">
-    <button type="button" data-t="t2" class="on" aria-current="page">Slots</button>
-    <button type="button" data-t="t1">Kompass</button>
+    <button type="button" data-t="t2" class="on" aria-current="page">Fotografieren</button>
+    <button type="button" data-t="t4">Tipps &amp; Tricks</button>
     <details id="more-nav">
-      <summary>Nachschlagen</summary>
-      <div class="nav-menu"><button type="button" data-t="t3">Tasten</button><button type="button" data-t="t4">Wissen</button><button type="button" data-t="t5">Lightroom</button><button type="button" id="appb">App installieren</button></div>
+      <summary>Mehr</summary>
+      <div class="nav-menu"><button type="button" data-t="t1">Freier Kompass</button><button type="button" data-t="t3">Einrichtung</button><button type="button" id="appb">App installieren</button></div>
     </details>
   </nav>
 </header>
@@ -81,40 +82,59 @@
 <div id="photo-tools"></div>
 </section>
 
-<section class="tab on" id="t2" aria-label="Speicherplätze">
+<section class="tab on" id="t2" aria-label="Fotografieren">
   <div id="slots">
     <div id="slot-picker">
       <h2 class="page-title" tabindex="-1">Was fotografierst du?</h2>
-      <div id="slot-groups"></div>
-      <details id="old-slots" hidden><summary>Frühere Einrichtungsnotizen</summary><div id="old-checks"></div></details>
+      <div id="slot-groups" role="group" aria-label="Speicherplätze in der Kamera"></div>
+      <details id="slot-archive"><summary>Archiv und Kartenplätze</summary><div>
+        <p id="slot-archive-intro"></p><div id="slot-archive-list"></div>
+        <button id="slot-card-switch" class="subtle-button" type="button" hidden>Karte gewechselt</button>
+        <p id="slot-card-message" role="status"></p>
+        <details id="old-slots" hidden><summary>Frühere Einrichtungsnotizen</summary><div id="old-checks"></div></details>
+      </div></details>
     </div>
     <div id="slot-detail" hidden>
-      <button id="slot-back" type="button" class="text-button">← Andere Slots</button>
+      <button id="slot-back" type="button" class="text-button">← Andere Aufnahme</button>
       <div class="slot-heading"><span id="slot-badge" class="slot-code"></span><div><h2 id="slot-title" tabindex="-1"></h2><p id="slot-recall"></p></div></div>
       <div class="slot-workspace">
         <div class="slot-primary">
-          <div class="slot-feedback" id="slot-feedback">
-            <h3 id="slot-status" tabindex="-1" aria-live="polite" aria-atomic="true"></h3>
-            <p id="slot-note"></p>
-            <ul id="slot-steps"></ul>
+          <div class="slot-feedback" id="slot-feedback" aria-live="polite" aria-atomic="true">
+            <h3 id="slot-status" tabindex="-1"></h3>
+            <p id="slot-note"></p><ul id="slot-steps"></ul>
             <div id="slot-check-block" hidden><p>Am Kameradisplay prüfen</p><ul id="slot-checks"></ul></div>
           </div>
-          <details id="slot-setup"><summary id="slot-setup-label">Profil an der Kamera abgleichen</summary>
-            <div><p id="slot-setup-instructions"></p><dl id="slot-settings" class="slot-values"></dl>
-            <details id="slot-register"><summary>Wie belege ich einen Speicherplatz?</summary><div><p id="slot-register-how"></p><p id="slot-ev-step" hidden>Für diese Belichtungskorrektur die Belichtungsstufe auf 0,3 EV stellen.</p></div></details>
-            <button type="button" id="slot-confirm" class="slot-primary-button">Abgerufen und Werte geprüft</button>
-            <button type="button" id="slot-forget" class="subtle-button" hidden>Bestätigung aufheben</button></div>
-          </details>
+          <details id="slot-setup"><summary id="slot-setup-label">Basis am Display vergleichen</summary><div>
+            <p id="slot-setup-instructions"></p>
+            <label id="slot-format-label" for="slot-format">Mein Dateiformat
+              <select id="slot-format"><option value="rawjpeg">RAW+JPEG</option><option value="raw">RAW</option><option value="jpeg">JPEG</option></select>
+            </label>
+            <p id="slot-setup-optics"></p><p id="slot-setup-time"></p><dl id="slot-settings" class="slot-values"></dl>
+            <details id="slot-register"><summary>Wie speichere ich die Basis?</summary><div><p id="slot-register-how"></p><p id="slot-register-detail"></p></div></details>
+            <p id="slot-confirm-hint"></p>
+            <button type="button" id="slot-base-link" class="subtle-button" hidden>Zur Basis wechseln</button>
+            <button type="button" id="slot-confirm" class="slot-primary-button">Abruf und Werte bestätigt</button>
+            <button type="button" id="slot-forget" class="subtle-button" hidden>Bestätigung aufheben</button>
+            <button type="button" id="slot-card-confirm" class="slot-primary-button" hidden>Auf dieser Karte abgerufen und geprüft</button>
+            <button type="button" id="slot-card-switch-current" class="subtle-button" hidden>Karte gewechselt</button>
+          </div></details>
+          <a id="slot-photo-check" class="photo-check" href="#tipps">Foto prüfen <span aria-hidden="true">→</span></a>
         </div>
         <div class="slot-secondary">
-          <fieldset id="slot-fields"><legend>Bei Bedarf anpassen</legend></fieldset>
-          <details id="slot-optics"><summary id="slot-optics-title">Objektiv</summary>
-            <div class="slot-control-grid"><label for="slot-lens">Objektiv<select id="slot-lens"></select></label>
+          <fieldset id="slot-fields"><legend>Für diese Aufnahme</legend></fieldset>
+          <label id="slot-depth-field" class="slot-toggle" hidden><input type="checkbox" id="slot-keep-depth">Schärfentiefe beibehalten</label>
+          <details id="slot-target" hidden><summary>Zielwerte dieser Variante</summary><div>
+            <p id="slot-target-time"></p><dl id="slot-target-settings" class="slot-values"></dl>
+          </div></details>
+          <details id="slot-optics"><summary id="slot-optics-title">Objektiv</summary><div>
+            <div class="slot-control-grid"><label for="slot-lens">Montiertes Objektiv<select id="slot-lens"></select></label>
               <label for="slot-mm">Brennweite (mm)<input type="number" step="1" inputmode="numeric" id="slot-mm" required></label>
-              <span class="guide-error" id="slot-optics-error" role="status"></span>
-              <button type="button" class="subtle-button" id="slot-bag">Objektive verwalten</button></div>
-          </details>
-          <details id="slot-tips"><summary>Tipp zur Aufnahme</summary><div><p id="slot-tip"></p></div></details>
+              <label id="slot-open-label" for="slot-display-open" hidden>Kleinste F-Zahl am Display<select id="slot-display-open"></select></label>
+            </div><p class="guide-error" id="slot-optics-error" role="status"></p>
+            <div class="slot-tools"><button type="button" class="subtle-button" id="slot-mounted">Objektiv und Zoom geprüft</button>
+              <button type="button" class="text-button" id="slot-bag">Objektive verwalten</button></div>
+          </div></details>
+          <details id="slot-tips"><summary>Tipp zur Aufnahme</summary><div><p id="slot-tip"></p><a id="slot-symptom" href="#tipps">Foto prüfen</a></div></details>
           <div class="slot-tools"><button class="text-button" type="button" id="slot-expert">Im Kompass öffnen</button><button class="text-button" type="button" id="slot-share">Einstellung teilen</button></div>
         </div>
       </div>
@@ -122,38 +142,41 @@
   </div>
 </section>
 
-<section class="tab" id="t3">
-<h2>Tasten für Fotos belegen</h2>
-<p>Vorschlag für kurze Wege. Unter MENU → Kamera-einstlg.2 → BenutzerKey kannst du die Foto-Tasten zuweisen.</p>
-<div class="card"><table>
-<tr><th scope="row">C1</th><td>Fokusmodus wählen</td></tr>
-<tr><th scope="row">C2</th><td>Fokusfeld wählen</td></tr>
-<tr><th scope="row">Mitteltaste</th><td>Fokus-Standard, um z. B. einen flexiblen Fokuspunkt zu verschieben</td></tr>
-<tr><th scope="row">AEL</th><td>Bei Porträts zwischen rechtem und linkem Auge wechseln</td></tr>
-<tr><th scope="row">Einstellrad links</th><td>Einzelbild, Serie oder Selbstauslöser wählen</td></tr>
-<tr><th scope="row">Einstellrad rechts</th><td>ISO wählen</td></tr>
-<tr><th scope="row">Einstellrad unten</th><td>Bild heller oder dunkler machen (Belichtungskorrektur)</td></tr>
-</table></div>
-<details><summary>Fn-Menü einrichten</summary><div>Die Fn-Taste öffnet bis zu zwölf anpassbare Felder. Für den Einstieg genügen Fokusmodus, Fokusfeld, Bildfolgemodus und Weißabgleich. Unter MENU → Kamera-einstlg.2 → Funkt.menü-Einstlg. wählst du die Belegung.</div></details>
-<details><summary>Einen Speicherplatz aufrufen</summary><div>Moduswahlrad auf <b>MR</b> stellen, die gewünschte Nummer am hinteren Einstellrad wählen und die Mitte drücken. Für M1 bis M4 die Karte mit dem gespeicherten Profil einlegen.</div></details>
+<section class="tab" id="t3" aria-labelledby="setup-title">
+  <h2 class="page-title" id="setup-title" tabindex="-1">Einrichtung</h2>
+  <details><summary>Speicherplatz einrichten oder abrufen</summary><div>
+    <p>Sieh dir die vorhandene Belegung an. Stelle die Werte im Fotomodus A oder M ein. Unter MENU → Kamera-einstlg.1 → Speicher wählst du die gewünschte Nummer und drückst die Mitte. Damit ersetzt du die bisherige Belegung des Platzes.</p>
+    <p>Zum Kontrollieren das Wahlrad auf MR drehen, die Nummer wählen und die Mitte drücken. Für M1 bis M4 muss die Karte mit der Einrichtung eingelegt sein.</p>
+  </div></details>
+  <details id="mein-objektiv"><summary>Mein Objektiv</summary><div id="setup-optics"></div></details>
+  <details><summary>Tasten und Fn-Menü</summary><div>
+    <p>Du kannst die drei Speicher mit deiner bisherigen Tastenbelegung verwenden. Wenn du häufig das Fokusfeld änderst, kannst du es z. B. auf C2 legen. Unter MENU → Kamera-einstlg.2 → BenutzerKey findest du die Belegung für Fotos.</p>
+    <p>Für das Fn-Menü bieten sich Fokusfeld, Bildfolgemodus, Weißabgleich und Messmodus an. Unter Kamera-einstlg.2 → Funkt.menü-Einstlg. belegst du bis zu zwölf Felder. Drücke danach Fn und prüfe dein Kürzel. Über MENU → Kamera-einstlg.1 erreichst du die Funktionen auch einzeln.</p>
+    <p>Zum Fokussieren den Auslöser halb drücken, wenn „AF b. Auslösung“ aktiv ist. Wer den Autofokus auf eine eigene Taste gelegt hat, verwendet diese.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002279524.html">Sony · Tastenbelegung</a> · <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242298.html">Sony · Fn-Menü</a>
+  </div></details>
+  <details><summary>Mit dem Handy auslösen</summary><div>
+    <p>Unter MENU → Netzwerk → Strg mit Smartphone die Steuerung einschalten und „Verbindung“ wählen. Den QR-Code mit Imaging Edge Mobile scannen. Den Bildausschnitt am Handy prüfen und dort auslösen.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274973.html">Sony · Fernaufnahme mit Android</a> · <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274970.html">Sony · Fernaufnahme mit iPhone</a>
+  </div></details>
+  <details><summary>Fotos aufs Handy übertragen</summary><div>
+    <p>In der Wiedergabe „An Smartph. send.“ wählen. Für JPEGs in Imaging Edge Mobile die Importgröße „Original“, „2M“ oder „VGA“ wählen. Beim WLAN-Versand wandelt die α6400 RAW in JPEG um. Für das Original-ARW einen kompatiblen Kartenleser oder USB-Direktimport verwenden.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264727.html">Sony · Bilder senden</a> · <a href="https://helpx.adobe.com/lightroom/mobile/add-and-capture-photos/add-and-import-photos/import-photos-from-card-or-cameras.html">Adobe · Direktimport</a>
+  </div></details>
+  <details><summary>Standort in Fotos speichern</summary><div>
+    <p>In Imaging Edge Mobile die Standortinfos-Verknüpfung einrichten und das Handy mit der Kamera über Bluetooth koppeln. An der Kamera unter Netzwerk → StO.infoVerknEinst die Verknüpfung einschalten. Das Standortsymbol an der Kamera zeigt, ob sie gerade Daten empfängt.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274902.html">Sony · Standortinfos verknüpfen</a>
+  </div></details>
+  <details><summary>Profil vom PC über USB übertragen</summary><div>
+    <p>Im freien Kompass „Kameraverbindung &amp; Profil“ öffnen und die Empfehlung als JSON speichern. Am Rechner die lokale App starten und die Datei laden. An der Kamera „Strg mit Smartphone“ ausschalten und unter MENU → Einstellung → USB-Verbindung „PC-Fernbedienung“ wählen.</p>
+    <p>Über USB erst die Istwerte lesen, dann die Übertragung starten. Die Rücklesung zeigt, welche Werte angekommen sind. Einen MR-Platz anschließend über das Kameramenü registrieren.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242460.html">Sony · USB-Verbindung</a>
+  </div></details>
 </section>
-
-<section class="tab" id="t4">
-<h2>Hilfe beim Fotografieren</h2>
-<details><summary>Wie bekomme ich die Augen scharf?</summary><div>Für Porträts in „Ges./AugenAF-Einst“ die Gesichts-/Augenpriorität einschalten und als Motiv „Mensch“ wählen (ab Firmware 2.00). Den Auslöser halb drücken und auf den Rahmen am Auge achten. Bewegt sich die Person, führt AF-C den Fokus nach.</div></details>
-<details><summary>Wie prüfe ich den Fokus bei einem ruhigen Motiv?</summary><div>Mit AF-S auf eine kontrastreiche Kante zielen. Für eine feinere Kontrolle die Fokuslupe verwenden. Mit DMF kannst du nach dem Fokussieren den Auslöser halb gedrückt halten und am Fokusring nachstellen.</div></details>
-<details><summary>Die Person im Bild ist verwischt</summary><div>Für gehende Menschen zunächst 1/250 s im Modus S versuchen. Bei schnellerer Bewegung kürzer belichten. In A mit ISO Auto ist „ISO AUTO Min. VS“ die Schwelle für eine höhere ISO. Erreicht die Kamera die ISO-Obergrenze, kann die tatsächliche Zeit länger sein.</div></details>
-<details><summary>Helle Wolken verlieren ihre Zeichnung</summary><div>Im Probebild die Wolken prüfen und bei Bedarf etwas dunkler belichten. Zebra markiert den gewählten Helligkeitsbereich. Mit einer Untergrenze für die Spitzlichter siehst du, welche Bildteile diese Helligkeit erreichen oder überschreiten.</div></details>
-<details><summary>Streifen unter Kunstlicht oder verzogene Linien</summary><div>Die lautlose Aufnahme ausschalten und ein Vergleichsbild machen. Bleiben bei LED-Licht Streifen sichtbar, eine andere Belichtungszeit versuchen.</div></details>
-<details><summary>Das ganze Bild ist verwackelt</summary><div>Die Kamera abstützen oder kürzer belichten. Aus der Hand kann ein Objektiv mit OSS oder VC helfen. Die α6400 hat keine Stabilisierung im Gehäuse.</div></details>
-<details><summary>Bilder und Standort mit dem Handy nutzen</summary><div>In Imaging Edge Mobile für JPEGs die Importgröße „Original“, „2M“ oder „VGA“ wählen. Die α6400 wandelt RAW beim WLAN-Versand in JPEG um. Für die ARW-Datei eine kompatible USB-Verbindung zur Kamera oder einen Kartenleser verwenden. Für Standortdaten in den Fotos die Standortverknüpfung in App und Kamera einschalten und beide per Bluetooth koppeln.</div></details>
-</section>
-
-<section class="tab" id="t5">
-<h2>RAW-Fotos in Lightroom bearbeiten</h2>
-<details open><summary>Helligkeit und Farben</summary><div>Mit der ARW-Datei beginnen. Die Belichtung am Hauptmotiv ausrichten. Bei zu hellen Wolken „Lichter“ zurücknehmen. Hat das Bild einen Farbstich, die Weißabgleich-Pipette auf eine Stelle setzen, die in Wirklichkeit neutralgrau war.</div></details>
-<details><summary>Rauschen und Schärfe</summary><div>Eine dunkle Fläche und ein feines Detail bei 100 % ansehen. Die Rauschreduzierung erhöhen, bis das Korn weniger stört und die Struktur erhalten bleibt. Beim Schärfen mit „Maskieren“ die Wirkung auf Kanten begrenzen.</div></details>
-<details><summary>Hauttöne anpassen</summary><div>Zuerst den Weißabgleich prüfen. Wirkt die Haut danach zu kräftig, im Farbmischer den betroffenen Farbton vorsichtig entsättigen. Mit dem Ausgangsbild vergleichen.</div></details>
+<section class="tab" id="t4" aria-labelledby="tips-title">
+  <div class="tips-navigation"><button type="button" id="tips-back-slot" class="text-button" hidden>← Zurück zu meinem Slot</button><a id="tips-back-index" href="#tipps" hidden>Alle Tipps</a></div>
+  <h2 class="page-title" id="tips-title" tabindex="-1">Tipps &amp; Tricks</h2>
+  <div id="tips-content"></div>
 </section>
 </main>
 
@@ -162,6 +185,7 @@
 <script src="lens-catalog.js"></script>
 <script src="legacy.js"></script>
 <script src="camera.js"></script>
+<script src="slot-archive.js"></script>
 <script src="slot-guide.js"></script>
 <script src="guide-ui.js"></script>
 <script src="photo-calculations.js"></script>
@@ -170,6 +194,7 @@
 <script src="transfer-engine.js"></script>
 <script src="transfer-ui.js"></script>
 <script src="slot-ui.js"></script>
+<script src="tips.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

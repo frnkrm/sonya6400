@@ -1,165 +1,225 @@
-/* Aufnahmeplätze, Registrierwerte und Abweichungen für Website und andere Clients. */
+/* Gemeinsame, browserunabhängige Aufnahmeziele für MR 1–3. */
 (function () {
   "use strict";
   const commonJS = typeof module === "object" && module.exports;
   const camera = commonJS ? require("./camera.js") : globalThis.CameraGuide;
-  const compass = commonJS ? require("./legacy.js") : globalThis.LegacyCompass;
-
-  const movement = {key: "bew", label: "Person", choices: [["steh", "Steht still"], ["geh", "Geht"]]};
-  const background = {key: "look", label: "Hintergrund", choices: [["sweet", "Mehr zeigen"], ["bokeh", "Weich zeichnen"]]};
+  const archive = commonJS ? require("./slot-archive.js") : globalThis.SlotArchive;
+  const guide = "https://helpguide.sony.net/ilc/1810/v1/de/contents/";
+  const sources = {
+    memory: guide + "TP0002242297.html", iso: guide + "TP0002280556.html", threshold: guide + "TP0002275188.html",
+    focus: guide + "TP0002274961.html", field: guide + "TP0002274913.html", eye: guide + "TP0002280585.html",
+    metering: guide + "TP0002242334.html", ev: guide + "TP0002274893.html", drive: guide + "TP0002274897.html",
+    steady: guide + "TP0002275066.html", curtain: guide + "TP0002242248.html",
+    silent: guide + "TP0002277868.html", format: guide + "TP0002279512.html", wb: guide + "TP0002275176.html"
+  };
+  function variants(choices) {
+    return [{key: "variant", label: "Für dieses Foto", choices: [["base", "Gespeicherte Basis"], ...choices]}];
+  }
   const slots = [
-    {id: "1", name: "Alltag & Straße", medium: "internal", description: "Spaziergang und Street",
-      tip: "Bei gehenden Menschen auf die tatsächliche Zeit im Sucher achten. Am ISO-Limit kann sie länger werden.",
-      base: {motiv: "street", licht: "tag", bew: "geh", look: "sweet"}, options: [movement, background]},
-    {id: "2", name: "Porträt & Mode", medium: "internal", description: "Menschen, Posen und Outfits",
-      tip: "Auf das nähere Auge fokussieren. Für ein ganzes Outfit „Ganzes Outfit“ wählen.",
-      base: {motiv: "portrait", licht: "tag", bew: "steh", look: "bokeh"},
-      options: [movement, {key: "look", label: "Bildziel", choices: [["bokeh", "Gesicht freistellen"], ["sweet", "Ganzes Outfit"]]}]},
-    {id: "3", name: "Porträt bei wenig Licht", medium: "internal", description: "Innenraum und Nacht",
-      tip: "Das Gesicht zur nächsten Lichtquelle drehen. Bei Streifen unter LED-Licht die lautlose Aufnahme ausschalten.",
-      base: {motiv: "portrait", licht: "daemm", bew: "steh", look: "bokeh"},
-      options: [movement, {key: "licht", label: "Licht", choices: [["daemm", "Raumlicht"], ["nacht", "Nacht"]]}]},
-    {id: "M1", name: "Gruppe", medium: "card", description: "Mehrere Gesichter scharf abbilden",
-      tip: "Alle möglichst gleich weit von der Kamera entfernt aufstellen. Danach die Gesichter vorne und hinten im Foto vergrößern.",
-      base: {motiv: "gruppe", licht: "tag", bew: "steh", look: "sweet"},
-      options: [movement, {key: "licht", label: "Licht", choices: [["tag", "Hell"], ["daemm", "Wenig Licht"]]}]},
-    {id: "M2", name: "Neon & Stadt bei Nacht", medium: "card", description: "Lichter aus der Hand",
-      tip: "Helle Schriftzüge im Probebild prüfen. Verlieren sie ihre Farbe, die Belichtung etwas reduzieren.",
-      base: {motiv: "city", licht: "nacht", bew: "geh", look: "bokeh"},
-      options: [{key: "bew", label: "Bewegung", choices: [["geh", "Langsam"], ["act", "Schnell"]]}]},
-    {id: "M3", name: "Landschaft & Details", medium: "card", description: "Auch für Architektur und Produkte",
-      tip: "Die nächste und fernste wichtige Kante im Foto vergrößern. Wackelt die Kamera beim Auslösen auf dem Stativ, den 2-s-Selbstauslöser nutzen.",
+    {id: "1", intent: "people", medium: "internal", name: "Menschen & Alltag", description: "Straße, Porträt, Mode und Gruppen",
+      base: {motiv: "portrait", licht: "tag", bew: "geh", look: "bokeh"},
+      tip: "Bei Gruppen alle möglichst gleich weit von der Kamera aufstellen. Auge und Hände im Foto prüfen.",
+      options: variants([["rows", "Mehrere Reihen"], ["open", "Hintergrund weicher / mehr Licht"]])},
+    {id: "2", intent: "action", medium: "internal", name: "Schnelle Bewegung", description: "Sport und laufende Menschen",
+      base: {motiv: "street", licht: "tag", bew: "act", look: "sweet"},
+      tip: "Das Startfeld auf die Person legen, den Auslöser halb drücken und mitziehen. Bei Serie Mid kann die Bildrate variieren.",
+      options: variants([["faster", "Hände oder Füße verwischen"], ["indoor", "In der Halle zu dunkel"], ["highlights", "Weiße Kleidung verliert Zeichnung"]])},
+    {id: "3", intent: "still", medium: "internal", name: "Ruhende Motive", description: "Landschaft, Architektur, Produkte und Stadtlichter",
       base: {motiv: "landscape", licht: "tag", bew: "steh", look: "sweet"},
-      options: [{key: "depth", label: "Schärfebereich", choices: [["far", "Eine Entfernung"], ["near", "Nah bis fern"]]},
-        {key: "support", label: "Kamera", choices: [["hand", "Aus der Hand"], ["tripod", "Auf dem Stativ"]]}]},
-    {id: "M4", name: "Sport & Action", medium: "card", description: "Schnelle Bewegung einfrieren",
-      tip: "Das Motiv mitziehen. Bei wenig Licht bietet 1/500 s mehr Spielraum, schnelle Hände und Füße können verwischen.",
-      base: {motiv: "street", licht: "tag", bew: "act", look: "bokeh"},
-      options: [{key: "licht", label: "Licht", choices: [["tag", "Hell"], ["daemm", "Wenig Licht"]]}]}
+      tip: "Auf das wichtigste Detail fokussieren. Bei langer Zeit können Blätter oder Menschen auch auf dem Stativ verwischen.",
+      options: variants([["hand", "Wenig Licht aus der Hand"], ["near", "Nah bis fern"], ["tripod", "Festes Stativ"]])}
   ];
+  const formats = {raw: "RAW", jpeg: "JPEG", rawjpeg: "RAW + JPEG"};
+  const numberLabel = value => String(value).replace(".", ",");
+  const fLabel = value => "f/" + numberLabel(value);
+  const shutterLabel = seconds => "1/" + Math.round(1 / seconds) + " s";
+  const own = (obj, key) => Boolean(obj && Object.hasOwn(obj, key));
+  const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 
-  function selectionFor(slot, input, useOptions) {
-    const lens = typeof input.lens === "string" && Object.hasOwn(camera.profiles, input.lens) ? input.lens : "tam";
-    const state = {...slot.base, lens, ...camera.normalize({mm: input.mm}, {lens})};
-    if (useOptions) {
-      for (const {key, choices} of slot.options) {
-        if (choices.some(([id]) => id === input[key])) state[key] = input[key];
-      }
+  function selectionFor(slot, input, previous) {
+    const lens = typeof input.lens === "string" && own(camera.profiles, input.lens) ? input.lens : "tam";
+    const extras = camera.normalize({mm: input.mm}, {lens});
+    const sameOptics = previous && previous.lens === lens && previous.mm === extras.mm;
+    const candidate = own(input, "displayOpen") ? input.displayOpen : sameOptics ? previous.displayOpen : null;
+    const choices = camera.displayOpenChoices(lens, extras.mm);
+    const displayOpen = choices.find(n => candidate === n || candidate === String(n));
+    const format = [input.format, previous?.values.format].find(v => typeof v === "string" && own(formats, v)) || "rawjpeg";
+    const variant = slot.options[0].choices.find(([id]) => id === input.variant)?.[0] || "base";
+    const s = {...slot.base, ...extras, lens, format, variant};
+    if (displayOpen !== undefined) s.displayOpen = displayOpen;
+    if (variant === "indoor") {
+      s.licht = "daemm";
+      if (input.keepDepth === true || input.keepDepth === "true" || input.keepDepth === "1") s.keepDepth = true;
     }
-    return state;
+    if (variant === "rows") { s.motiv = "gruppe"; s.look = "sweet"; }
+    if (variant === "near") s.depth = "near";
+    if (variant === "tripod") s.support = "tripod";
+    return s;
   }
 
-  function recommend(slot, state) {
-    const base = state.motiv === "landscape" ? null : compass.calculate(state);
-    if (slot.id === "2" && state.look === "sweet") base.aperture = 5.6;
-    // Keep several rows of faces in focus even in poor light.
-    if (slot.id === "M1") base.aperture = 5.6;
-    if (slot.id === "M4") {
-      base.mode = "M";
-      base.denominator = state.licht === "tag" ? 1000 : 500;
-      base.isoTarget = {kind: "auto", min: 100, max: state.licht === "tag" ? 6400 : 12800};
-      base.evn = 0;
-      base.ev = "0 EV";
+  function exposure(slot, state) {
+    const {open, conservative} = camera.apertureLimits(state.lens, state.mm, state.displayOpen);
+    const action = slot.intent === "action";
+    const still = slot.intent === "still";
+    const v = state.variant;
+    const tripod = v === "tripod";
+    const mode = action ? "M" : "A";
+    let desired = still ? 8 : action ? 4 : 2.8;
+    let seconds = 1 / 1000;
+    let uncertainTime = false;
+    if (v === "rows") desired = 5.6;
+    if (v === "open" || v === "hand") desired = 0;
+    if (v === "near") desired = 11;
+    if (v === "faster") seconds = 1 / 2000;
+    if (v === "indoor") {
+      if (!state.keepDepth && open < 4) desired = 2.8;
+      else seconds = 1 / 500;
+      // At a variable zoom the hall choice can flip between opening up and slowing down.
+      uncertainTime = !state.keepDepth && conservative && camera.profiles[state.lens].opening[0] < 4;
     }
-    if (base && state.motiv === "portrait") {
-      base.fs = "Tracking: Flexible Spot M";
-      base.field = "Tracking: Flexible Spot M";
+    if (v === "highlights") {
+      const current = Math.max(4, open);
+      desired = current <= 4 ? 5.6 : current <= 4.5 ? 6.3 : current <= 5 ? 7.1 : 8;
     }
-    if (base && state.motiv === "gruppe") base.field = "Zone";
-    const result = camera.recommend(state, base);
-    result.slot = "MR " + slot.id;
-    result.wb = "AWB";
-    result.fs = result.field;
-    if (slot.id === "M3") {
-      result.driveId = "single";
-      result.drive = result.drs = "Einzelbild";
-    }
-    if (slot.id === "M4") result.reason = "Die feste Zeit begrenzt Bewegungsunschärfe. Bei zu wenig Licht kann das Foto am Auto-ISO-Limit dunkel werden.";
-    return result;
+    const aperture = Math.max(desired, open);
+    const unknownOpen = conservative && (desired < open || (v === "highlights" && camera.profiles[state.lens].opening[0] < open));
+    const iso = tripod ? {kind: "fixed", value: 100} : {kind: "auto", min: 100, max: action ? 12800 : 6400};
+    const shutter = action ? {kind: "fixed", seconds} : tripod ? {kind: "metered"}
+      : still ? {kind: "minAutoStandard"} : {kind: "minAuto", seconds: 1 / 250};
+    return {aperture, iso, mode, shutter, tripod, unknownOpen, uncertainTime};
   }
 
-  function settingsFor(state, r) {
+  function fields(slot, s, e) {
     const rows = [];
-    function row(key, label, code, display = String(code)) { rows.push({key, label, code, value: display}); }
-    row("mode", "Aufnahmemodus", r.mode);
-    row("aperture", "Blende", r.aperture, "f/" + String(r.aperture).replace(".", ","));
-    if (r.shutter.kind === "fixed") row("time", "Belichtungszeit", r.shutter.seconds, r.t);
-    if (r.shutter.kind === "minAuto") row("threshold", "ISO AUTO Min. VS", r.shutter.seconds, r.t);
-    const iso = r.isoTarget;
-    if (iso.kind === "auto") {
-      row("iso", "ISO", "auto", "Auto");
-      row("isoMin", "Auto-ISO-Untergrenze", iso.min);
-      row("isoMax", "Auto-ISO-Obergrenze", iso.max);
-    } else {
-      row("iso", "ISO", iso.value);
+    function row(key, label, code, value, source = sources.memory, unit = "") {
+      rows.push({key, label, code, value, source, unit});
     }
-    if (r.evn !== null) row("ev", "Belichtungskorrektur", r.evn, (r.evn > 0 ? "+" : "") + String(r.evn).replace(".", ",") + " EV");
-    row("focus", "Fokusmodus", r.focus);
-    row("field", "Fokusfeld", r.fieldId, r.field);
-    if (["trackingSpotM", "trackingZone"].includes(r.fieldId)) row("subject", "Motiverkennung", "human", "Mensch");
-    if (state.motiv === "portrait") row("eye", "Gesichts-/Augenpriorität im AF", true, "Ein");
-    row("drive", "Bildfolge", r.driveId, r.drive);
-    row("wb", "Weißabgleich", r.wb);
-    row("format", "Dateiformat", state.format, r.formatLabel);
-    if (camera.profiles[state.lens].stabilizer !== "ohne") row("steady", "SteadyShot", !r.tripod, r.tripod ? "Aus" : "Ein");
+    const people = slot.intent !== "still";
+    const info = camera.profiles[s.lens];
+    row("mode", "Aufnahmemodus", e.mode, e.mode);
+    const apertureText = fLabel(e.aperture) + (e.unknownOpen ? " vorläufig · kleinste F-Zahl am Zoom ablesen" : "");
+    row("aperture", "Blende", e.aperture, apertureText, info.source, "f");
+    if (e.shutter.kind === "fixed") {
+      const timeText = shutterLabel(e.shutter.seconds) + (e.uncertainTime ? " falls die Blende bereits ganz offen ist" : "");
+      row("time", "Feste Belichtungszeit", e.shutter.seconds, timeText, sources.memory, "s");
+    }
+    if (e.shutter.kind === "minAuto") row("threshold", "ISO AUTO Min. VS", e.shutter.seconds, shutterLabel(e.shutter.seconds), sources.threshold, "s");
+    if (e.shutter.kind === "minAutoStandard") row("threshold", "ISO AUTO Min. VS", "standard", "Standard (brennweitenabhängig)", sources.threshold);
+    if (e.iso.kind === "auto") {
+      row("iso", "ISO", "auto", "Auto", sources.iso);
+      row("isoMin", "Auto-ISO-Untergrenze", e.iso.min, String(e.iso.min), sources.iso, "ISO");
+      row("isoMax", "Auto-ISO-Obergrenze", e.iso.max, String(e.iso.max), sources.iso, "ISO");
+    } else row("iso", "ISO", e.iso.value, String(e.iso.value), sources.iso, "ISO");
+    row("ev", "Belichtungskorrektur", 0, "0 EV", sources.ev, "EV");
+    row("metering", "Messmodus", "multi", "Multi", sources.metering);
+    row("focus", "Fokusmodus", people ? "AF-C" : "AF-S", people ? "AF-C" : "AF-S", sources.focus);
+    row("field", "Fokusfeld", people ? "trackingSpotM" : "spotM", people ? "Tracking: Flexible Spot M" : "Flexible Spot M", sources.field);
+    row("eye", "Ges/AugPrio. bei AF", people, people ? "Ein" : "Aus", sources.eye);
+    if (people) row("subject", "Motiverkennung", "human", "Mensch", sources.eye);
+    if (info.focusSwitch) row("afSwitch", "Schalter am Objektiv", "AF", "AF", info.source);
+    const driveId = e.tripod ? "timer2" : slot.intent === "action" ? "continuousMid" : "single";
+    row("drive", "Bildfolge", driveId, {single: "Einzelaufnahme", timer2: "Selbstauslöser 2 s", continuousMid: "Serienaufnahme Mid"}[driveId], sources.drive);
+    if (slot.intent === "action") row("ael", "AEL mit Auslöser", "autoOrOff", "Auto oder Aus", sources.drive);
+    row("wb", "Weißabgleich", "AWB", "Auto (AWB)", sources.wb);
+    row("format", "Dateiformat", s.format, formats[s.format], sources.format);
+    row("silent", "Geräuschlose Auf.", false, "Aus", sources.silent);
+    row("efcs", "Elekt. 1.Verschl.vorh.", false, "Aus", sources.curtain);
+    if (info.stabilizer !== "ohne") row("steady", "SteadyShot", !e.tripod, e.tripod ? "Aus" : "Ein", sources.steady);
     return rows;
   }
 
-  function snapshot(slot, state, rows) {
-    const options = Object.fromEntries(slot.options.map(({key}) => [key, state[key]]));
-    const values = Object.fromEntries(rows.map(({key, code}) => [key, code]));
-    return {version: 1, slot: slot.id, lens: state.lens, mm: state.mm, options, values};
+  function snapshot(slot, s, rows) {
+    const result = {version: 2, intent: slot.intent, slot: slot.id, medium: slot.medium, lens: s.lens, mm: s.mm,
+      values: Object.fromEntries(rows.map(({key, code}) => [key, code]))};
+    if (s.displayOpen !== undefined) result.displayOpen = s.displayOpen;
+    return result;
   }
 
   function savedSetup(slot, record) {
-    // Confirmation belongs to these exact registration values, independent of the currently mounted lens.
-    if (record?.version !== 1 || record.slot !== slot.id || typeof record.lens !== "string" ||
-        !Object.hasOwn(camera.profiles, record.lens) || !Number.isInteger(record.mm) ||
-        !record.options || typeof record.options !== "object" || Array.isArray(record.options)) return null;
-    for (const {key, choices} of slot.options) {
-      if (!Object.hasOwn(record.options, key) || !choices.some(([id]) => id === record.options[key])) return null;
-    }
-    const state = selectionFor(slot, {...record.options, lens: record.lens, mm: record.mm}, true);
-    if (state.mm !== record.mm) return null;
-    const rows = settingsFor(state, recommend(slot, state));
-    const values = record.values;
-    if (!values || typeof values !== "object" || Object.keys(values).length !== rows.length ||
-        !rows.every(({key, code}) => Object.hasOwn(values, key) && values[key] === code)) return null;
-    return {state, rows};
+    if (!object(record) || record.version !== 2 || record.intent !== slot.intent || record.slot !== slot.id ||
+        record.medium !== slot.medium || typeof record.lens !== "string" || !own(camera.profiles, record.lens) ||
+        !Number.isInteger(record.mm) || !object(record.values) || !own(record.values, "mode")) return null;
+    const input = {lens: record.lens, mm: record.mm, format: record.values.format, displayOpen: record.displayOpen};
+    const s = selectionFor(slot, input, null);
+    if (s.mm !== record.mm || s.displayOpen !== record.displayOpen) return null;
+    const rows = fields(slot, s, exposure(slot, s));
+    // Keep known elements of a partial local observation. Never render raw storage or accept
+    // a foreign intent as a new confirmation. Versioned historical records have their own reader.
+    if (!Object.entries(record.values).every(([key, code]) => rows.some(row => row.key === key && row.code === code))) return null;
+    return {state: s, rows: rows.filter(row => own(record.values, row.key)), record};
   }
 
-  function plan(id, input = {}, record = null) {
+  function recommendation(slot, s, e, rows) {
+    const byKey = Object.fromEntries(rows.map(row => [row.key, row]));
+    const v1Shutter = e.shutter.kind === "minAutoStandard" ? {kind: "metered"} : {...e.shutter};
+    const supported = !e.unknownOpen && !e.uncertainTime && e.aperture >= camera.apertureLimits(s.lens, s.mm).open;
+    const transferNote = (e.unknownOpen || e.uncertainTime) ? "Zuerst die kleinste wählbare F-Zahl bei dieser Zoomstellung am Display ablesen."
+      : !supported ? "Dieses v1-Profil kann die abgelesene Zwischenöffnung nicht belegen. Blende an der Kamera einstellen."
+      : e.shutter.kind === "minAutoStandard" ? "Teilprofil: Die Kamera misst die Zeit in A. ISO AUTO Min. VS „Standard“ an der Kamera einstellen." : "";
+    const profile = supported ? {version: 1, model: "ILCE-6400", mode: e.mode, lens: s.lens, focalMm: s.mm,
+      aperture: e.aperture, iso: {...e.iso}, shutter: v1Shutter} : null;
+    const t = e.shutter.kind === "fixed" ? byKey.time.value : e.shutter.kind === "minAuto" ? byKey.threshold.value
+      : e.shutter.kind === "minAutoStandard" ? "Standard" : "Gemessen";
+    const how = e.mode === "M" ? "Zeit auf " + t + " stellen. Auto ISO gleicht die Helligkeit innerhalb seiner Grenzen aus."
+      : e.tripod ? "Die Kamera misst die Zeit in A bei ISO 100." : "Die Kamera misst die Zeit in A. ISO AUTO Min. VS: " + t +
+        ". Am ISO-Maximum kann die tatsächliche Zeit länger werden.";
+    const stability = byKey.steady ? (e.tripod ? "Vorhandenes OSS/VC am festen Stativ ausschalten." : "Vorhandenes OSS/VC für die Handaufnahme einschalten.")
+      : "Dieses Objektiv hat keinen optischen Stabilisator.";
+    const warning = [];
+    if (e.unknownOpen || e.uncertainTime) warning.push("Die Zoom-Zwischenöffnung ist unbekannt. " + fLabel(e.aperture) + " ist ein konservativer Startwert. Die kleinste F-Zahl am Display ablesen.");
+    if (slot.intent === "people" && s.mm * 1.5 > 250) warning.push("Bei " + s.mm + " mm die tatsächliche Zeit prüfen. 1/250 s kann aus der Hand zu lang sein.");
+    return {slot: "MR " + slot.id, mode: e.mode, aperture: e.aperture, f: numberLabel(e.aperture), fl: s.mm + " mm",
+      shutter: e.shutter, actualTime: null, t, ss: t, how,
+      isoTarget: e.iso, iso: e.iso.kind === "auto" ? "Auto " + e.iso.min + "–" + e.iso.max : e.iso.value + " (fest)",
+      evn: 0, ev: "0 EV", metering: byKey.metering.value, meteringId: byKey.metering.code,
+      focus: byKey.focus.code, fs: byKey.field.value, field: byKey.field.value, fieldId: byKey.field.code,
+      drive: byKey.drive.value, drs: byKey.drive.value, driveId: byKey.drive.code, wb: "AWB", formatLabel: byKey.format.value,
+      tripod: e.tripod, stability, w: warning, reason: slot.tip, tip: [slot.tip], steps: [], profile, transferNote,
+      sources: [{name: "Sony · Speicherabruf", url: sources.memory}, {name: "Sony · ISO AUTO Min. VS", url: sources.threshold},
+        {name: "Hersteller · Objektiv", url: camera.profiles[s.lens].source}]};
+  }
+
+  function plan(id, input = {}, record = null, oldRecord = null) {
     const slot = slots.find(item => item.id === id);
     if (!slot) return null;
-    const prefs = input && typeof input === "object" ? input : {};
-    const selection = selectionFor(slot, prefs, true);
-    const recommendation = recommend(slot, selection);
-    const targetSettings = settingsFor(selection, recommendation);
+    const prefs = object(input) ? input : {};
     const saved = savedSetup(slot, record);
-    const defaults = saved ? saved.state : selectionFor(slot, prefs, false);
-    const settings = saved ? saved.rows : settingsFor(defaults, recommend(slot, defaults));
-    const baseline = snapshot(slot, defaults, settings);
-    const targetBaseline = snapshot(slot, selection, targetSettings);
-    const steps = [];
-    const checks = [];
-    if (saved) {
-      const previous = baseline.values;
-      const limits = camera.apertureLimits(selection.lens, selection.mm);
-      for (const row of targetSettings) {
-        if (previous[row.key] === row.code) continue;
-        // A newly applicable field has no confirmed prior value. A slower lens may already
-        // have limited the recalled aperture. The display settles both cases.
-        const apertureLimited = row.key === "aperture" && (previous.aperture < limits.open || previous.aperture > limits.closed);
-        if (!Object.hasOwn(previous, row.key) || apertureLimited) checks.push(row);
-        else steps.push(row);
-      }
+    const historical = !saved && oldRecord && archive.plan(id, {}, oldRecord).confirmed ? oldRecord : null;
+    const prior = saved?.record || historical;
+    const selection = selectionFor(slot, prefs, prior);
+    const defaults = selectionFor(slot, {...selection, variant: "base"}, prior);
+    const baseExposure = exposure(slot, defaults);
+    const baseRows = fields(slot, defaults, baseExposure);
+    const e = exposure(slot, selection);
+    const targetSettings = fields(slot, selection, e);
+    const recommended = recommendation(slot, selection, e, targetSettings);
+    const previous = prior?.values || {};
+    const limits = camera.apertureLimits(selection.lens, selection.mm, selection.displayOpen);
+    const opticsChanged = prior && (selection.lens !== prior.lens || selection.mm !== prior.mm);
+    for (const row of targetSettings) {
+      const uncertain = row.key === "aperture" && (e.unknownOpen || (opticsChanged &&
+        (previous.aperture < limits.open || previous.aperture > limits.closed))) ||
+        row.key === "time" && e.uncertainTime;
+      if (uncertain) row.status = "check";
+      else if (!prior) row.status = "setup";
+      else if (!own(previous, row.key)) row.status = "check";
+      else row.status = previous[row.key] === row.code ? "ready" : "change";
     }
-    recommendation.steps = [...steps.map(row => row.label + " auf " + row.value + " stellen."),
-      ...checks.map(row => row.label + " am Display prüfen, Ziel " + row.value + ".")];
-    return {selection, recommendation, defaults, baseline, settings, targetBaseline, targetSettings, steps, checks, confirmed: Boolean(saved)};
+    const checks = targetSettings.filter(row => row.status === "check");
+    if (prefs.opticsKnown === false) checks.unshift({key: "optics", label: "Montiertes Objektiv", code: selection.lens,
+      value: camera.profiles[selection.lens].s + " · " + selection.mm + " mm", status: "check"});
+    const steps = targetSettings.filter(row => row.status === "change");
+    const confirmed = Boolean(saved);
+    const status = !confirmed ? "setup" : steps.length ? "change" : checks.length ? "check" : "ready";
+    recommended.steps = [...steps.map(row => row.label + " auf " + row.value + " stellen."),
+      ...checks.map(row => row.label + " prüfen, Ziel " + row.value + ".")];
+    const targetBaseline = snapshot(slot, defaults, baseRows);
+    return {version: 2, intent: slot.intent, archived: false, slot, selection, defaults, recommendation: recommended, status, confirmed,
+      baseline: saved?.record || targetBaseline, targetBaseline, canConfirm: !baseExposure.unknownOpen && selection.variant === "base",
+      settings: saved?.rows || baseRows, targetSettings, steps, checks};
   }
 
-  const api = {slots, plan};
+  const api = {slots, plan, archiveSlots: archive.slots, archivePlan: archive.plan};
   if (commonJS) module.exports = api;
   else globalThis.SlotGuide = api;
 })();

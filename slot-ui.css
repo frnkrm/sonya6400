@@ -52,17 +52,19 @@ nav > button.on, #more-nav.active > summary { background: var(--s2); color: var(
 .page-title { margin: 44px 0 6px; font-size: clamp(2.15rem, 5vw, 3.65rem); }
 .page-title, .choice-copy, #slot-status, .slot-heading > div { min-width: 0; overflow-wrap: anywhere; }
 #slot-groups {
-  display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start; margin: 32px 0 20px;
+  display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch; margin: 28px 0 18px;
 }
-.picker-section { min-width: 0; }
-.picker-section h3 { margin: 0 0 10px; color: var(--mu); font: 600 .82rem/1.45 system-ui, sans-serif; letter-spacing: .015em; }
 .slot-choice {
-  display: flex; align-items: center; width: 100%; gap: 14px; padding: 14px; margin: 0 0 8px;
+  display: flex; align-items: center; width: 100%; gap: 14px; padding: 14px; margin: 0;
   text-align: left; border: 1px solid var(--ln); border-radius: 11px; background: var(--s1);
 }
+#slot-groups .slot-choice {
+  position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 20px;
+}
+#slot-groups .choice-arrow { position: absolute; top: 24px; right: 20px; }
 .slot-code {
-  display: grid; place-items: center; width: 44px; min-height: 44px; flex: 0 0 auto;
+  display: grid; place-items: center; min-width: 46px; min-height: 36px; padding: 4px 7px; flex: 0 0 auto;
   border: 1px solid #876d55; border-radius: 6px; color: var(--or2);
   background: #302c25; font: 650 1.35rem/1 "SFMono-Regular", Consolas, monospace; letter-spacing: -.06em;
 }
@@ -85,13 +87,14 @@ nav > button.on, #more-nav.active > summary { background: var(--s2); color: var(
 .text-button:hover { text-decoration: underline; }
 #slot-back { font-weight: 500; color: var(--mu); }
 .slot-heading { display: flex; align-items: center; gap: 16px; margin: 15px 0 24px; }
-.slot-heading .slot-code { width: 54px; min-height: 54px; font-size: 1.65rem; }
+.slot-heading .slot-code { min-width: 58px; min-height: 48px; font-size: 1.15rem; }
 #slot-title { margin: 0; font-size: clamp(1.7rem, 4vw, 3rem); }
 #slot-title:focus, #slot-status:focus { outline: none; }
 #slot-recall { margin: 5px 0 0; color: var(--mu); font-size: .93rem; }
 .slot-workspace { display: grid; gap: 28px; grid-template-columns: 1.12fr 1fr; align-items: start; }
 .slot-workspace > * { min-width: 0; }
 .slot-feedback { background: #302a24; border: 1px solid #806248; border-inline-start: 4px solid var(--or); border-radius: 10px; padding: 18px; }
+.slot-feedback[data-state=check] { background: #283039; border-color: #627587; border-inline-start-color: #abbfcf; }
 .slot-feedback[data-state=ready] { background: #253229; border-color: #56785d; border-inline-start-color: #acd0a6; }
 #slot-status { font-size: clamp(1.2rem, 2.8vw, 1.6rem); line-height: 1.2; letter-spacing: -.034em; margin: 0; }
 #slot-note { margin: 6px 0 0; font-size: .94rem; color: #e0dfd3; }
@@ -125,7 +128,7 @@ main > .tab:not(#t2) { width: min(100%, 740px); margin: 0 auto; }
 details > div { color: var(--tx); }
 @media (max-width: 740px) {
   .masthead, main { width: min(100% - 28px, 992px); }
-  #slot-groups { gap: 16px; }
+  #slot-groups { gap: 8px; }
   .slot-choice { gap: 10px; padding: 10px; }
   .slot-workspace { grid-template-columns: 1fr; gap: 12px; }
 }
@@ -133,15 +136,16 @@ details > div { color: var(--tx); }
   .masthead { flex-wrap: wrap; gap: 2px 14px; padding-block: 12px 6px; }
   nav > button, #more-nav > summary { padding-inline: 9px; }
   .page-title { margin-top: 24px; }
-  #slot-groups { grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
-  .picker-section h3 { margin-bottom: 6px; }
+  #slot-groups { grid-template-columns: 1fr; gap: 8px; margin-top: 18px; }
+  #slot-groups .slot-choice { flex-direction: row; align-items: center; padding: 12px; }
+  #slot-groups .choice-arrow { position: static; }
   .slot-choice { min-height: 58px; margin-bottom: 4px; border-radius: 8px; padding-block: 7px; }
-  .slot-code { width: 36px; min-height: 36px; font-size: 1.13rem; }
+  .slot-code { min-width: 45px; min-height: 36px; font-size: 1rem; }
   .choice-copy strong { font-size: 1rem; }
   .choice-copy small { font-size: .78rem; }
   #slot-detail { margin-top: 8px; }
   .slot-heading { margin: 6px 0 16px; gap: 10px; }
-  .slot-heading .slot-code { width: 44px; min-height: 44px; }
+  .slot-heading .slot-code { min-width: 52px; min-height: 42px; }
   .slot-feedback { padding: 14px; }
 }
 @media (max-width: 430px) {
@@ -167,3 +171,34 @@ details > div { color: var(--tx); }
 
 #slot-setup, .slot-values > *, #t3 { overflow-wrap: anywhere; }
 #t3 table { table-layout: fixed; }
+
+#slot-archive { max-width: 620px; }
+#slot-archive-list { display: grid; gap: 6px; }
+#slot-archive-list:not(:empty) { margin: 12px 0; }
+#slot-archive-list .slot-code, .slot-heading .slot-code { white-space: nowrap; }
+#slot-card-message:not(:empty), #slot-setup-optics { margin-top: 12px; }
+#slot-card-message:empty, #slot-optics-error:empty { display: none; }
+#slot-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+#slot-fields label.variant-choice, .slot-toggle {
+  display: flex; align-items: center; gap: 10px; min-height: 45px; padding: 8px 11px;
+  color: var(--tx); font-size: .94rem; border: 1px solid var(--ln); border-radius: 8px; cursor: pointer;
+}
+#slot-fields label.variant-choice:has(:checked) { border-color: #bf8969; background: #302c25; }
+.variant-choice input, .slot-toggle input { width: 1.1em; height: 1.1em; margin: 0; accent-color: var(--or); flex: 0 0 auto; }
+.slot-toggle { margin: 6px 0 10px; }
+#slot-format-label { display: grid; gap: 4px; color: var(--mu); font-size: .86rem; margin-block: 10px; }
+#slot-setup-optics { font-weight: 600; }
+.comparison-tag { display: block; color: var(--mu); font-size: .8rem; }
+#slot-confirm:disabled { opacity: .6; cursor: default; }
+#slot-check-block p[hidden] + ul { margin-top: 8px; }
+.photo-check { display: inline-flex; gap: 14px; align-items: center; justify-content: space-between;
+  min-height: 46px; padding: 8px 12px; border: 1px solid #6f7e71; border-radius: 8px;
+  font-weight: 600; color: var(--tx); background: var(--s2); text-decoration: none; }
+#slot-tips a { color: var(--or2); }
+@media (hover: hover) {
+  .photo-check:hover { background: #38433a; }
+  .variant-choice:hover { background: var(--s2); }
+}
+
+.slot-code { white-space: nowrap; }
+.old-record { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; }

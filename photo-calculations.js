@@ -26,16 +26,19 @@
     return { time: target, stops };
   }
 
-  function intervalPlan(gapInput, countInput, timeInput, rateInput) {
+  function intervalPlan(gapInput, countInput, timeInput, rateInput, delayInput = 1) {
     const gap = decimal(gapInput), count = decimal(countInput);
     const exposure = seconds(timeInput), rate = decimal(rateInput);
+    const delay = decimal(delayInput);
+    if (!Number.isInteger(delay) || delay < 1 || delay > 5999) throw Error("Wähle eine Startverzögerung von 1 bis 5999 ganzen Sekunden.");
     if (!Number.isInteger(gap) || gap < 1 || gap > 60) throw Error("Wähle einen ganzen Abstand von 1 bis 60 Sekunden.");
     if (!Number.isInteger(count) || count < 1 || count > 9999) throw Error("Wähle 1 bis 9999 Einzelbilder.");
-    if (!Number.isFinite(exposure)) throw Error("Gib eine positive Belichtungszeit ein.");
+    if (!Number.isFinite(exposure) || exposure < 1 / 4000 || exposure > 30) throw Error("Für die Intervallaufnahme eine Zeit von 1/4000 s bis 30 s wählen.");
     if (!Number.isFinite(rate) || rate <= 0) throw Error("Gib eine positive Wiedergaberate in Bildern pro Sekunde ein.");
-    const span = (count - 1) * gap + exposure, movie = count / rate;
+    const lastStart = (count - 1) * gap;
+    const span = lastStart + exposure, movie = count / rate;
     if (!Number.isFinite(span) || !Number.isFinite(movie)) throw Error("Die Dauer liegt außerhalb des Rechenbereichs.");
-    return { span, movie, overlap: count > 1 && exposure >= gap };
+    return {delay, lastStart, span, total: delay + span, movie, overlap: count > 1 && exposure >= gap};
   }
 
   function hyperfocal(focal, aperture, tolerance) {

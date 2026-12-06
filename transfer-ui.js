@@ -33,6 +33,7 @@ const TransferUI = (() => {
   let recommendation;
   let recommendationKey;
   let usesSlotGuide = false;
+  let transferNote = "";
   let imported;
   let disabledProfile = false;
   let snapshot;
@@ -80,6 +81,7 @@ const TransferUI = (() => {
         <summary>Kameraverbindung &amp; Profil</summary>
         <div class="transfer-body">
           <p id="transfer-profile"></p>
+          <p id="transfer-note" hidden></p>
           <div class="transfer-actions">
             <button type="button" id="transfer-export" class="chip">Empfehlung als JSON speichern</button>
             <label class="transfer-file">Profil aus Datei laden
@@ -162,9 +164,13 @@ const TransferUI = (() => {
 
   function describeProfile() {
     const p = profile();
+    const note = el("note");
+    note.hidden = !transferNote || Boolean(imported) || disabledProfile;
+    note.textContent = note.hidden ? "" : transferNote;
     el("hand").hidden = !p || (usesSlotGuide && !imported);
     if (!p) {
-      el("profile").textContent = "Profil ungültig. Eine passende Datei laden oder die aktuelle Empfehlung wählen.";
+      el("profile").textContent = disabledProfile ? "Profil ungültig. Eine passende Datei laden oder die aktuelle Empfehlung wählen."
+        : "Für dieses Ziel ist noch kein vollständiges Dateiprofil verfügbar.";
       return;
     }
     const origin = imported ? "Dateiprofil „" + imported.name + "“" : "Aktuelle Empfehlung";
@@ -180,7 +186,7 @@ const TransferUI = (() => {
       "Blende " + value("aperture", p.aperture) + " und " + iso + " einstellen."
     ];
     if (p.shutter.kind === "fixed") steps.push("Belichtungszeit " + seconds(p.shutter.seconds) + " einstellen.");
-    else if (p.shutter.kind === "minAuto") steps.push("ISO AUTO Min. SS auf " + seconds(p.shutter.seconds) +
+    else if (p.shutter.kind === "minAuto") steps.push("ISO AUTO Min. VS auf " + seconds(p.shutter.seconds) +
       " stellen. Die Kamera misst die Zeit und kann am ISO-Limit länger belichten.");
     else steps.push("Die Kamera misst die Zeit. Vor dem Auslösen die angezeigte Zeit prüfen.");
     steps.push(imported ? "Fokus, Bildfolge und Weißabgleich passend zum Motiv an der Kamera wählen. Diese Werte stehen außerhalb des Dateiprofils." :
@@ -224,7 +230,8 @@ const TransferUI = (() => {
     el("apply").disabled = ready.length === 0;
     el("iso").disabled = !ready.some(row => row.field === "iso");
     for (const id of ["source", "mode", "transport", "import", "current"]) el(id).disabled = busy;
-    el("export").textContent = imported ? "Dateiprofil als JSON speichern" : "Empfehlung als JSON speichern";
+    el("export").textContent = imported ? "Dateiprofil als JSON speichern" :
+      transferNote && profile() ? "Teilprofil als JSON speichern" : "Empfehlung als JSON speichern";
     el("export").disabled = !profile();
     el("current").hidden = !imported && !disabledProfile;
   }
@@ -572,13 +579,14 @@ const TransferUI = (() => {
     }
   }
 
-  function render(container, next, fromSlot = false) {
+  function render(container, next, fromSlot = false, note = "") {
     if (!root) init(container);
     const key = JSON.stringify(next);
-    const contextChanged = usesSlotGuide !== fromSlot;
+    const contextChanged = usesSlotGuide !== fromSlot || transferNote !== note;
+    transferNote = note;
     usesSlotGuide = fromSlot;
     if (key === recommendationKey) {
-      if (contextChanged) describeProfile();
+      if (contextChanged) { describeProfile(); controls(); }
       return;
     }
     const first = !recommendation;

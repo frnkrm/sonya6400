@@ -4,11 +4,10 @@ Stand 7. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Erg
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
-| Drei interne Speicherplätze und Tipps & Tricks · Entwurf | Der Vorschlag bündelt die Motive in „Menschen & Alltag“, „Schnelle Bewegung“ und „Ruhende Motive“. M1 bis M4 bleiben für die persönliche Belegung frei. Die Tipps setzen beim sichtbaren Problem im Foto an. | [Entwicklungs-Prompt · Plan 009](plans/009-drei-speicherplaetze-und-tipps.md) · [Eingereichter Recherchebericht](research/sony-a6400-recherchebericht-plan-009.md) |
-| Sechs Speicherplätze und Tipps & Tricks · Entwurf | Die Vorlage sieht sechs Plätze mit je höchstens zwei Optionen vor. Landschaft wird im Kompass aufgerufen. Zehn Hilfekarten setzen beim sichtbaren Bildproblem an. | [Plan 008](plans/008-speicherplaetze-und-tipps.md) |
-| Vier Slotprofile und Tipps & Tricks · Entwurf | Eingereichter Entwicklungsauftrag für die spätere Umsetzung. Die Zuordnung des internen Platzes 3 ist in der Vorlage offen. | [Plan 007 im Wortlaut](plans/007-vier-slot-profile-und-tipps.md) |
-| Aufnahmeprofile · geplant | Zuerst M3 bei Nebel und Gegenlicht prüfen, danach Trefferquote und Handgriffe aller sieben Slots anhand von Vergleichsaufnahmen bewerten | [Plan 006 mit Prüfablauf und Abnahmekriterien](plans/006-aufnahmeprofile-und-belichtung.md) |
-| UX-01 bis UX-07 | Slotwahl, Einrichtungsabgleich, gemeinsame Daten und etappenweiser Umbau des Gesamtprojekts | [Plan 005 mit offenen Aufgaben und Abnahme](plans/005-slot-refactoring.md) |
+| Drei interne Speicherplätze und Tipps & Tricks · v16 | Drei Grundprofile nach Aufnahmeziel, frühere Belegung im Archiv, Hilfe nach sichtbarem Bildproblem. Persönlicher MR-Abruf und Bildvergleich offen. | [Plan 009](plans/009-drei-speicherplaetze-und-tipps.md) · [Matrix und Praxistest](research/sony-a6400-v16-pruefmatrix.md) · [Lokaler Prüfstand](STATUS.md) |
+| Aufnahmeprofile · offener Fotoversuch | Historische Ausgangsaufnahme von M3 und neue Vorlage MR 3 bei Nebel/Gegenlicht getrennt prüfen. | [Plan 006 mit Prüfablauf](plans/006-aufnahmeprofile-und-belichtung.md) |
+| Vier und sechs Speicherplätze · frühere Entwürfe | Die Alternativen bleiben als Vergleich erhalten. Die Begründung der heutigen Dreierbelegung steht in der Matrix. | [Plan 007](plans/007-vier-slot-profile-und-tipps.md) · [Plan 008](plans/008-speicherplaetze-und-tipps.md) · [Eingereichter Recherchebericht](research/sony-a6400-recherchebericht-plan-009.md) |
+| UX-01 bis UX-07 · v15 und Folgearbeiten | Erster Projektumbau, sieben ältere Vorlagen, plattformunabhängige Fachlogik und offene Praxistests. | [Plan 005](plans/005-slot-refactoring.md) |
 | F-01, F-03, F-04, F-05 | Zustand, Einstellungslinks, Wetter und Tastatur | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
 | F-02, F-06, F-07 | Offline-Einstieg, Cache-Installation und Clientwechsel | [Stabilisierung](plans/001-stabilisierung.md), [Befundtabelle](STATUS.md) |
 | K-01 bis K-09 | Landschaft, Wind, Stativ, Nah-Fern-Fokus, Wasser, Sonne, Schnee und Sterne | [Plan 002](plans/002-landschaft-und-kamerafunktionen.md) |
@@ -33,7 +32,7 @@ Die native Windows-App und das Display der α6400 zeigten im Gerätetest überei
 
 ## Schnellfoto in v13 und v14
 
-In v15 übernehmen die sieben Slots die Aufnahmearten dieses früheren Reiters. Die folgende Tabelle dokumentiert den Ausgangsstand. [Aktueller Einstieg](plans/005-slot-refactoring.md)
+In v15 übernehmen die sieben Slots die Aufnahmearten dieses früheren Reiters. Die folgende Tabelle dokumentiert den Ausgangsstand. [Belegung in v15](plans/005-slot-refactoring.md)
 
 | Kennungen | Umfang | Stand und Nachweis |
 | --- | --- | --- |

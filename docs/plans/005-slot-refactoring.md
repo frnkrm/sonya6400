@@ -2,6 +2,8 @@
 
 **Arbeitsstand vom 30. November 2026.** Ausgangspunkt ist v14, Commit `25a5594e375894191ae4f7c69388ac293b643008`. Der erste Abschnitt beschreibt die neue Webfassung v15. Die offenen Kästchen im zweiten Abschnitt bilden den Arbeitsplan für das weitere Projekt. [Roadmap](../ROADMAP.md)
 
+**Fortführung in v16.** Die Siebenerbelegung unten dokumentiert v15. Der Einstieg folgt inzwischen den drei internen Plätzen aus Plan 009. Das Archiv erhält die frühere Bedeutung von Nummern, Links und Bestätigungen. Ein [ES-Modul](../../camera-rules.mjs) stellt spätere Clients auf dieselbe Regelbasis. H-07 und die weiteren technischen Folgearbeiten bleiben in ihrem ursprünglichen Umfang nachvollziehbar. [Belegung und aktuelle Abnahme](../research/sony-a6400-v16-pruefmatrix.md)
+
 ## 1. Was sich für den Fotografen ändert
 
 In v14 führten drei Wege zu teilweise unterschiedlichen Antworten für dasselbe Motiv. Der Kompass bot sechs Schnellstarts und frei kombinierbare Eingaben, „Schnell“ verwaltete eine separate Tabelle aus neun Aufnahmearten und zwei Lichtstufen, und die fünf Slotkarten zeigten teils dynamisch berechnete Werte als Grundbelegung. Ihre 20 lokalen Haken enthielten keine konkreten Kameraeinstellungen. [Bisheriger Schnellfoto-Plan](004-schnellfoto-tab.md)

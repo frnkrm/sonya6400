@@ -20,10 +20,10 @@ const GuideUI = (() => {
     return node;
   }
 
-  function field(key, control) {
+  function field(key, control, caption = labels[key] || 'Aktuelle Brennweite (mm)') {
     const wrapper = element('div');
     wrapper.className = 'guide-field';
-    const label = element('label', labels[key] || 'Aktuelle Brennweite (mm)');
+    const label = element('label', caption);
     control.id = 'guide-' + key;
     control.name = key;
     label.htmlFor = control.id;
@@ -72,6 +72,15 @@ const GuideUI = (() => {
       select.addEventListener('change', () => applySelection({[key]: select.value}));
       inputs.append(field(key, select));
     }
+    const technique = element('select');
+    for (const [value, label] of [['', 'Normale Aufnahme'], ['pan', 'Mitzieher'], ['trails', 'Lichtspuren']]) {
+      technique.add(new Option(label, value));
+    }
+    technique.addEventListener('change', () => applySelection({technique: technique.value, creativeTime: undefined}));
+    inputs.append(field('technique', technique, 'Bildwirkung'));
+    const creativeTime = element('select');
+    creativeTime.addEventListener('change', () => applySelection({creativeTime: creativeTime.value}));
+    inputs.append(field('creativeTime', creativeTime, 'Feste Belichtungszeit'));
 
     details.innerHTML = `
       <details><summary>Warum diese Startwerte?</summary><div>
@@ -104,13 +113,14 @@ const GuideUI = (() => {
   function updateChecklist(s, o) {
     const checks = [
       'Horizont mit der Wasserwaage ausrichten und die vier Bildränder prüfen.',
-      o.tripod ? 'Stativ fixieren und Auslösung prüfen. ' + o.stability : o.stability,
+      o.tripod ? 'Stativ fixieren und Auslösung prüfen.' : null,
+      CameraGuide.profiles[s.lens].stabilizer === 'ohne' ? null : o.stability,
       s.motiv === 'landscape' && s.depth === 'near' && s.scene !== 'stars'
         ? 'Vordergrund und Ferne im Probebild getrennt vergrößern.'
         : 'Fokus am wichtigsten Motivdetail vergrößert prüfen.',
       'Helle Bildteile im Histogramm und am Motiv prüfen.',
       'Tatsächliche Zeit im Sucher ablesen und die Bewegung im Probebild prüfen.'
-    ];
+    ].filter(Boolean);
     const key = JSON.stringify([s, checks]);
     if (key === checklistKey) return;
     checklistKey = key;
@@ -154,6 +164,16 @@ const GuideUI = (() => {
     showSelection('depth', s.depth, landscape);
     showSelection('water', s.water, water);
     showSelection('priority', s.priority, water && s.water === 'soft' && s.wind !== 'calm');
+    showSelection('technique', s.technique || '', ['street', 'city'].includes(s.motiv));
+    const creativeTime = document.getElementById('guide-creativeTime');
+    if (creativeTime.dataset.technique !== (s.technique || '')) {
+      creativeTime.replaceChildren();
+      for (const value of Object.keys(CameraGuide.creativeTimes[s.technique] || {})) {
+        creativeTime.add(new Option(value + ' s', value));
+      }
+      creativeTime.dataset.technique = s.technique || '';
+    }
+    showSelection('creativeTime', s.creativeTime || '', Boolean(s.technique));
 
     setText('guide-reason', o.reason);
     setText('guide-stability', o.stability);
@@ -161,8 +181,9 @@ const GuideUI = (() => {
     framing.hidden = !landscape;
     framing.textContent = landscape ? CameraGuide.framing(s, bag) : '';
     setText('guide-profile', profile.brand + ' ' + profile.model + ' · Sony E · Filtergewinde ' +
-      Number(profile.filter).toLocaleString('de-DE') + ' mm · Naheinstellgrenze ' + profile.near);
-    const limits = CameraGuide.apertureLimits(s.lens, s.mm);
+      Number(profile.filter).toLocaleString('de-DE') + ' mm · Naheinstellgrenze ab Sensorebene ' + profile.near +
+      (profile.focusSwitch ? ' · Für Autofokus den Objektivschalter auf AF stellen.' : ''));
+    const limits = CameraGuide.apertureLimits(s.lens, s.mm, s.displayOpen);
     const note = document.getElementById('guide-aperture-note');
     note.hidden = !limits.conservative;
     note.textContent = 'Für diese Zoomstellung fehlt eine belegte Offenblende. Die Empfehlung verwendet deshalb die am langen Ende verfügbare Öffnung.';
@@ -184,6 +205,10 @@ const GuideUI = (() => {
         result = 'Für die Empfehlung nutzbarer Bereich von f/' + format(limits.open) + ' bis f/' + format(limits.closed) + '.';
       } else if (desired < limits.open && limits.conservative && desired >= profile.opening[0]) {
         result = 'Die Offenblende bei dieser Zoomstellung ist unbekannt. Für diesen Wunsch die Anzeige an der Kamera prüfen.';
+      } else if (desired > limits.closed && desired <= profile.closedAtTele && s.mm > short) {
+        result = s.mm === long
+          ? 'Am Teleende lässt sich dieses Modell bis f/' + format(profile.closedAtTele) + ' schließen. Die Empfehlung begrenzt auf f/' + format(limits.closed) + '.'
+          : 'Die höchste Blendenzahl hängt bei diesem Zoom von der Brennweite ab. Den gewünschten Wert am Display prüfen.';
       } else if (desired < limits.open || desired > limits.closed) {
         result = 'Außerhalb des belegten Bereichs. Als Startwert f/' + format(o.aperture) + ' versuchen.';
       } else {

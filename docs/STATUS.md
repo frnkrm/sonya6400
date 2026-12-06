@@ -1,12 +1,28 @@
 # Projektstand
 
-Stand 6. Dezember 2026.
+Lokaler Arbeitsstand v16.
+
+## Drei interne Speicher und Tipps & Tricks (v16)
+
+MR 1 führt zu Menschen und Alltag, MR 2 zu schneller Bewegung und MR 3 zu ruhenden Motiven. Die bisherigen sieben Belegungen bleiben als frühere Rezepte mit ihren physischen Nummern erhalten. Die vier Kartenplätze sind für persönliche Profile frei. Der Ableitungsweg, die neun Objektive und die Gegenprobe an der Kamera sind in der [Quellen- und Testmatrix](research/sony-a6400-v16-pruefmatrix.md) dokumentiert.
+
+| Prüfung für v16 | Beobachtung |
+| --- | --- |
+| Node-Gesamtlauf | 90 von 90 Tests bestanden, ohne übersprungene Fälle. Enthalten sind Regelkern und ES-Einstieg, Profilvalidierung, Transferlogik, lokale Anwendung und Adapter. |
+| Chromium und PWA | 57 von 57 Browserfällen bestanden, einschließlich Tipps-Direktadressen und Offline-Betrieb, Tastatur/großer Schrift, Wiederherstellung der Bildvariante sowie unterbrochenem und erfolgreichem Update eines v15-Clients mit alter Porträtbelegung. Beim geprüften Action-Ziel stimmten Link, PNG und Profil-Export überein. |
+| Archiv gegen v15 | 456 von 456 errechneten Aufnahmeprofilen aus `777d2f8` mit dem v16-Archiv verglichen. Die geprüften Profile stimmten überein. |
+| Abgleich der Grund- und Variantenwerte | 209 Kombinationen aus den drei Profilen, allen Varianten und neun Objektiven an den Zoomenden und in der Mitte geprüft. Bildziel, ISO-Art, Zeitart, Blendenbegrenzung und leere Änderungsliste bei passender Basis stimmten. Bei den Sigma-Objektiven erschien keine Stabilisierungsänderung. |
+| Grenzfälle im Regelkern | Bestätigtes v15-Porträt auf Platz 2 blieb im Archiv bestätigt. Die neue Bewegungsvorlage 2 verlangte einen eigenen Abgleich. MR 3 erzeugte ein v1-Teilprofil mit gemessener Zeit und manueller Standard-Schwelle. Bei ungeklärter Offenblende des 55–210 mm bei 140 mm blieb der Export des betroffenen Ziels gesperrt. |
+| ES-Moduleinstieg | Der dokumentierte Import unter Node lieferte für MR 1 mit Tamron bei 50 mm `kind: "minAuto"` und 0,004 s als Schwelle. |
+| Dokumentation | Die relativen Dateilinks der aktualisierten Projektdokumente und der neuen Quellenmatrix waren lokal auflösbar. |
+
+Der Nutzerabgleich am Gerät (H-07), Vergleichsbilder der neuen drei Profile, ein Versuch am Mobilgerät mit System-Teilen und ein Abgleich mit der Produktionsauslieferung sind offen. Die historischen Windows-Rücklesungen unten beziehen sich auf die dort genannten Gerätefelder und Versionen.
 
 ## Offener Praxisbefund zur Landschaftsbelichtung
 
 Eine Landschaftsaufnahme wirkte deutlich zu hell, möglicherweise bei dichtem Nebel. Bilddatei, Aufnahmedaten und tatsächlicher MR-Abruf stehen für die Diagnose aus. In v15 startet M3 bei 0 EV und erfasst den Messmodus der Kamera nicht. Der geplante Vergleich prüft, ob eine knappere Belichtung bildwichtige Details zurückbringt und in welchen Fällen der geringe Kontrast zum Nebel gehört. [Plan 006](plans/006-aufnahmeprofile-und-belichtung.md)
 
-## Lokale Arbeitsfassung v15
+## Archivierte Softwareprüfung v15
 
 Die Slotwahl löst die beiden bisherigen Schnellwege ab. Die sieben Vorschläge decken die Aufnahmearten aus v14 ab, wobei die ersten fünf ihre bisherige Nummer behalten. Für das Urteil „Bereit zum Fotografieren“ zählt die ausdrücklich bestätigte Belegung des jeweiligen Slots. Die Geräteversuche früherer Versionen haben die persönliche MR-Belegung nicht ermittelt. Ein physischer Abruf inklusive Kartenwechsel, ein Test auf realen Mobilgeräten und die Produktionsprüfung sind offen. [Plan und Aufgabenliste](plans/005-slot-refactoring.md) · [Herstellerprüfung](research/sony-a6400-slotpruefung.md)
 

@@ -1,8 +1,15 @@
 // Shared by the browser, the PNG renderer and the rule tests.
 (function () {
   "use strict";
-  const profiles = typeof module === "object" && module.exports ? require("./lens-catalog.js") : globalThis.LensCatalog;
+  const commonJS = typeof module === "object" && module.exports;
+  const profiles = commonJS ? require("./lens-catalog.js") : globalThis.LensCatalog;
+  const compass = commonJS ? require("./legacy.js") : globalThis.LegacyCompass;
   const guide = "https://helpguide.sony.net/ilc/1810/v1/";
+
+  const creativeTimes = {
+    pan: {"1/60": 1 / 60, "1/30": 1 / 30, "1/15": 1 / 15, "1/8": 1 / 8},
+    trails: {"1": 1, "2": 2, "4": 4, "8": 8, "15": 15, "30": 30}
+  };
 
   // First option is the migration default for old settings and links.
   const options = {
@@ -25,18 +32,34 @@
       const saved = input && Object.hasOwn(input, key) ? input[key] : null;
       result[key] = choices.some(([id]) => saved === id) ? saved : choices[0][0];
     }
+    if (["city", "street"].includes(core.motiv) && typeof input?.technique === "string" && Object.hasOwn(creativeTimes, input.technique)) {
+      result.technique = input.technique;
+      const time = input.creativeTime;
+      result.creativeTime = typeof time === "string" && Object.hasOwn(creativeTimes[result.technique], time)
+        ? time : result.technique === "pan" ? "1/30" : "4";
+    }
     return result;
   }
 
-  function apertureLimits(lens, mm) {
+  function displayOpenChoices(lens, mm) {
+    if (typeof lens !== "string" || !Object.hasOwn(profiles, lens) || !Number.isFinite(mm)) return [];
+    const profile = profiles[lens];
+    const [wide, tele] = profile.range;
+    const [first, last] = profile.opening;
+    if (mm <= wide || mm >= tele || first === last) return [];
+    return [3.5, 4, 4.5, 4.8, 5, 5.6, 6.3].filter(value => first <= value && value <= last);
+  }
+
+  function apertureLimits(lens, mm, displayOpen) {
     const profile = profiles[lens];
     const [wide, tele] = profile.range;
     const variable = profile.opening[0] !== profile.opening[1];
     // At intermediate zoom positions the supported opening curve is unknown.
-    const open = mm === wide ? profile.opening[0] : profile.opening[1];
+    const confirmed = displayOpenChoices(lens, mm).includes(displayOpen);
+    const open = confirmed ? displayOpen : mm === wide ? profile.opening[0] : profile.opening[1];
     // Restrict advice on variable-aperture zooms to f/22 throughout the range.
     const closed = profile.recommendedClosedLimit;
-    return {open, closed, conservative: variable && mm > wide && mm < tele};
+    return {open, closed, conservative: variable && mm > wide && mm < tele && !confirmed};
   }
 
   function framing(s, bag) {
@@ -84,7 +107,7 @@
     o.shutter = {kind: "minAuto", seconds: 1 / denominator};
     o.ss = String(denominator);
     o.t = "1/" + denominator + " s";
-    o.how = "In A die Blende wählen. ISO AUTO Min. SS (P/A mit Auto ISO) auf " + o.t + " stellen. Ziel: " + o.t + " oder kürzer. Am ISO-Limit kann die Kamera länger belichten.";
+    o.how = "In A mit Auto ISO die Umschaltschwelle „ISO AUTO Min. VS“ auf " + o.t + " stellen. Die Kamera misst die tatsächliche Zeit. Am ISO-Limit kann sie länger belichten.";
   }
 
   function fixedTime(o, seconds) {
@@ -112,8 +135,8 @@
     const windMinimum = s.wind === "strong" ? 500 : 250;
     const o = {
       tripod, dark, arch: false, mode: "A", slot: "Landschaft", aperture: s.depth === "near" ? 11 : 8,
-      focus: stars ? "MF" : "AF-S", fs: stars ? "Fokuslupe" : "Flex. Spot M", fieldId: stars ? "magnify" : "spotM",
-      field: stars ? "Hellen Stern vergrößern" : "Flexible Spot M", evn: 0, ev: "0 EV als Ausgangspunkt",
+      focus: stars ? "MF" : "AF-S", fs: stars ? "Manueller Fokus" : "Flexible Spot M", fieldId: stars ? "manual" : "spotM",
+      field: stars ? "Kein AF-Feld bei MF" : "Flexible Spot M", evn: 0, ev: "0 EV als Ausgangspunkt",
       isoTarget: {kind: "auto", min: 100, max: dark ? 6400 : 3200}, drive: tripod ? "Selbstauslöser 2 s" : "Einzelbild",
       driveId: tripod ? "timer2" : "single", drs: tripod ? "⏲ 2 s" : "Einzelbild", w: [], tip: []
     };
@@ -162,7 +185,7 @@
     if (s.scene === "sun") o.tip.push("Im Probebild helle Wolken und Sonnensaum mit Histogramm und Zebra kontrollieren. Lichter-Messung kann den Vordergrund abdunkeln. Bei zu großem Kontrast eine Belichtungsreihe für die spätere Zusammenführung aufnehmen.");
     if (s.scene === "forest") o.tip.push("Im Wald die hellen Lücken zwischen den Bäumen prüfen. Bei Wind die tatsächliche Zeit kontrollieren.");
     if (s.scene === "lake") o.tip.push("Am See Horizont und gewünschte Spiegelung prüfen. Bei Wellen entscheidet die tatsächliche Zeit über die Wasserstruktur.");
-    if (s.scene === "snow") o.tip.push("Schnee oder heller Nebel wirkt im Probebild grau? Schrittweise heller belichten, etwa +0,3 EV testen. Helle Details kontrollieren und den Weißabgleich nach gewünschter Stimmung wählen. Für AF eine Kontrastkante suchen.");
+    if (s.scene === "snow") o.tip.push("Helle Details im Probebild vergrößern. Sind die Abstufungen im Nebel sichtbar und gefällt dir die Helligkeit, passt die Belichtung. Wirkt weißer Schnee grau, ein etwas helleres Vergleichsbild aufnehmen. Für den Fokus eine Kontrastkante suchen.");
     if (s.scene === "detail") o.tip.push("Für entfernte Details einen engeren Bildausschnitt mit langer Brennweite prüfen.");
     o.wb = dark ? "AWB, Lichtstimmung im Probebild prüfen" : "Tageslicht oder AWB";
     return o;
@@ -199,27 +222,51 @@
     return o;
   }
 
+  function creativeRecommendation(s, base) {
+    const pan = s.technique === "pan";
+    const o = {
+      ...base, arch: false, mode: "M", aperture: 8, tripod: !pan, evn: 0, ev: "0 EV",
+      slot: pan ? "Mitzieher" : "Lichtspuren", w: [], tip: [], wb: "AWB",
+      focus: pan ? "AF-C" : "AF-S", fieldId: pan ? "trackingZone" : "spotM",
+      field: pan ? "Tracking: Zone" : "Flexible Spot M", driveId: pan ? "continuousMid" : "timer2",
+      drive: pan ? "Serienbild Mid" : "Selbstauslöser 2 s",
+      isoTarget: pan ? {kind: "auto", min: 100, max: 6400} : {kind: "fixed", value: 100},
+      reason: pan ? "Führe die Kamera schon vor dem Auslösen mit. Bleibt das Motiv erkennbar, während der Hintergrund streift, passt die Zeit." :
+        "Die Kamera auf eine feste Unterlage stellen. Die gewählte Zeit bestimmt mit der Geschwindigkeit des Motivs die Länge der Lichtspuren."
+    };
+    o.fs = o.field;
+    o.drs = o.drive;
+    fixedTime(o, creativeTimes[s.technique][s.creativeTime]);
+    o.tip.push(pan ? "Ist auch das Motiv verwischt, gleichmäßiger mitziehen oder eine kürzere Zeit wählen." :
+      "Probebild vergrößern. Für längere Spuren länger belichten. Werden wichtige Stellen zu hell, abblenden oder einen ND-Filter einsetzen.");
+    return o;
+  }
+
   function steps(s, o) {
     const rows = [];
-    if (s.motiv === "landscape") rows.push((o.tripod ? "Kamera auf ein festes Stativ setzen. " : "Kamera ruhig in die Hand nehmen. ") + "Moduswahlrad auf " + o.mode + ".");
-    else rows.push("Am Moduswahlrad " + (o.arch ? "A einstellen und die Kamera auf ein Stativ setzen." : "MR wählen und " + o.slot + " als Ausgangsprofil aufrufen.") +
-      " Die tatsächlichen Einstellungen kontrollieren.");
-    rows.push(profiles[s.lens].model + " bei " + o.fl + " verwenden. " + o.stability);
+    rows.push("Moduswahlrad auf " + o.mode + " stellen." + (o.tripod ? " Kamera auf ein festes Stativ setzen." : ""));
+    rows.push(profiles[s.lens].model + " bei " + o.fl + " verwenden." +
+      (profiles[s.lens].stabilizer === "ohne" ? "" : " " + o.stability));
     if (o.framingStep) rows.push(o.framingStep);
     rows.push("Blende f/" + o.f + " und ISO " + o.iso + " wählen. " + o.how + " Drehregler oben und Einstellrad hinten entsprechend der gewählten Radbelegung verwenden.");
-    rows.push("Fokus " + o.focus + ", " + o.field + ". " + (s.motiv === "landscape" ?
+    const switchNote = profiles[s.lens].focusSwitch && o.focus !== "MF" ? " Den AF/MF-Schalter am Objektiv auf AF stellen." : "";
+    rows.push("Fokus " + o.focus + ", " + o.field + "." + switchNote + " " + (s.motiv === "landscape" ?
       "Unter MENU → Kameraeinstlg.1 die Fokusvergrößerung aufrufen. In den Peaking-Einstellungen die Kantenanzeige einschalten (engl. Peaking Setting → Peaking Display). Peaking markiert Kanten. Zur Schärfekontrolle vergrößern." :
-      s.motiv === "portrait" ? "Gesicht und Auge kontrollieren." : "Den Fokuspunkt am Motiv prüfen."));
-    rows.push("Bildfolge " + o.drive + ", Weißabgleich " + o.wb + ". " + o.formatLabel + " wählen. " +
+      s.motiv === "portrait" ? "Ges/AugPrio. bei AF einschalten und Mensch wählen. Das nähere Auge kontrollieren." : "Den Fokuspunkt am Motiv prüfen."));
+    rows.push("Messmodus " + o.metering + ", Bildfolge " + o.drive + ", Weißabgleich " + o.wb + ". " + o.formatLabel + " wählen. " +
       (o.mode === "M" && o.isoTarget.kind === "fixed" ? "Probebild aufnehmen, bei Bedarf Zeit, Blende oder ISO ändern." : "Belichtung mit " + o.ev + " beginnen und am Probebild prüfen."));
     if (s.motiv === "landscape") rows.push(...o.tip.filter(text => !text.startsWith("Bei dieser Zoomstellung")));
     return rows;
   }
 
-  function recommend(input, base = null) {
-    const s = {...input, ...normalize(input, input)};
+  function recommend(input, base) {
+    const s = {...input, technique: undefined, creativeTime: undefined, ...normalize(input, input)};
+    if (base === undefined && s.motiv !== "landscape") base = compass.calculate(s);
     const limits = apertureLimits(s.lens, s.mm);
-    const o = s.motiv === "landscape" ? landscape(s, limits) : legacyRecommendation(s, base, limits);
+    const o = s.motiv === "landscape" ? landscape(s, limits) : s.technique ? creativeRecommendation(s, base) : legacyRecommendation(s, base, limits);
+    o.meteringId = "multi";
+    o.metering = "Multi";
+    o.actualTime = null;
     o.aperture = Math.min(limits.closed, Math.max(limits.open, o.aperture));
     o.profile = {
       version: 1, model: "ILCE-6400", mode: o.mode,
@@ -233,11 +280,13 @@
     o.fl = s.mm + " mm";
     o.formatLabel = options.format.find(([key]) => key === s.format)[1];
     o.stability = stability(s.lens, o.tripod);
-    if (limits.conservative) o.tip.push("Bei dieser Zoomstellung fehlt eine belegte Offenblende. Der Startwert berücksichtigt die sichere Telegrenze f/" + limits.open + ".");
+    if (limits.conservative) o.tip.push("Bei dieser Zoomstellung ist f/" + limits.open.toLocaleString("de-DE") + " sicher wählbar. Für maximale Öffnung die kleinste Blendenzahl am Display ablesen.");
     if (s.format !== "raw") o.wb += " · JPEG-Farben im Probebild prüfen";
     o.sources = [
       {name: profiles[s.lens].brand + " · Objektivdaten", url: profiles[s.lens].source},
-      {name: "Sony · ISO AUTO Min. SS", url: guide + "en/contents/TP0002264687.html"},
+      {name: "Sony · ISO AUTO Min. VS", url: guide + "de/contents/TP0002275188.html"},
+      {name: "Sony · Messmodus", url: guide + "de/contents/TP0002242334.html"},
+      {name: "Sony · Fokusfeld", url: guide + "de/contents/TP0002274913.html"},
       {name: "Sony · Fokuslupe", url: guide + "en/contents/TP0002241206.html"},
       {name: "Sony · Zebra", url: guide + "de/contents/TP0002279517.html"},
       {name: "Sony · SteadyShot", url: guide + "en/contents/TP0002273522.html"}
@@ -257,7 +306,7 @@
     return o;
   }
 
-  const api = {profiles, options, normalize, apertureLimits, framing, recommend};
+  const api = {profiles, options, creativeTimes, normalize, apertureLimits, displayOpenChoices, framing, recommend};
   if (typeof module === "object" && module.exports) module.exports = api;
   else globalThis.CameraGuide = api;
 })();

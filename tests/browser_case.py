@@ -17,6 +17,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 class BrowserCase(unittest.TestCase):
+    def navigate(self, tab):
+        button = self.page.locator(f'nav [data-t="{tab}"]')
+        if not button.is_visible():
+            self.page.locator("#more-nav > summary").click()
+        button.click()
+
     @classmethod
     def setUpClass(cls):
         root = Path(__file__).resolve().parents[1]

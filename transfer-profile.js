@@ -49,7 +49,7 @@
       return {kind};
     }
     if (kind === "minAuto" && (mode !== "A" || iso.kind !== "auto")) {
-      throw new Error("ISO AUTO Min. SS benötigt Modus A mit Auto ISO.");
+      throw new Error("ISO AUTO Min. VS benötigt Modus A mit Auto ISO.");
     }
     if (mode === "M" && kind !== "fixed") throw new Error("Modus M benötigt eine feste Belichtungszeit.");
     if (mode === "A" && kind !== "minAuto") throw new Error("Modus A erwartet eine gemessene Zeit oder eine Auto-ISO-Zeitschwelle.");

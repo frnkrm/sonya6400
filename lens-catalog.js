@@ -27,7 +27,7 @@
     t210: {
       brand: "Sony", model: "E 55–210 mm F4.5–6.3 OSS (SEL55210)",
       n: "Sony E 55–210 mm f/4.5–6.3 OSS", s: "Sony 55–210",
-      range: [55, 210], opening: [4.5, 6.3], recommendedClosedLimit: 22,
+      range: [55, 210], opening: [4.5, 6.3], recommendedClosedLimit: 22, closedAtTele: 32,
       filter: 49, near: "1,00 m", stabilizer: "OSS",
       source: "https://www.sony.com/electronics/support/lenses-e-mount-lenses/sel55210/specifications",
       daylight: 7.1, cloudy: 6.3, dim: 5.6, groupDistance: "10–15 m",
@@ -36,9 +36,9 @@
     k1650: {
       brand: "Sony", model: "E PZ 16–50 mm OSS (SELP1650, 1. Generation)",
       n: "Sony E PZ 16–50 mm f/3.5–5.6 OSS", s: "Sony 16–50 Kit",
-      range: [16, 50], opening: [3.5, 5.6], recommendedClosedLimit: 22,
+      range: [16, 50], opening: [3.5, 5.6], recommendedClosedLimit: 22, closedAtTele: 36,
       filter: 40.5, near: "0,25–0,30 m", stabilizer: "OSS",
-      source: sony + "camera-lenses/selp1650/specifications",
+      source: "https://www.sony.com/electronics/support/lenses-e-mount-lenses/selp1650/specifications",
       daylight: 5.6, cloudy: 5.6, dim: 5.6, groupDistance: "2–4 m",
       framing: {portrait: "35–50 mm", gruppe: "16–24 mm", street: "20–35 mm", city: "16–20 mm"}
     },
@@ -81,7 +81,8 @@
     s18135: {
       brand: "Sony", model: "E 18–135 mm F3.5–5.6 OSS (SEL18135)",
       n: "Sony E 18–135 mm f/3.5–5.6 OSS", s: "Sony 18–135",
-      range: [18, 135], opening: [3.5, 5.6], recommendedClosedLimit: 22,
+      focusSwitch: true,
+      range: [18, 135], opening: [3.5, 5.6], recommendedClosedLimit: 22, closedAtTele: 36,
       filter: 55, near: "0,45 m", stabilizer: "OSS",
       source: sony + "camera-lenses/sel18135/specifications",
       daylight: 5.6, cloudy: 5.6, dim: 5.6, groupDistance: "3–5 m",

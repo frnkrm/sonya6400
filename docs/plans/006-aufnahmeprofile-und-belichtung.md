@@ -2,6 +2,8 @@
 
 **Geplant · 6. Dezember 2026 · Ausgangspunkt v15.** Referenz ist der Commit `a009bc444d983ce5e47d927804f0ac6f24a821b1`. Zuerst wird M3 bei Nebel und Gegenlicht geprüft. Anschließend werden alle sieben Profile daran gemessen, ob sie beim vorgesehenen Motiv mit wenigen Handgriffen ein brauchbares Foto ergeben. [Roadmap](../ROADMAP.md) · [Slotprüfung mit Herstellerdaten](../research/sony-a6400-slotpruefung.md)
 
+**Praxisprüfung weiter offen.** M3 in diesem Protokoll bezeichnet den früheren Kartenplatz. In v16 führt die neue interne Nummer 3 zu ruhenden Motiven mit brennweitenabhängiger Schwelle „Standard“. Die alte Aufnahme und ein neuer Vergleich brauchen jeweils die dazugehörigen Belegungsdaten. [Prüfmatrix und Testablauf](../research/sony-a6400-v16-pruefmatrix.md)
+
 ## 1. Was über das Landschaftsbild bekannt ist
 
 Eine Landschaftsaufnahme wirkte deutlich überbelichtet. Dichter Nebel war eine mögliche Aufnahmebedingung. Originalbild, Aufnahmedaten und die am Gerät abgerufenen M3-Werte liegen für diesen Fall noch nicht vor. Der Fehler lässt sich daher weder einem bestimmten Kamerawert noch dem Wetter sicher zuordnen.

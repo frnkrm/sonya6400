@@ -22,7 +22,7 @@ function tracked(mode = "M") {
   };
 }
 
-test("C-01/04: A-Vorschau und Übertragung trennen Auto ISO, Grenzen und Min. SS", async () => {
+test("C-01/04: A-Vorschau und Übertragung trennen Auto ISO, Grenzen und Min. VS", async () => {
   const adapter = tracked("A");
   const snapshot = await adapter.read();
   const plan = preview(landscape, snapshot);

@@ -1,0 +1,34 @@
+#t3, #t4 { overflow-wrap: anywhere; }
+#t3 > h2 { margin-bottom: 20px; }
+#t3 details > div > p:first-child { margin-top: 0; }
+#t3 summary, #t4 summary { min-height: 46px; }
+#t3 a, #t4 a { color: var(--or2); text-underline-offset: .16em; }
+#tips-title { font-size: clamp(1.9rem, 4vw, 2.8rem); margin: 18px 0 16px; }
+.tips-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+.tips-navigation:has(> :not([hidden])) { margin-top: 12px; }
+.tips-navigation > a, .tips-related a { display: inline-flex; align-items: center; min-height: 44px; }
+.tips-group { margin: 0 0 22px; }
+.tips-group h3, .tips-result h3 { margin: 0 0 7px; color: var(--mu); font-weight: 600; font-size: .94rem; }
+.tips-group ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--ln); }
+#tips-content .tips-group a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 46px; padding: 7px 4px; border-bottom: 1px solid var(--ln); color: var(--tx);
+  text-decoration: none; font-weight: 550;
+}
+.tips-group a::after { content: '›'; color: var(--or2); font-size: 1.25em; }
+.tips-group a:focus-visible, .tips-group a:hover { background: var(--s2); }
+.tips-check { font-size: 1.06rem; margin: 0 0 18px; }
+.tips-action { padding: 15px; border: 1px solid var(--ln); border-left: 4px solid var(--or); border-radius: 9px; background: var(--s1); }
+.tips-action p, .tips-result p { margin: 4px 0 0; }
+.tips-action h3 { margin: 0; }
+#tips-mode-help { margin: 12px 0 0; background: var(--s2); }
+#tips-mode-help label { display: block; margin-bottom: 4px; }
+#tips-mode { font: inherit; max-width: 100%; color: var(--tx); background: var(--s1); border: 1px solid var(--ln); border-radius: 6px; padding: 5px 8px; min-height: 44px; }
+#tips-mode-instruction { margin-top: 10px; }
+.tips-result { margin: 20px 0; }
+.tips-related { display: grid; justify-items: start; }
+.tips-sources { margin: 8px 0 0; padding-inline-start: 1.15em; }
+.tips-sources a { display: inline-block; padding-block: 4px; }
+@media (min-width: 750px) {
+  #tips-content:has(.tips-group) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 30px; align-items: start; }
+}

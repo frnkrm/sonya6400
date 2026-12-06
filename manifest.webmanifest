@@ -1,7 +1,7 @@
 {
   "name": "Sony α6400 Spickzettel",
   "short_name": "A6400",
-  "description": "Sieben Speicherplätze für die Sony α6400. Motiv wählen und die nötigen Kameraeinstellungen sehen.",
+  "description": "Drei Aufnahmeprofile für die Sony α6400. Motiv wählen und die nötigen Kameraeinstellungen sehen.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

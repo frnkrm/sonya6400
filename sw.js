@@ -1,5 +1,5 @@
 /* Bei Änderungen an der App VERSION und die Versionsmarke in index.html erhöhen. */
-const VERSION = "v15";
+const VERSION = "v16";
 const SCOPE = self.registration.scope;
 const PREFIX = "a6400:" + SCOPE + ":";
 const CACHE = PREFIX + VERSION;
@@ -7,7 +7,7 @@ const ENTRY = new URL("index.html", SCOPE).href;
 const SHELL = [
   "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "icon-maskable-512.png", "apple-touch-icon.png", "og-image.png",
-  "lens-catalog.js", "legacy.js", "camera.js", "slot-guide.js", "slot-ui.js", "slot-ui.css",
+  "lens-catalog.js", "legacy.js", "camera.js", "camera-rules.mjs", "slot-archive.js", "slot-guide.js", "slot-ui.js", "slot-ui.css", "tips.js", "tips.css",
   "app.js", "app.css", "guide-ui.js", "guide.css", "photo-calculations.js", "photo-tools.js", "photo-tools.css",
   "transfer-profile.js", "transfer-engine.js", "transfer-ui.js", "transfer.css"
 ];
@@ -36,7 +36,7 @@ async function installShell() {
     if (!response || response.status !== 200) throw new Error("Offline-Datei fehlt: " + name);
     if (name === "index.html" && !await isReleasePage(response)) throw new Error("Andere App-Version");
     const type = response.headers.get("Content-Type") || "";
-    if (name.endsWith(".js") && !/javascript/i.test(type) ||
+    if (/\.m?js$/.test(name) && !/javascript/i.test(type) ||
         name.endsWith(".css") && !/^text\/css/i.test(type) ||
         name.endsWith(".png") && !/^image\/png/i.test(type) ||
         name.endsWith(".webmanifest") && !/manifest\+json|application\/json/i.test(type)) {
@@ -59,6 +59,9 @@ self.addEventListener("install", event => event.waitUntil((async () => {
 
 async function activate() {
   let previousVersion = false;
+  // v15 hält den offenen Platz nur in history.state. Eine neue Navigation würde
+  // die Auswahl verwerfen. Ein normales Neuladen erhält den Verlaufseintrag.
+  const preserveOpenSelection = await caches.has(PREFIX + "v15");
   for (const name of await caches.keys()) {
     if (name === CACHE) continue;
     if (name.startsWith(PREFIX)) {
@@ -77,7 +80,7 @@ async function activate() {
     }
   }
   await self.clients.claim();
-  if (previousVersion) {
+  if (previousVersion && !preserveOpenSelection) {
     // Auch v3-Seiten kennen nur ihren alten Update-Handler. Eine Navigation
     // lädt HTML und Module aus derselben Version und erhält Einstellungslinks.
     for (const client of await self.clients.matchAll({type: "window"})) {

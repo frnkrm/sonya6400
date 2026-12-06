@@ -38,7 +38,7 @@ class StabilityTests(BrowserCase):
 
     def open_compass(self):
         self.open()
-        self.page.get_by_role("button", name="Kompass", exact=True).click()
+        self.navigate("t1")
 
     def weather_data(self, code=0):
         return {
@@ -61,6 +61,7 @@ class StabilityTests(BrowserCase):
         self.open(storage={"bag": '["s50","s50","invalid"]', "tab": "t2", "ck4_3": "1",
                            "st": '{"motiv":"gruppe","licht":"nacht","lens":"bad","look":7}'})
         expect(self.page.locator("#t2")).to_be_visible()
+        self.page.locator("#slot-archive > summary").click()
         self.page.locator("#old-slots > summary").click()
         expect(self.page.locator('[data-k="ck4_3"]')).to_be_checked()
         self.assertEqual(self.active("motiv"), "gruppe")
@@ -80,11 +81,10 @@ class StabilityTests(BrowserCase):
         self.open("#s=portrait.tag.steh.bokeh.sg30", {"tab": "t3", "bag": '["tam","s50"]'})
         expect(self.page.locator("#t1")).to_be_visible()
         self.page.locator('#f-licht [data-value="nacht"]').click()
-        self.page.get_by_text("Nachschlagen", exact=True).click()
         self.page.locator('nav [data-t="t4"]').click()
         self.page.reload()
         expect(self.page.locator("#t4")).to_be_visible()
-        self.page.locator('nav [data-t="t1"]').click()
+        self.navigate("t1")
         self.assertEqual(self.active("licht"), "nacht")
         self.assertEqual(self.active("lens"), "sg30")
         self.page.locator("#bagb").click()
@@ -157,13 +157,13 @@ class StabilityTests(BrowserCase):
         choice = self.page.locator('#slot-picker [data-slot="1"]')
         choice.click()
         status = self.page.locator("#slot-status")
-        expect(status).to_have_text("Profil einmal abgleichen")
+        expect(status).to_have_text("Einmal einrichten")
         self.page.locator("#slot-setup > summary").click()
         self.page.locator("#slot-confirm").click()
-        expect(status).to_have_text("Bereit zum Fotografieren")
+        expect(status).to_have_text("Nach dem Abruf bereit")
         self.page.locator("#slot-back").click()
         choice.click()
-        expect(status).to_have_text("Bereit zum Fotografieren")
+        expect(status).to_have_text("Nach dem Abruf bereit")
         self.assertEqual(self.page.evaluate("localStorage.getItem('slot.baseline.1')"), "{}")
 
     def test_late_weather_after_manual_choice_and_reload(self):

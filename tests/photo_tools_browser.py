@@ -101,21 +101,20 @@ class PhotoToolsTests(unittest.TestCase):
         expect(self.field("nd-result")).to_contain_text("positive Ausgangszeit")
         self.field("tool").select_option("interval")
         expect(self.field("interval-result")).to_contain_text("4,8 s")
+        expect(self.field("interval-result")).to_contain_text("595,008 s")
+        self.field("delay").fill("3")
+        expect(self.field("interval-result")).to_contain_text("598,008 s")
         self.field("exposure").fill("6")
         expect(self.field("interval-result")).to_contain_text("Intervall verlängern")
 
-    def test_depth_and_diagnosis(self):
+    def test_depth_and_offline_help_link(self):
         self.field("tool").select_option("depth")
         expect(self.field("depth-result")).to_contain_text("17 mm")
         self.field("circle").fill("0,025")
         expect(self.field("depth-result")).to_contain_text("0,025 mm Toleranz")
-        self.field("tool").select_option("diagnosis")
-        for symptom, answer in (("all", "Verwacklung"), ("leaves", "Motiv"), ("focus", "Fokusfeld"),
-                                ("near", "Abstand"), ("sky", "Histogramm")):
-            self.field("symptom").select_option(symptom)
-            expect(self.field("answer")).to_have_value("")
-            self.field("answer").select_option("yes")
-            expect(self.field("advice")).to_contain_text(answer)
+        link = self.page.locator('.photo-workbench a[href="#tipps"]')
+        expect(link).to_be_visible()
+        expect(link).to_have_text("Fehler am Probebild prüfen")
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
 

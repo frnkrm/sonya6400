@@ -7,8 +7,24 @@ const legacy = require("../legacy.js");
 const baseline = {lens: "tam", motiv: "landscape", licht: "tag", bew: "steh", look: "sweet"};
 function rec(patch) {
   const state = {...baseline, ...patch};
-  return C.recommend(state, state.motiv === "landscape" ? null : legacy.calculate(state));
+  return C.recommend(state);
 }
+
+test("ES-Moduleinstieg nutzt denselben Kern für freie Auswahl, Slots, Archiv und Profilimport", async () => {
+  const rules = await import("../camera-rules.mjs");
+  assert.equal(rules.recommend, C.recommend);
+  assert.equal(rules.profiles, C.profiles);
+  assert.deepEqual(rules.slots.map(({intent}) => intent), ["people", "action", "still"]);
+  const active = rules.plan("2", {lens: "tam", mm: 50});
+  assert.deepEqual(active.recommendation.shutter, {kind: "fixed", seconds: 1 / 1000});
+  assert.equal(rules.archivePlan("2").selection.motiv, "portrait");
+  const state = {...baseline, motiv: "street"};
+  const automatic = rules.recommend(state);
+  assert.deepEqual(automatic, C.recommend(state, legacy.calculate(state)));
+  assert.deepEqual(rules.validateTransferProfile(automatic.profile), automatic.profile);
+  const adjustedBase = {...legacy.calculate(state), aperture: 11};
+  assert.equal(C.recommend(state, adjustedBase).aperture, 11);
+});
 
 test("K-01, K-26 · Berglandschaft erhält eigenständige Anleitung mit gemeinsamen Werten und Quelle", () => {
   const o = rec({scene: "mountains"});
@@ -61,7 +77,7 @@ test("K-07, K-08, K-16 · Heller Himmel, Wald, Schnee und Nebel", () => {
   const sun = rec({scene: "sun"});
   assert.match(sun.steps.join(" "), /Histogramm und Zebra.*Lichter-Messung.*Vordergrund.*Reihe|Histogramm und Zebra.*Belichtungsreihe/);
   const snow = rec({scene: "snow"});
-  assert.match(snow.steps.join(" "), /Probebild grau.*Schrittweise.*Helle Details.*Weißabgleich/);
+  assert.match(snow.steps.join(" "), /Abstufungen im Nebel.*passt die Belichtung.*weißer Schnee grau.*helleres Vergleichsbild/);
   assert.equal(snow.evn, 0);
   assert.match(rec({scene: "forest"}).tip.join(" "), /hellen Lücken/);
 });
@@ -95,6 +111,43 @@ test("K-10, K-11, K-12 · Modellgrenzen, Legacy-Standardwerte und geschlossene W
     assert.equal(rec({lens: id, mm: tele, motiv: "portrait", look: "bokeh"}).aperture, open);
   }
   for (const lens of ["sg16", "sg30", "sg56"]) assert.equal(C.apertureLimits(lens, C.profiles[lens].range[0]).closed, 16);
+});
+
+test("Abgelesene Offenblende gilt nur an einer plausiblen Zwischenstellung", () => {
+  assert.deepEqual(C.displayOpenChoices("t210", 55), []);
+  assert.deepEqual(C.displayOpenChoices("t210", 210), []);
+  assert.deepEqual(C.displayOpenChoices("tam", 50), []);
+  assert.deepEqual(C.displayOpenChoices("constructor", 50), []);
+  assert.ok(C.displayOpenChoices("k1650", 25).includes(4));
+  assert.deepEqual(C.apertureLimits("k1650", 25, 4), {open: 4, closed: 22, conservative: false});
+  assert.deepEqual(C.apertureLimits("k1650", 25, 1.4), {open: 5.6, closed: 22, conservative: true});
+  assert.equal(C.apertureLimits("k1650", 50, 4).open, 5.6);
+});
+
+test("Messmodus, Fokusfeld und neutrale Belichtung sind unabhängige Angaben", () => {
+  const night = rec({motiv: "city", look: "bokeh", licht: "nacht", lens: "s18135"});
+  assert.equal(night.evn, 0);
+  assert.equal(night.meteringId, "multi");
+  assert.equal(night.fieldId, "spotM");
+  assert.match(night.steps.join(" "), /AF\/MF-Schalter.*AF/);
+  const archived = legacy.calculate({...baseline, motiv: "city", look: "bokeh", licht: "nacht"}, {historical: true});
+  assert.equal(archived.evn, -0.7);
+  assert.match(archived.slot, /M2/);
+});
+
+test("Frei gewählte Mitzieher- und Lichtspurzeiten sind feste Fotowerte", () => {
+  const pan = rec({motiv: "street", technique: "pan", creativeTime: "1/15"});
+  assert.deepEqual(pan.profile.shutter, {kind: "fixed", seconds: 1 / 15});
+  assert.equal(pan.t, "1/15 s");
+  assert.equal(pan.focus, "AF-C");
+  assert.equal(pan.evn, 0);
+  const trails = rec({motiv: "city", technique: "trails", creativeTime: "15"});
+  assert.deepEqual(trails.profile.shutter, {kind: "fixed", seconds: 15});
+  assert.deepEqual(trails.profile.iso, {kind: "fixed", value: 100});
+  assert.equal(trails.evn, null);
+  assert.ok(trails.tripod);
+  assert.equal(rec({motiv: "street", technique: "pan", creativeTime: "__proto__"}).t, "1/30 s");
+  assert.equal(rec({motiv: "landscape", technique: "pan"}).shutter.kind, "minAuto");
 });
 
 test("K-14 · Weitwinkel, Normal, Tele und Naheinstellgrenze aus der eigenen Tasche", () => {
@@ -140,7 +193,8 @@ test("K-01, K-11, K-12, K-15, K-26 · 864 bisherige Kombinationen an weit und te
               assert.ok(o.aperture >= limits.open && o.aperture <= limits.closed);
               assert.ok(o.t && !/NaN|undefined|≥/.test([o.t, ...o.steps].join(" ")));
               assert.equal(o.fl, mm + " mm");
-              assert.ok(o.steps.some(step => step.includes(o.slot) || o.arch));
+              assert.match(o.steps[0], new RegExp("Moduswahlrad auf " + o.mode));
+              assert.equal(o.evn, 0);
             }
             runs++;
           }

@@ -27,6 +27,18 @@ class GuideTests(BrowserCase):
     def select(self, name, value):
         self.page.locator("#guide-" + name).select_option(value)
 
+    def test_module_import_without_application_scripts(self):
+        self.page.goto(self.url + "robots.txt")
+        self.assertTrue(self.page.evaluate("typeof globalThis.CameraGuide === 'undefined'"))
+        result = self.page.evaluate("""async moduleUrl => {
+            const {plan, archivePlan, recommend, validateTransferProfile} = await import(moduleUrl);
+            const free = recommend({lens: 'tam', mm: 50, motiv: 'street', licht: 'tag', bew: 'geh', look: 'sweet'});
+            return [plan('2').recommendation.shutter, archivePlan('2').selection.motiv,
+                    validateTransferProfile(free.profile).shutter];
+        }""", self.url + "camera-rules.mjs")
+        self.assertEqual(result, [{"kind": "fixed", "seconds": 1 / 1000}, "portrait",
+                                  {"kind": "minAuto", "seconds": 1 / 250}])
+
     def test_mountain_focus_framing_and_tripod(self):
         self.open()
         page = self.page
@@ -95,6 +107,9 @@ class GuideTests(BrowserCase):
         page.locator("#guide-aperture").fill("4.5")
         result = page.locator("#guide-aperture-result")
         expect(result).to_contain_text("Außerhalb")
+        page.locator("#guide-aperture").fill("32")
+        expect(result).to_contain_text("Teleende")
+        page.locator("#guide-aperture").fill("4.5")
         focal.fill("100")
         focal.press("Tab")
         expect(result).to_contain_text("unbekannt")
@@ -111,6 +126,22 @@ class GuideTests(BrowserCase):
         expect(page.locator("#steps")).to_contain_text("Belichtungsreihe")
         self.select("scene", "snow")
         expect(page.locator("#steps")).to_contain_text("Helle Details")
+
+    def test_creative_shutter_goal_survives_link_and_can_be_cleared(self):
+        page = self.page
+        page.goto(self.url + "#s=street.tag.geh.sweet.tam")
+        self.select("technique", "pan")
+        self.select("creativeTime", "1/15")
+        expect(page.locator("#hud")).to_contain_text("Mitzieher")
+        expect(page.locator("#steps")).to_contain_text("Im Modus M 1/15 s")
+        page.reload()
+        expect(page.locator("#guide-creativeTime")).to_have_value("1/15")
+        self.select("technique", "trails")
+        expect(page.locator("#guide-creativeTime")).to_have_value("4")
+        expect(page.locator("#steps")).to_contain_text("Im Modus M 4 s")
+        self.select("technique", "")
+        expect(page.locator("#guide-creativeTime")).to_be_hidden()
+        expect(page.locator("#steps")).to_contain_text("Umschaltschwelle")
 
 
 if __name__ == "__main__":

@@ -4,18 +4,17 @@ Ein deutschsprachiger Spickzettel fürs Fotografieren mit der Sony α6400. Wähl
 
 **[Website](https://sonyalpha6400.frnkrm.com/)** · **[Lokaler Entwicklungsstand](docs/STATUS.md)** · **[Refactoringplan und offene Aufgaben](docs/plans/005-slot-refactoring.md)**
 
-## Fotografieren mit Slots
+## Fotografieren mit drei Speicherplätzen
 
-| Auf der Kamera | Auf der eingerichteten Speicherkarte |
+| Was möchtest du aufnehmen? | Am Wahlrad MR abrufen |
 | --- | --- |
-| **1** Alltag und Straße | **M1** Gruppe |
-| **2** Porträt und Mode | **M2** Neon und Stadt bei Nacht |
-| **3** Porträt bei wenig Licht | **M3** Landschaft, Architektur und Produkt |
-| | **M4** Sport und Action |
+| Menschen, Gruppen, Mode, eine Person im Raumlicht oder auf der Straße | **1 · Menschen & Alltag** |
+| Laufende Personen, Sport oder andere schnelle Bewegung | **2 · Schnelle Bewegung** |
+| Landschaft, Architektur, ein Produkt oder eine ruhende Leuchtreklame | **3 · Ruhende Motive** |
 
-Vergleiche beim ersten Abruf die angezeigten Werte mit deiner Kamera. Nach deiner Bestätigung zeigt die Website nur die Einstellungen, die für das gewählte Bild geändert werden müssen. Passt der Abruf bereits, erscheint **„Bereit zum Fotografieren“**. Bei einer anderen Karte oder einer geänderten Belegung kannst du die Bestätigung pro Speicherplatz aufheben. Die Bestätigung gilt für den Browser, in dem du sie gegeben hast.
+Wähle die Nummer an der Kamera und drücke die Mitte des Einstellrads. Gleiche die Basis beim ersten Abruf mit der Anzeige am Gerät ab. Beim nächsten passenden Abruf kannst du sofort fotografieren. Eine Bildvariante zeigt die geänderten Werte. Bei einem Objektivwechsel oder einem unbekannten Wert nennt die Website die konkrete Displayprüfung. Die Bestätigung gilt lokal für die geprüfte Belegung.
 
-Für Spezialfälle bietet der **Kompass** neun Objektivprofile, freie Einstellungen und Fotorechner. Unter **Nachschlagen** findest du Hilfe zu Tasten, typischen Aufnahmeproblemen und Lightroom. Einstellungslinks, PNG-Karten und die installierbare Offline-Fassung stehen weiterhin zur Verfügung.
+**Tipps & Tricks** hilft nach der Aufnahme. Wähle das sichtbare Problem und prüfe das nächste Vergleichsbild. Der freie Kompass enthält weitere Kameraeinstellungen, neun Objektivprofile und Fotorechner. Unter **Archiv und Kartenplätze** bleiben die sieben Vorlagen aus v15 erreichbar. Die Kartenplätze M1–M4 stehen für deine eigene Belegung zur Verfügung. [Zuordnung aller Motive und Quellen](docs/research/sony-a6400-v16-pruefmatrix.md)
 
 ## Die α6400 unter Windows per USB testen
 
@@ -31,7 +30,7 @@ Wähle nach der Slotwahl **Im Kompass öffnen**. Du kannst dein Motiv auch direk
 
 ## Eine Landschaftsaufnahme vorbereiten
 
-Wähle **M3** für eine Landschaft. Für einen Wasserfall, Wind oder einen Sternenhimmel öffne die freien Einstellungen im Kompass und wähle dein Objektiv und die aktuelle Brennweite. Für bewegte Blätter kannst du Wind angeben. Bei einem Wasserfall entscheidest du, ob das Wasser weich oder eingefroren erscheinen soll. Der Kompass zeigt die dazugehörigen Startwerte und führt dich durch die Kontrolle am Probebild.
+Wähle **3 · Ruhende Motive** für eine Landschaft. Für einen Wasserfall, Wind oder einen Sternenhimmel öffne die freien Einstellungen im Kompass und wähle dein Objektiv und die aktuelle Brennweite. Für bewegte Blätter kannst du Wind angeben. Bei einem Wasserfall entscheidest du, ob das Wasser weich oder eingefroren erscheinen soll. Der Kompass zeigt die dazugehörigen Startwerte und führt dich durch die Kontrolle am Probebild.
 
 Zu den aufklappbaren Hilfen gehören ND-Filter, Intervallaufnahmen, Langzeitbelichtung und Schärfentiefe. Bei einem misslungenen Foto hilft die Fehlerdiagnose, den nächsten Versuch zu planen. Modellgrenzen und Herstellerquellen stehen in der [Fachreferenz](docs/research/sony-a6400-kamera-objektive.md).
 
@@ -61,8 +60,10 @@ Dann **[http://localhost:8080/](http://localhost:8080/)** öffnen. Datei bearbei
 
 | Datei | Wofür? |
 | --- | --- |
+| [Plan 009 · Drei interne Speicher](docs/plans/009-drei-speicherplaetze-und-tipps.md) | Aktueller Auftrag, Einrichtungswerte und verbindliche Abnahme |
+| [Quellen- und Testmatrix v16](docs/research/sony-a6400-v16-pruefmatrix.md) | Motivzuordnung, Gerätebelege und praktische Prüfschritte |
 | [Plan 005 · Slot-Refactoring](docs/plans/005-slot-refactoring.md) | Slotbelegung, Ergebnisse und priorisierte Folgearbeiten für Web, Hardware und spätere Clients |
-| [Slotprüfung](docs/research/sony-a6400-slotpruefung.md) | Speicherabruf, Modellgrenzen und Quellen für die sieben Vorschläge |
+| [Slotprüfung](docs/research/sony-a6400-slotpruefung.md) | Historische sieben Vorschläge aus v15 und Datenblätter aller neun Objektive |
 | [STATUS](docs/STATUS.md) | Bestandsaufnahme, konkrete Befunde und Grenzen der bisherigen Prüfung |
 | [ROADMAP](docs/ROADMAP.md) | Arbeitsstand, Prüfgrenzen und Ideen für spätere Vorhaben |
 | [Erster Plan: Stabilisierung](docs/plans/001-stabilisierung.md) | Konkretes erstes Arbeitspaket mit Abnahmekriterien |

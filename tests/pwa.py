@@ -28,6 +28,7 @@ V11 = "8695e2230b308ee57f7568964eb1b64aa8646630"
 V12 = "66724917d205f1fb9574835feed96cf32b3ae6f3"
 V13 = "f9b43efed486e8b576c8db4819d9255ccae90830"
 V14 = "25a5594e375894191ae4f7c69388ac293b643008"
+V15 = "a009bc444d983ce5e47d927804f0ac6f24a821b1"
 
 
 class Deploy(SimpleHTTPRequestHandler):
@@ -128,9 +129,28 @@ class OfflineAndUpdate(unittest.TestCase):
         ).splitlines()
         self.http.old_files = {
             name: subprocess.check_output(["git", "show", f"{commit}:{name}"], cwd=ROOT)
-            for name in names if name.endswith((".html", ".js", ".css", ".webmanifest", ".png", ".txt", ".xml"))
+            for name in names if name.endswith((".html", ".js", ".mjs", ".css", ".webmanifest", ".png", ".txt", ".xml"))
         }
         self.http.legacy = True
+
+    def wait_for_failed_update(self):
+        self.tab.evaluate("""async () => {
+            const reg = await navigator.serviceWorker.ready;
+            const outcome = new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Fehlerhafter Worker blieb aktiv')), 15000);
+                reg.addEventListener('updatefound', () => {
+                    const candidate = reg.installing;
+                    candidate.addEventListener('statechange', () => {
+                        if (candidate.state === 'redundant') {
+                            clearTimeout(timeout);
+                            resolve();
+                        }
+                    });
+                }, {once:true});
+            });
+            await reg.update();
+            await outcome;
+        }""")
 
     def check_offline_slot_upgrade(self, commit, version, previous_tab):
         self.serve_previous_app(commit)
@@ -146,11 +166,11 @@ class OfflineAndUpdate(unittest.TestCase):
         self.http.offline = True
         self.assertTrue(self.tab.reload().from_service_worker)
         expect(self.tab.locator("#slot-picker")).to_be_visible()
-        expect(self.tab.locator("#slot-picker [data-slot]")).to_have_count(7)
+        expect(self.tab.locator("#slot-picker [data-slot]")).to_have_count(3)
         self.assertEqual(self.tab.evaluate("localStorage.getItem('ck0_0')"), "1")
         self.tab.locator('#slot-picker [data-slot="1"]').click()
         expect(self.tab.locator("#slot-detail")).to_be_visible()
-        expect(self.tab.locator("#slot-status")).to_have_text("Profil einmal abgleichen")
+        expect(self.tab.locator("#slot-status")).to_have_text("Einmal einrichten")
 
     def test_v12_checklist_migrates_to_offline_slot_selection(self):
         self.check_offline_slot_upgrade(V12, "v12", "t2")
@@ -160,6 +180,81 @@ class OfflineAndUpdate(unittest.TestCase):
 
     def test_v14_schnellfoto_migrates_to_offline_slot_selection(self):
         self.check_offline_slot_upgrade(V14, "v14", "t6")
+
+    def test_v15_partial_update_preserves_active_portrait_and_installed_snapshot(self):
+        self.serve_previous_app(V15)
+        page = self.tab
+        page.goto(self.url)
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.locator('#slot-picker [data-slot="M4"]').click()
+        page.locator("#slot-setup > summary").click()
+        page.locator("#slot-confirm").click()
+        card_profile = page.evaluate("localStorage.getItem('slot.baseline.M4')")
+        page.locator("#slot-back").click()
+        page.locator('#slot-picker [data-slot="2"]').click()
+        expect(page.locator("#slot-title")).to_contain_text("Porträt")
+        page.locator("#slot-setup > summary").click()
+        page.locator("#slot-confirm").click()
+        snapshot = page.evaluate("localStorage.getItem('slot.baseline.2')")
+        self.assertTrue(snapshot)
+        self.assertEqual(page.evaluate("location.hash"), "")
+        self.assertEqual(page.evaluate("history.state.slotView.id"), "2")
+        self.http.legacy = False
+        self.http.failure = "/slot-ui.js"
+        self.wait_for_failed_update()
+        expect(page.locator('meta[name=app-release]')).to_have_attribute("content", "v15")
+        self.http.offline = True
+        self.assertTrue(page.reload().from_service_worker)
+        expect(page.locator("#slot-title")).to_contain_text("Porträt")
+        expect(page.locator("#slot-status")).to_have_text("Bereit zum Fotografieren")
+        self.assertEqual(page.evaluate("localStorage.getItem('slot.baseline.2')"), snapshot)
+
+        self.http.offline = False
+        self.http.failure = None
+        page.evaluate("""async () => {
+            const reg = await navigator.serviceWorker.ready;
+            const switched = new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("Workerwechsel ausgeblieben")), 15000);
+                navigator.serviceWorker.addEventListener("controllerchange", () => {
+                    clearTimeout(timeout);
+                    resolve();
+                }, {once: true});
+            });
+            await reg.update();
+            await switched;
+        }""")
+        self.http.offline = True
+        self.assertTrue(page.reload().from_service_worker)
+        expect(page.locator('meta[name=app-release]')).to_have_attribute("content", RELEASE)
+        expect(page.locator("#slot-title")).to_contain_text("Porträt")
+        self.assertEqual(page.evaluate("localStorage.getItem('slot.baseline.2')"), snapshot)
+        page.locator("#slot-back").click()
+        page.locator('#slot-picker [data-slot="2"]').click()
+        expect(page.locator("#slot-title")).to_contain_text("Schnelle Bewegung")
+        expect(page.locator("#slot-status")).not_to_have_text("Nach dem Abruf bereit")
+        page.locator("#slot-setup > summary").click()
+        comparison = page.locator("#slot-settings")
+        for label in ("Früher gleich", "Abweichend", "Offen"):
+            expect(comparison).to_contain_text(label)
+        page.locator("#slot-back").click()
+        page.locator("#slot-archive > summary").click()
+        page.locator('[data-archive-slot="M4"]').click()
+        expect(page.locator("#slot-title")).to_contain_text("Sport")
+        expect(page.locator("#slot-status")).to_have_text("Am Display prüfen")
+        page.locator("#slot-setup > summary").click()
+        page.locator("#slot-card-confirm").click()
+        expect(page.locator("#slot-status")).to_have_text("Nach dem Abruf bereit")
+        page.locator("#slot-back").click()
+        if not page.locator("#slot-card-switch").is_visible():
+            page.locator("#slot-archive > summary").click()
+        page.locator("#slot-card-switch").click()
+        page.locator('[data-archive-slot="M4"]').click()
+        expect(page.locator("#slot-status")).to_have_text("Am Display prüfen")
+        self.assertEqual(page.evaluate("localStorage.getItem('slot.baseline.M4')"), card_profile)
+        direct = self.context.new_page()
+        self.assertTrue(direct.goto(self.url + "#tipps/nebel-schnee").from_service_worker)
+        expect(direct.locator("#t4")).to_be_visible()
+        expect(direct.locator("#t4")).to_contain_text("Nebel")
 
     def test_v4_client_upgrades_to_offline_transfer_view(self):
         self.serve_previous_app(V4)
@@ -301,23 +396,7 @@ class OfflineAndUpdate(unittest.TestCase):
         # Ein fehlendes Modul muss die Installation verwerfen. v3 bleibt aktiv.
         self.http.legacy = False
         self.http.failure = "/guide.css"
-        self.tab.evaluate("""async () => {
-            const reg = await navigator.serviceWorker.ready;
-            const outcome = new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error('Fehlerhafter Worker blieb aktiv')), 15000);
-                reg.addEventListener('updatefound', () => {
-                    const candidate = reg.installing;
-                    candidate.addEventListener('statechange', () => {
-                        if (candidate.state === 'redundant') {
-                            clearTimeout(timeout);
-                            resolve();
-                        }
-                    });
-                }, {once:true});
-            });
-            await reg.update();
-            await outcome;
-        }""")
+        self.wait_for_failed_update()
         self.assertIsNone(self.tab.query_selector('meta[name=app-release]'))
         caches = self.tab.evaluate("caches.keys()")
         self.assertIn("a6400-v3", caches)
@@ -341,8 +420,8 @@ class OfflineAndUpdate(unittest.TestCase):
         self.http.offline = True
         installed.locator('nav [data-t="t2"]').click()
         self.assertTrue(installed.reload().from_service_worker)
-        installed.locator('#slot-picker [data-slot="M3"]').click()
-        expect(installed.locator("#slot-status")).to_have_text("Profil einmal abgleichen")
+        installed.locator('#slot-picker [data-slot="3"]').click()
+        expect(installed.locator("#slot-status")).to_have_text("Einmal einrichten")
 
 
 if __name__ == "__main__":

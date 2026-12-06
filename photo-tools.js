@@ -25,24 +25,6 @@
       " Die Einzelbilder später bei Bedarf zusammenführen." + warn;
   }
 
-  const diagnoses = {
-    all: ["Alles wirkt unscharf", "Sind auch ruhige Kanten in dieselbe Richtung verwischt?",
-      "Das spricht für Verwacklung. Kamera abstützen und mit kürzerer Zeit vergleichen. Vorhandene Objektivstabilisierung aus der Hand prüfen.",
-      "Suche bei vergrößerter Wiedergabe eine scharfe Ebene. Mit AF-S und kleinem Fokusfeld gezielt auf eine kontrastreiche ruhige Kante fokussieren."],
-    leaves: ["Nur Blätter oder Personen verwischt", "Bleibt die Umgebung scharf?",
-      "Wahrscheinlich bewegt sich das Motiv. In M oder S z. B. 1/250 s probieren und bei Bedarf weiter verkürzen, auch am Stativ.",
-      "Kontrolliere zuerst eine unbewegte Kante. Sind auch dort Doppelkonturen sichtbar, Kamera abstützen und kürzer belichten."],
-    focus: ["Die falsche Stelle ist scharf", "Ist eine Ebene vor oder hinter deinem Motiv schärfer?",
-      "Das Fokusfeld gezielt auf das Motiv legen. Ruhende Details mit AF-S oder DMF und Fokuslupe prüfen.",
-      "Fokuslupe verwenden und auf eine kontrastreiche Struktur zielen. Bleibt auch dort alles weich, Zeit und Verwacklung prüfen."],
-    near: ["Ferne scharf, Vordergrund weich", "Ist der Vordergrund näher an der Sensorebene als die Naheinstellgrenze deines Objektivs?",
-      "Mehr Abstand zum Vordergrund gewinnen und die Naheinstellgrenze ab der Sensorebene beachten. Dann im Sucher erneut fokussieren.",
-      "Die Schärfentiefe könnte zu klein sein. Fokus näher legen, etwas abblenden und beide Ebenen vergrößern. Bei ruhigem Motiv eine manuelle Fokusserie versuchen."],
-    sky: ["Himmel weiß", "Fehlt in wichtigen hellen Wolken die Zeichnung?",
-      "Histogramm und Zebra prüfen. Belichtung in kleinen Schritten reduzieren. Für einen weiterhin zu dunklen Boden eine Belichtungsreihe erwägen.",
-      "Spitzlichter und helle Nebelpartien dürfen hell sein. Prüfe die wichtigen Motivdetails in vergrößerter Wiedergabe, bevor du die Belichtung änderst."]
-  };
-
   function select(id, caption, choices) {
     const options = choices.map(([value, label]) => '<option value="' + value + '">' + label + '</option>').join("");
     return '<label>' + caption + '<select id="pt-' + id + '">' + options + '</select></label>';
@@ -66,8 +48,7 @@
     ["shutter", "Verschluss und BULB-Timer"],
     ["filter", "ND- und Polfilter"],
     ["interval", "Intervall und Zeitraffer"],
-    ["depth", "Schärfentiefe und Fokusserie"],
-    ["diagnosis", "Fehler am Probebild"]
+    ["depth", "Schärfentiefe und Fokusserie"]
   ];
 
   function markup() {
@@ -91,19 +72,19 @@
       output("bulb-result") + '<button class="chip" type="button" id="pt-start">Timer starten</button>' +
       '<p id="pt-clock" role="timer" aria-label="Verbleibende Zeit"></p></section>' +
       '<section data-panel="filter">' + output("thread") +
+      '<p>Miss zuerst die Zeit ohne Filter bei der gewünschten Blende und ISO.</p>' +
       select("direction", "ND-Rechner", [["forward", "Zeit mit Filter berechnen"], ["reverse", "Nötige ND-Stufen berechnen"]]) +
       input("base", "Belichtung ohne Filter in Sekunden", "1/125", true) +
       '<div id="pt-stops-wrap">' + input("stops", "ND-Stufen (ND64 hat 6)", "6") + '</div>' +
       '<div id="pt-target-wrap">' + input("target", "Gewünschte Zeit in Sekunden", "0,5", true) + '</div>' + output("nd-result") +
       '<p>Blende und ISO für beide Zeiten gleich lassen. Bei variablen ND-Filtern auf dunkle Kreuzmuster achten. Einen Polfilter langsam drehen und die Reflexion prüfen, bis Wasser oder Blätter wie gewünscht erscheinen.</p></section>' +
       '<section data-panel="interval"><div class="pt-grid">' +
-      input("gap", "Abstand der Starts (1–60 s)", "5") + input("count", "Einzelbilder (1–9999)", "120") +
+      input("delay", "Erster Start nach Tastendruck (1–5999 s)", "1") + input("gap", "Abstand der Starts (1–60 s)", "5") + input("count", "Einzelbilder (1–9999)", "120") +
       input("exposure", "Belichtungszeit je Bild in s", "1/125", true) + input("rate", "Wiedergabe in Bildern/s", "25") +
-      '</div>' + output("interval-result") + '<p>Vom ersten Auslösen bis zum Ende der letzten Belichtung gerechnet, ohne Startverzögerung und Verarbeitungszeit. Die Kamera liefert Einzelbilder. Setze sie anschließend mit der gewählten Wiedergaberate zum Video zusammen.</p></section>' +
+      '</div>' + output("interval-result") + '<p>Die Rechnung setzt gleich lange Belichtungen voraus. Plane Puffer für Verarbeitung und Schreiben sowie genügend Akku und Kartenspeicher ein. Für das Video anschließend die Einzelbilder zusammensetzen.</p></section>' +
       '<section data-panel="depth">' + input("circle", "Angenommener Zerstreuungskreis in mm", "0,02") + output("depth-result") +
       '<p>Die Toleranz hängt von Ausgabegröße und Betrachtungsabstand ab. Prüfe Vordergrund und Ferne am Probebild vergrößert. Bei zu wenig Schärfentiefe die Kamera fixieren, manuell auf überlappende Ebenen von nah bis fern fokussieren und je ein Bild aufnehmen. Später zusammenführen. Wind und bewegtes Wasser erschweren deckungsgleiche Übergänge.</p></section>' +
-      '<section data-panel="diagnosis">' + select("symptom", "Was fällt am Probebild auf?", Object.entries(diagnoses).map(([key, values]) => [key, values[0]])) +
-      '<label><span id="pt-question"></span><select id="pt-answer"><option value="">Bitte prüfen</option><option value="yes">Ja</option><option value="no">Nein</option></select></label>' + output("advice") + '</section>' +
+      '<p><a href="#tipps">Fehler am Probebild prüfen</a></p>' +
       '<p class="pt-sources"><a href="docs/research/sony-a6400-kamera-objektive.md">Fachreferenz und Herstellerquellen</a></p></div></details>';
   }
 
@@ -170,22 +151,24 @@
       show("target-wrap", reverse);
       result("nd-result", () => {
         const plan = filterPlan(val("base"), val(reverse ? "target" : "stops"), reverse);
-        return reverse ? "Benötigte Dichte: " + fmt(plan.stops) + " ND-Stufen." : "Zeit mit Filter: " + fmt(plan.time) + " s.";
+        const value = reverse ? fmt(plan.stops) + " ND-Stufen." : "Rechnerische Zeit mit Filter: " + fmt(plan.time) + " s.";
+        if (plan.time > 30) return value + " Für mehr als 30 s in M mit BULB arbeiten.";
+        if (plan.time < 1 / 4000) return value + " Die kürzeste Fotozeit der α6400 ist 1/4000 s. Dichte erhöhen oder weiter abblenden.";
+        return value + " Am Kamerarad die nächstliegende Zeitstufe wählen und ein Probebild prüfen.";
       });
       result("interval-result", () => {
-        const plan = intervalPlan(val("gap"), val("count"), val("exposure"), val("rate"));
+        const plan = intervalPlan(val("gap"), val("count"), val("exposure"), val("rate"), val("delay"));
         const clip = " Videolänge bei vollständiger Serie: " + fmt(plan.movie) + " s.";
         return plan.overlap ? "Die Belichtung lässt keinen Zeitpuffer bis zum nächsten Start. Intervall verlängern oder kürzer belichten." + clip :
-          "Aufnahmedauer: ca. " + fmt(plan.span) + " s." + clip;
+          "Erster Start " + fmt(plan.delay) + " s nach Tastendruck. Ab dem ersten Bild: letzter Start bei " +
+          fmt(plan.lastStart) + " s, Ende der letzten Belichtung bei " + plan.span.toLocaleString("de-DE", {maximumFractionDigits: 5}) +
+          " s. Ab Tastendruck insgesamt " + plan.total.toLocaleString("de-DE", {maximumFractionDigits: 5}) + " s." + clip;
       });
       result("depth-result", () => {
         const distance = hyperfocal(state.mm, r.aperture, val("circle"));
-        return "Bei " + fmt(state.mm) + " mm, f/" + fmt(r.aperture) + " und " + fmt(decimal(val("circle"))) +
+        return "Bei " + fmt(state.mm) + " mm tatsächlicher Brennweite, f/" + fmt(r.aperture) + " und " + fmt(decimal(val("circle"))) +
           " mm Toleranz liegt die hyperfokale Entfernung rechnerisch bei etwa " + fmt(distance) + " m. Fokussierst du dorthin, reicht der rechnerisch akzeptable Bereich näherungsweise von halber Entfernung bis unendlich.";
       });
-      const diagnosis = diagnoses[val("symptom")];
-      write("question", diagnosis[1]);
-      write("advice", val("answer") === "" ? "" : diagnosis[val("answer") === "yes" ? 2 : 3]);
     }
 
     function endTimer() {
@@ -218,7 +201,6 @@
         session.change({ format: val("format") });
         return;
       }
-      if (event.target.id === "pt-symptom") get("answer").value = "";
       refresh();
     });
     session.refresh = refresh;

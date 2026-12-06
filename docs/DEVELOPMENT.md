@@ -1,6 +1,6 @@
 # Entwicklung und Veröffentlichung
 
-Stand 30. November 2026 · Arbeitsfassung v15.
+Arbeitsfassung v16. Historische Protokolle enthalten die jeweiligen Prüfversionen.
 
 Zurück zum [Überblick](../README.md) · [Architektur](ARCHITECTURE.md) · [Befunde](STATUS.md) · [Roadmap](ROADMAP.md)
 
@@ -44,7 +44,7 @@ node --test tests/*.test.js
 python3 -m unittest discover -s tests -p '*.py' -v
 ```
 
-Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Die in [pwa.py](../tests/pwa.py) benannten historischen Git-Objekte müssen lokal verfügbar sein. Dazu gehören v12 (`66724917d205f1fb9574835feed96cf32b3ae6f3`), v13 (`f9b43efed486e8b576c8db4819d9255ccae90830`) und v14 (`25a5594e375894191ae4f7c69388ac293b643008`). Bei einer flachen Kopie die Historie bis zum ältesten Prüffall v3 ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
+Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Die in [pwa.py](../tests/pwa.py) benannten historischen Git-Objekte müssen lokal verfügbar sein. Dazu gehören v12 (`66724917d205f1fb9574835feed96cf32b3ae6f3`), v13 (`f9b43efed486e8b576c8db4819d9255ccae90830`), v14 (`25a5594e375894191ae4f7c69388ac293b643008`) und ein bestehender v15-Client. Bei einer flachen Kopie die Historie bis zum ältesten Prüffall v3 ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
 
 Auf einem Entwicklungsrechner ohne Playwright kann eine virtuelle Python-Umgebung außerhalb des Repositorys verwendet werden:
 
@@ -70,6 +70,14 @@ Die [Architekturübersicht](ARCHITECTURE.md) ordnet Funktionen ihren Quelldateie
 Bestehende Schlüssel für `localStorage` und das Linkformat `#s=motiv.licht.bew.look.lens` als Schnittstellen behandeln. Änderungen brauchen eine kompatible Übernahme alter Werte und Tests mit vorhandenen Links.
 
 Neue Objektivdaten gegen die Regelberechnung prüfen. Kameramenüs und fotografische Aussagen anhand passender Herstellerquellen kontrollieren; die vorhandenen Texte sind keine unabhängige fachliche Verifikation.
+
+Für einen ES-Client lassen sich dieselben Regeln ohne Browser aus dem Projektstamm ausführen. Dieses Beispiel berechnet eine Basisaufnahme und liest die Auto-ISO-Schwelle in Sekunden.
+
+```bash
+node --input-type=module -e 'import {plan} from "./camera-rules.mjs"; console.log(plan("1", {lens:"tam", mm:50}).recommendation.shutter)'
+```
+
+Die modellbezogenen Referenzfälle, Herstellerbelege und offenen Fototests stehen in der [Prüfmatrix v16](research/sony-a6400-v16-pruefmatrix.md).
 
 ## Lokale USB-Anwendung
 
@@ -97,10 +105,11 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 
 ### Grundfunktionen und Empfehlungen
 
-- [ ] In einem frischen Profil einen der sieben Slots wählen. Die Abgleichhilfe erklärt Abruf und Ersteinrichtung.
-- [ ] Eine konkrete Variante bestätigen, danach dieselbe und eine abweichende Aufnahme prüfen. Bei passender Belegung ist die Änderungsliste leer. Ein anderes Objektiv, eine andere Karte und eine aufgehobene Bestätigung getrennt prüfen.
-- [ ] Einen Slotlink in einem frischen Profil öffnen und die Werte mit PNG und JSON im Kompass vergleichen. Der Empfänger führt seinen eigenen Abgleich durch.
-- [ ] Vom früheren Tab `t6` zur Slotwahl wechseln. Alte Links, Bag und frühere Haken in vorhandenen Browserprofilen prüfen.
+- [ ] In einem frischen Browser die drei internen Plätze öffnen. Persönliche Optik und Einrichtungsbasis abgleichen. Nach erneutem Abruf der Basis muss die Änderungsliste leer sein.
+- [ ] Von der bestätigten Basis eine Variante auswählen und zurückwechseln. Die Basis bleibt erhalten. Bei MR 3 Stativ mit Tamron beziehungsweise Sigma nur wirksame Änderungen zählen.
+- [ ] Frühere Nummer 2 (Porträt) und M4 (Sport) per altem Link öffnen. Neue MR 2 und ein geteilter Link im frischen Browser brauchen einen eigenen Abgleich. Blockierten Speicher, fremde Optik, Kartenwechsel und alte Checklisten getrennt prüfen.
+- [ ] Slot, freier Kompass, PNG und exportiertes JSON auf Zeitart und Objektivgrenze vergleichen. Ein v1-Teilprofil für die Standard-Schwelle muss die manuelle Einstellung ausdrücklich benennen.
+- [ ] Tipps direkt und über das gewählte Motiv öffnen. Mit der Zurück-Funktion muss dieselbe Aufnahme wieder erscheinen. Offline-Neustart sowie fehlgeschlagenes und erfolgreiches Update von v15 prüfen.
 - [ ] Motiv, Licht, Bewegung, Look und Objektiv einzeln ändern; keine JavaScript-Fehler oder leeren Werte.
 - [ ] Besonders prüfen: dunkles Gruppenfoto, bewegte Personen, City/Sweetspot als Stativmodus und lichtschwaches Teleobjektiv.
 - [ ] Werte in Hauptansicht, Schrittfolge und geteiltem Bild stimmen überein.
