@@ -4,6 +4,7 @@ Stand 6. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Erg
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| Sechs Speicherplätze und Tipps & Tricks · Entwurf | Die Vorlage sieht sechs Plätze mit je höchstens zwei Optionen vor. Landschaft wird im Kompass aufgerufen. Zehn Hilfekarten setzen beim sichtbaren Bildproblem an. | [Plan 008](plans/008-speicherplaetze-und-tipps.md) |
 | Vier Slotprofile und Tipps & Tricks · Entwurf | Eingereichter Entwicklungsauftrag für die spätere Umsetzung. Die Zuordnung des internen Platzes 3 ist in der Vorlage offen. | [Plan 007 im Wortlaut](plans/007-vier-slot-profile-und-tipps.md) |
 | Aufnahmeprofile · geplant | Zuerst M3 bei Nebel und Gegenlicht prüfen, danach Trefferquote und Handgriffe aller sieben Slots anhand von Vergleichsaufnahmen bewerten | [Plan 006 mit Prüfablauf und Abnahmekriterien](plans/006-aufnahmeprofile-und-belichtung.md) |
 | UX-01 bis UX-07 | Slotwahl, Einrichtungsabgleich, gemeinsame Daten und etappenweiser Umbau des Gesamtprojekts | [Plan 005 mit offenen Aufgaben und Abnahme](plans/005-slot-refactoring.md) |
