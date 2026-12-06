@@ -61,7 +61,7 @@ class TipsTests(BrowserCase):
                 expect(link).to_have_attribute("href", "#tipps/" + target)
                 link.click()
                 expect(direct).to_have_url(self.url + "#tipps/" + target)
-                direct.get_by_label("Kameramodus").select_option("A-auto")
+                direct.get_by_role("combobox", name="Kameramodus", exact=True).select_option("A-auto")
                 expect(direct.locator("#tips-mode-instruction")).to_contain_text("Richtung " + direction)
                 direct.close()
 
