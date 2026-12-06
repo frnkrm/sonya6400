@@ -4,7 +4,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from browser_case import BrowserCase
+from browser_case import BrowserCase, choose
 
 
 class GuideTests(BrowserCase):
@@ -25,7 +25,7 @@ class GuideTests(BrowserCase):
         expect(self.page.locator("#guide-scene")).to_be_visible()
 
     def select(self, name, value):
-        self.page.locator("#guide-" + name).select_option(value)
+        choose(self.page, "guide-" + name, value)
 
     def test_module_import_without_application_scripts(self):
         self.page.goto(self.url + "robots.txt")
@@ -51,25 +51,30 @@ class GuideTests(BrowserCase):
         expect(page.locator("#guide-sources a").first).to_have_attribute(
             "href", "https://www.tamron.com/global/consumer/lenses/b070/spec.html",
         )
-        self.select("depth", "near")
+        far = page.locator('#guide-depth-choices [value="far"]')
+        far.focus()
+        far.press("ArrowRight")
+        expect(page.locator('#guide-depth-choices [value="near"]')).to_be_checked()
         expect(page.locator("#steps")).to_contain_text("f/11")
         expect(page.locator("#steps")).to_contain_text("Vordergrund")
         expect(page.locator("#guide-framing")).to_contain_text("Naheinstellgrenze")
+        expect(page.locator("#guide-sources a").first).to_contain_text("(extern)")
+        expect(page.locator("#guide-sources a").first).to_have_attribute("rel", "noopener")
         self.select("scene", "detail")
         expect(page.locator("#guide-framing")).to_contain_text("210 mm")
         self.select("support", "tripod")
         expect(page.locator("#hud")).to_contain_text("Selbstauslöser")
-        expect(page.locator("#guide-stability")).to_contain_text("ausschalten")
+        expect(page.locator("#guide-stability")).to_contain_text("Stativ aus.")
         self.select("support", "hand")
-        expect(page.locator("#guide-stability")).to_contain_text("einschalten")
+        expect(page.locator("#guide-stability")).to_contain_text("Handaufnahme ein.")
 
     def test_wind_water_stars_and_keyboard_checklist(self):
         self.open()
         page = self.page
         self.select("scene", "water")
-        expect(page.locator("#guide-priority")).to_be_hidden()
+        expect(page.locator("#guide-priority-choices")).to_be_hidden()
         self.select("wind", "strong")
-        expect(page.locator("#guide-priority")).to_be_visible()
+        expect(page.locator("#guide-priority-choices")).to_be_visible()
         expect(page.locator("#hud")).to_contain_text("Blätter")
         time = page.locator("#hud .ex span").nth(1)
         expect(time).to_have_text("1 s")
@@ -77,7 +82,7 @@ class GuideTests(BrowserCase):
         expect(time).to_have_text("1/500 s")
         self.select("water", "frozen")
         expect(time).to_have_text("1/1000 s")
-        expect(page.locator("#guide-priority")).to_be_hidden()
+        expect(page.locator("#guide-priority-choices")).to_be_hidden()
         self.select("scene", "stars")
         expect(page.locator("#steps")).to_contain_text("Fokuslupe")
         expect(page.locator("#steps")).to_contain_text("MF")
@@ -103,13 +108,17 @@ class GuideTests(BrowserCase):
         focal.press("Tab")
         expect(page.locator("#guide-mm-error")).to_contain_text("55 bis 210 mm")
         expect(page.locator("#steps")).to_contain_text("210 mm")
+        self.select("wind", "light")
+        expect(focal).to_have_value("211")
+        expect(focal).to_have_attribute("aria-invalid", "true")
         page.get_by_text("Warum diese Startwerte?", exact=True).click()
-        page.locator("#guide-aperture").fill("4.5")
+        page.locator("#guide-aperture").select_option("4.5")
         result = page.locator("#guide-aperture-result")
         expect(result).to_contain_text("Außerhalb")
-        page.locator("#guide-aperture").fill("32")
+        page.locator("#guide-aperture").select_option("32")
         expect(result).to_contain_text("Teleende")
-        page.locator("#guide-aperture").fill("4.5")
+        expect(page.locator("#guide-aperture")).not_to_have_attribute("aria-invalid", "true")
+        page.locator("#guide-aperture").select_option("4.5")
         focal.fill("100")
         focal.press("Tab")
         expect(result).to_contain_text("unbekannt")
@@ -120,12 +129,12 @@ class GuideTests(BrowserCase):
         page = self.page
         expect(page.locator("#guide-mm")).to_have_attribute("readonly", "")
         page.get_by_text("Warum diese Startwerte?", exact=True).click()
-        page.locator("#guide-aperture").fill("22")
+        page.locator("#guide-aperture").select_option("22")
         expect(page.locator("#guide-aperture-result")).to_contain_text("Außerhalb")
         self.select("scene", "sun")
-        expect(page.locator("#steps")).to_contain_text("Belichtungsreihe")
+        expect(page.locator("#guide-scene-tips")).to_contain_text("Belichtungsreihe")
         self.select("scene", "snow")
-        expect(page.locator("#steps")).to_contain_text("Helle Details")
+        expect(page.locator("#guide-scene-tips")).to_contain_text("hellen Details")
 
     def test_creative_shutter_goal_survives_link_and_can_be_cleared(self):
         page = self.page
@@ -133,12 +142,12 @@ class GuideTests(BrowserCase):
         self.select("technique", "pan")
         self.select("creativeTime", "1/15")
         expect(page.locator("#hud")).to_contain_text("Mitzieher")
-        expect(page.locator("#steps")).to_contain_text("Im Modus M 1/15 s")
+        expect(page.locator("#steps")).to_contain_text("im Modus M 1/15 s")
         page.reload()
         expect(page.locator("#guide-creativeTime")).to_have_value("1/15")
         self.select("technique", "trails")
         expect(page.locator("#guide-creativeTime")).to_have_value("4")
-        expect(page.locator("#steps")).to_contain_text("Im Modus M 4 s")
+        expect(page.locator("#steps")).to_contain_text("im Modus M 4 s")
         self.select("technique", "")
         expect(page.locator("#guide-creativeTime")).to_be_hidden()
         expect(page.locator("#steps")).to_contain_text("Umschaltschwelle")

@@ -7,6 +7,7 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 | Datei | Verantwortung |
 | --- | --- |
 | [index.html](../index.html), [app.css](../app.css), [app.js](../app.js) | Statischer Einstieg und Navigation, freier Kompass, Bag, Dialoge, Speicher sowie Browserfunktionen für Teilen und Wetter |
+| [ui-controls.js](../ui-controls.js) | Browserbaustein für kurze exklusive Auswahlen und deutsches Zahlenformat bei der Anzeige. Teil des Offline-Caches. |
 | [slot-ui.js](../slot-ui.js), [slot-ui.css](../slot-ui.css) | Drei Aufnahmeziele, früherer Slotkatalog, Abrufhilfe, Abgleich und Anzeige der notwendigen Änderungen |
 | [camera-rules.mjs](../camera-rules.mjs) | ES-Moduleinstieg für spätere Clients, greift auf dieselben Fachregeln wie die Website zu |
 | [slot-guide.js](../slot-guide.js) | Slotkatalog und zulässige Optionen, bestätigte Basis, feldweiser Vergleich und Zielprofil für die konkrete Aufnahme |
@@ -33,13 +34,19 @@ Kompass, Werkzeuge, Simulation und Profil-Export laufen im Browser. Die statisch
 
 Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefenrechnungen zählt die tatsächliche Brennweite. Die Bokeh-Anzeige drückt eine relative Wirkung bei angenommenem gleichem Motivabstand aus. Annahmen und Herstellerquellen dokumentiert die [Fachreferenz](research/sony-a6400-kamera-objektive.md).
 
+## Bedienung im Browser
+
+Die Hauptnavigation verknüpft vier Ansichten über `#fotografieren`, `#tipps`, `#kompass` und `#einrichtung`. Der ausgewählte Reiter ist per Tab erreichbar, Pfeiltasten wechseln das Ziel. `history.state` trägt den Aufnahme- und Kompasskontext für die Zurücknavigation. Die Regeln für Beschriftungen, Auswahlen und Rückmeldungen stehen in den [UI-Regeln](UI-REGELN.md).
+
+`UIControls.syncChoice(select, label)` verwendet die Optionen und den aktuellen Wert des vorhandenen Selects. Bei zwei bis vier sichtbaren Alternativen erzeugt es native Radiobuttons unter derselben sichtbaren Beschriftung. Die Wahl löst am Select das übliche `change` aus. Ab fünf Optionen bleibt der native Select sichtbar. Die Mehrfachauswahl im Objektivdialog wird erst beim bewussten Speichern in `bag` übernommen. Beim Teilen bleibt der Link auch ohne Zugriff auf die Zwischenablage markierbar. Der PNG-Button löst den Download aus.
+
 ## Gespeicherte Auswahl und Links
 
 | Schlüssel | Inhalt |
 | --- | --- |
-| `st` | Auswahl im Kompass als JSON, mit geprüften Standardwerten für fehlende Felder |
-| `bag` | JSON-Liste der Objektiv-IDs |
-| `optics` | Letzte bewusst gewählte persönliche Optik mit Objektiv-ID und Brennweite für Kompass und Slotwahl |
+| `st` | Frühere Kompassauswahl. V17 liest den letzten vorhandenen Wert beim Start als Ausgangspunkt. |
+| `bag` | Bestätigte Objektivauswahl als JSON-Liste von IDs. Eine noch offene Bearbeitung lebt im Dialog. |
+| `optics` | Bestätigtes persönliches Objektiv mit Brennweite. Entfällt das Objektiv beim Speichern der Objektivliste, übernimmt die App ein Objektiv aus dieser Liste. |
 | `tab` | Zuletzt geöffneter Bereich. Der historische Wert `t6` (Schnellfoto) führt zur Slotwahl. |
 | `slot.v2.baseline.<Absicht>` (`people`, `action`, `still`) | Persönlich bestätigte Einrichtung der neuen Grundprofile |
 | `slot.baseline.<ID>` | Frühere v15-Bestätigung mit ursprünglicher Nummer, Optik und Einzelwerten. Sie bleibt im Archiv. |
@@ -47,9 +54,9 @@ Der Kleinbildvergleich beschreibt den Bildwinkel. Für Zeit- und Schärfentiefen
 | `slot.mountedOptics` | Bewusst bestätigte montierte Optik und Brennweite, gegebenenfalls die abgelesene Offenblende |
 | `ck0_0` bis `ck4_3` | 20 Haken in den fünf ursprünglichen Slot-Karten |
 
-`st` speichert unter anderem Motiv, Licht, Bewegung, Look und Objektiv. Für frühere Daten ergänzt die Normalisierung die kurze Brennweite des aktiven Objektivs, RAW, Handaufnahme, ruhige Berge und Fokus auf die Ferne. Bei einem Zoom wird die manuelle Brennweite auf den Modellbereich begrenzt. Die neue situative Aufnahmecheckliste gehört zur gerade gewählten Einstellung und ist von den dauerhaft gespeicherten Slot-Haken unabhängig.
+Frühere `st`-Daten können Motiv, Licht, Bewegung, Look und Objektiv enthalten. Beim Lesen prüft die Normalisierung Felder und Modellgrenzen und ergänzt fehlende Werte. Ab v17 führt der Browsertab die aktuelle Kompassauswahl, die geschätzte oder manuelle Lichtwahl und die Aufnahmevariante in seinem Verlauf. Das Ausprobieren eines Rezepts schreibt weder `st` noch `optics`. Die Objektivliste, das tatsächlich montierte Objektiv sowie die Basis eines Kameraplatzes haben eigene, bewusste Bestätigungen. Für den zuletzt geöffneten Bereich gilt weiterhin `tab`.
 
-Die Detailansicht im aktuellen Browsertab liegt unter `history.state.slotView`. Sie reicht für den Offline-Neustart desselben Tabs. Ein frischer Einstieg kann die persönlichen Optikdaten und die bestätigte Basis unabhängig davon verwenden.
+Im Verlauf stehen die Slot-Detailansicht unter `history.state.slotView` und die Kompassauswahl samt Lichtherkunft unter `history.state.compassView`. Neuladen und Zurücknavigation stellen den zum Eintrag gehörenden Stand wieder her. Ein expliziter Einstellungslink transportiert die geteilte Auswahl. Ein frischer Einstieg kann die persönlich bestätigten Optik- und Basisdaten verwenden.
 
 Neue Slotlinks kennzeichnen das Format mit `schema=2` und führen eine Absicht (`people`, `action` oder `still`) sowie die passende Nummer mit. Historische Links ohne Schema öffnen das ursprüngliche Ziel, etwa Porträt bei internem Platz 2 oder Sport bei M4. Private Basen und Kamera-Istwerte bleiben lokal. Tipps besitzen mit `#tipps` und ihren Unteradressen eigene Einstiege.
 
@@ -57,11 +64,13 @@ Ein bestehender Link wie `#s=portrait.tag.steh.bokeh.s50` bleibt lesbar. Neue Li
 
 ## Wetter und Offline-Betrieb
 
-Für die Lichtschätzung kann der Browser nach Standortfreigabe auf drei Nachkommastellen gerundete Koordinaten an Open-Meteo senden. Jede Messung ist einer Anfrage zugeordnet. Die Bedienung der Slots braucht keinen Standort. Eine manuelle Lichtwahl und eine neuere Messung haben Vorrang vor verspäteten Ergebnissen. Bei abgelehntem Standort oder fehlenden Wetterdaten schätzt die App das Licht anhand der Uhrzeit. Für eine neue Schätzung gibt es im Kompass „Neu messen“. Das Feld `autoLight` kennzeichnet die Herkunft der Lichtwahl. Ältere Speicherstände mit gültiger Lichtwahl gelten als manuell.
+Für die Lichtschätzung kann der Browser nach Standortfreigabe auf drei Nachkommastellen gerundete Koordinaten an Open-Meteo senden. Jede Messung ist einer Anfrage zugeordnet. Die Bedienung der Slots braucht keinen Standort. Eine manuelle Lichtwahl und eine neuere Messung haben Vorrang vor verspäteten Ergebnissen. Bei abgelehntem Standort oder fehlenden Wetterdaten schätzt die App das Licht anhand der Uhrzeit. Für eine neue Schätzung gibt es im Kompass „Licht am Standort schätzen“. Das Feld `autoLight` kennzeichnet die Herkunft der Lichtwahl. Ältere Speicherstände mit gültiger Lichtwahl gelten als manuell.
 
-Das Manifest verwendet relative Start- und Scope-Adressen. Der Service Worker sichert die Anwendungsdateien für den Offline-Start. Die Dateiliste und Cache-Version stehen im Worker. Die zugehörige Marke `app-release` im HTML muss mit der Version übereinstimmen. Pflichtdateien werden vor Aktivierung auf HTTP-Status und Typ geprüft. Nur erfolgreiche passende HTML-Antworten für den jeweiligen App-Einstieg können den Offline-Stand aktualisieren. Beim Wechsel von v15 auf v16 bleibt der bereits geöffnete Tab mit seiner Aufnahmeauswahl bedienbar. Beim nächsten regulären Laden startet die vollständige neue Fassung. Bei einer neuen Runtime gehören die Prüfung eines frischen Profils und der Versionswechsel eines bereits geöffneten Clients zur Abnahme. Die Entwicklungsanleitung beschreibt die Testbefehle und die getrennte Kontrolle auf der Produktionsdomain. [Entwicklung und Veröffentlichung](DEVELOPMENT.md)
+Das Manifest verwendet relative Start- und Scope-Adressen. Der Service Worker sichert die Anwendungsdateien für den Offline-Start. Die Dateiliste und Cache-Version stehen im Worker. Die zugehörige Marke `app-release` im HTML muss mit der Version übereinstimmen. Pflichtdateien werden vor Aktivierung auf HTTP-Status und Typ geprüft. Nur erfolgreiche passende HTML-Antworten für den jeweiligen App-Einstieg können den Offline-Stand aktualisieren. Beim Wechsel von v15 oder v16 auf v17 bleibt der geöffnete Tab mit seiner Aufnahmeauswahl bedienbar. Fehlt beim Installieren eine Pflichtdatei, bleibt die bisherige Offline-Fassung aktiv. Nach vollständiger Installation startet beim nächsten regulären Laden v17 und stellt die offene Auswahl aus dem Verlauf wieder her. Bei einer neuen Runtime gehören die Prüfung eines frischen Profils und der Versionswechsel eines bereits geöffneten Clients zur Abnahme. Die Entwicklungsanleitung beschreibt die Testbefehle und die getrennte Kontrolle auf der Produktionsdomain. [Entwicklung und Veröffentlichung](DEVELOPMENT.md)
 
 ## Optionale Kameraanbindung
+
+Die Transferoberfläche führt den Verbindungszustand und die Ergebnisse je Kamerafeld getrennt. „Geschrieben“ bezeichnet den gesendeten Wert. „Zurückgelesen“ setzt den Vergleich mit dem gelesenen Zielwert voraus. Bei Abweichung, fehlender Rücklesung oder Fehler zeigt die Oberfläche den offenen Schritt. Simulation und USB sind in der Anzeige unterscheidbar. [Transferoberfläche](../transfer-ui.js) · [Vergleich und Rücklesung](../transfer-engine.js)
 
 Für einen Slot liefert `SlotGuide.plan` die Aufnahmeabsicht. Im freien Kompass berechnet `CameraGuide.recommend(selection)` die Werte aus der Auswahl. Die Eintrittspunkte sind über die gemeinsame ES-Modulschnittstelle für weitere Clients erreichbar. Neben den deutschen Anzeigetexten liefert die Regel strukturierte Zielwerte. Die gespeicherten Einstellungen des Kompasses und seine Einstellungslinks beschreiben weiterhin die gewünschte Aufnahme. Die Rücklesung einer angeschlossenen Kamera erscheint separat als Istwert.
 

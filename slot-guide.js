@@ -13,20 +13,20 @@
     silent: guide + "TP0002277868.html", format: guide + "TP0002279512.html", wb: guide + "TP0002275176.html"
   };
   function variants(choices) {
-    return [{key: "variant", label: "Für dieses Foto", choices: [["base", "Gespeicherte Basis"], ...choices]}];
+    return [{key: "variant", label: "Für dieses Foto", choices: [["base", "Basis"], ...choices]}];
   }
   const slots = [
     {id: "1", intent: "people", medium: "internal", name: "Menschen & Alltag", description: "Straße, Porträt, Mode und Gruppen",
       base: {motiv: "portrait", licht: "tag", bew: "geh", look: "bokeh"},
-      tip: "Bei Gruppen alle möglichst gleich weit von der Kamera aufstellen. Auge und Hände im Foto prüfen.",
+      tip: "Stell die Gruppe möglichst gleich weit von der Kamera entfernt auf. Prüfe Augen und Hände im Foto.",
       options: variants([["rows", "Mehrere Reihen"], ["open", "Hintergrund weicher / mehr Licht"]])},
     {id: "2", intent: "action", medium: "internal", name: "Schnelle Bewegung", description: "Sport und laufende Menschen",
       base: {motiv: "street", licht: "tag", bew: "act", look: "sweet"},
-      tip: "Das Startfeld auf die Person legen, den Auslöser halb drücken und mitziehen. Bei Serie Mid kann die Bildrate variieren.",
+      tip: "Leg das Startfeld auf die Person. Drück den Auslöser halb und zieh die Kamera mit. Bei Serie Mid kann die Bildrate variieren.",
       options: variants([["faster", "Hände oder Füße verwischen"], ["indoor", "In der Halle zu dunkel"], ["highlights", "Weiße Kleidung verliert Zeichnung"]])},
     {id: "3", intent: "still", medium: "internal", name: "Ruhende Motive", description: "Landschaft, Architektur, Produkte und Stadtlichter",
       base: {motiv: "landscape", licht: "tag", bew: "steh", look: "sweet"},
-      tip: "Auf das wichtigste Detail fokussieren. Bei langer Zeit können Blätter oder Menschen auch auf dem Stativ verwischen.",
+      tip: "Fokussiere auf das wichtigste Detail. Bei langer Zeit können Blätter oder Menschen auch auf dem Stativ verwischen.",
       options: variants([["hand", "Wenig Licht aus der Hand"], ["near", "Nah bis fern"], ["tripod", "Festes Stativ"]])}
   ];
   const formats = {raw: "RAW", jpeg: "JPEG", rawjpeg: "RAW + JPEG"};
@@ -97,7 +97,7 @@
     const people = slot.intent !== "still";
     const info = camera.profiles[s.lens];
     row("mode", "Aufnahmemodus", e.mode, e.mode);
-    const apertureText = fLabel(e.aperture) + (e.unknownOpen ? " vorläufig · kleinste F-Zahl am Zoom ablesen" : "");
+    const apertureText = fLabel(e.aperture) + (e.unknownOpen ? " vorläufig · lies die kleinste F-Zahl am Display ab" : "");
     row("aperture", "Blende", e.aperture, apertureText, info.source, "f");
     if (e.shutter.kind === "fixed") {
       const timeText = shutterLabel(e.shutter.seconds) + (e.uncertainTime ? " falls die Blende bereits ganz offen ist" : "");
@@ -107,9 +107,9 @@
     if (e.shutter.kind === "minAutoStandard") row("threshold", "ISO AUTO Min. VS", "standard", "Standard (brennweitenabhängig)", sources.threshold);
     if (e.iso.kind === "auto") {
       row("iso", "ISO", "auto", "Auto", sources.iso);
-      row("isoMin", "Auto-ISO-Untergrenze", e.iso.min, String(e.iso.min), sources.iso, "ISO");
-      row("isoMax", "Auto-ISO-Obergrenze", e.iso.max, String(e.iso.max), sources.iso, "ISO");
-    } else row("iso", "ISO", e.iso.value, String(e.iso.value), sources.iso, "ISO");
+      row("isoMin", "Auto-ISO-Untergrenze", e.iso.min, "ISO " + e.iso.min, sources.iso, "ISO");
+      row("isoMax", "Auto-ISO-Obergrenze", e.iso.max, "ISO " + e.iso.max, sources.iso, "ISO");
+    } else row("iso", "ISO", e.iso.value, "ISO " + e.iso.value, sources.iso, "ISO");
     row("ev", "Belichtungskorrektur", 0, "0 EV", sources.ev, "EV");
     row("metering", "Messmodus", "multi", "Multi", sources.metering);
     row("focus", "Fokusmodus", people ? "AF-C" : "AF-S", people ? "AF-C" : "AF-S", sources.focus);
@@ -153,21 +153,21 @@
     const byKey = Object.fromEntries(rows.map(row => [row.key, row]));
     const v1Shutter = e.shutter.kind === "minAutoStandard" ? {kind: "metered"} : {...e.shutter};
     const supported = !e.unknownOpen && !e.uncertainTime && e.aperture >= camera.apertureLimits(s.lens, s.mm).open;
-    const transferNote = (e.unknownOpen || e.uncertainTime) ? "Zuerst die kleinste wählbare F-Zahl bei dieser Zoomstellung am Display ablesen."
-      : !supported ? "Dieses v1-Profil kann die abgelesene Zwischenöffnung nicht belegen. Blende an der Kamera einstellen."
-      : e.shutter.kind === "minAutoStandard" ? "Teilprofil: Die Kamera misst die Zeit in A. ISO AUTO Min. VS „Standard“ an der Kamera einstellen." : "";
+    const transferNote = (e.unknownOpen || e.uncertainTime) ? "Lies bei diesem Zoom die kleinste wählbare F-Zahl am Display ab."
+      : !supported ? "Das v1-Profil kann die abgelesene Zwischenöffnung nicht belegen. Stell die Blende an der Kamera ein."
+      : e.shutter.kind === "minAutoStandard" ? "Die Kamera misst die Zeit in A. Stell für das Teilprofil „ISO AUTO Min. VS“ an der Kamera auf „Standard“." : "";
     const profile = supported ? {version: 1, model: "ILCE-6400", mode: e.mode, lens: s.lens, focalMm: s.mm,
       aperture: e.aperture, iso: {...e.iso}, shutter: v1Shutter} : null;
     const t = e.shutter.kind === "fixed" ? byKey.time.value : e.shutter.kind === "minAuto" ? byKey.threshold.value
       : e.shutter.kind === "minAutoStandard" ? "Standard" : "Gemessen";
-    const how = e.mode === "M" ? "Zeit auf " + t + " stellen. Auto ISO gleicht die Helligkeit innerhalb seiner Grenzen aus."
+    const how = e.mode === "M" ? "Stell die Zeit auf " + t + ". Auto ISO gleicht die Helligkeit innerhalb seiner Grenzen aus."
       : e.tripod ? "Die Kamera misst die Zeit in A bei ISO 100." : "Die Kamera misst die Zeit in A. ISO AUTO Min. VS: " + t +
         ". Am ISO-Maximum kann die tatsächliche Zeit länger werden.";
-    const stability = byKey.steady ? (e.tripod ? "Vorhandenes OSS/VC am festen Stativ ausschalten." : "Vorhandenes OSS/VC für die Handaufnahme einschalten.")
+    const stability = byKey.steady ? (e.tripod ? "Schalte OSS oder VC auf dem festen Stativ aus." : "Schalte OSS oder VC für die Aufnahme aus der Hand ein.")
       : "Dieses Objektiv hat keinen optischen Stabilisator.";
     const warning = [];
-    if (e.unknownOpen || e.uncertainTime) warning.push("Die Zoom-Zwischenöffnung ist unbekannt. " + fLabel(e.aperture) + " ist ein konservativer Startwert. Die kleinste F-Zahl am Display ablesen.");
-    if (slot.intent === "people" && s.mm * 1.5 > 250) warning.push("Bei " + s.mm + " mm die tatsächliche Zeit prüfen. 1/250 s kann aus der Hand zu lang sein.");
+    if (e.unknownOpen || e.uncertainTime) warning.push("Die Öffnung bei diesem Zoom ist noch unbekannt. " + fLabel(e.aperture) + " ist ein vorläufiger Startwert. Lies die kleinste F-Zahl am Display ab.");
+    if (slot.intent === "people" && s.mm * 1.5 > 250) warning.push("Prüfe bei " + s.mm + " mm die tatsächliche Zeit. 1/250 s kann aus der Hand zu lang sein.");
     return {slot: "MR " + slot.id, mode: e.mode, aperture: e.aperture, f: numberLabel(e.aperture), fl: s.mm + " mm",
       shutter: e.shutter, actualTime: null, t, ss: t, how,
       isoTarget: e.iso, iso: e.iso.kind === "auto" ? "Auto " + e.iso.min + "–" + e.iso.max : e.iso.value + " (fest)",
@@ -211,8 +211,8 @@
     const steps = targetSettings.filter(row => row.status === "change");
     const confirmed = Boolean(saved);
     const status = !confirmed ? "setup" : steps.length ? "change" : checks.length ? "check" : "ready";
-    recommended.steps = [...steps.map(row => row.label + " auf " + row.value + " stellen."),
-      ...checks.map(row => row.label + " prüfen, Ziel " + row.value + ".")];
+    recommended.steps = [...steps.map(row => "Stell „" + row.label + "“ auf " + row.value + "."),
+      ...checks.map(row => "Vergleiche „" + row.label + "“ mit " + row.value + ".")];
     const targetBaseline = snapshot(slot, defaults, baseRows);
     return {version: 2, intent: slot.intent, archived: false, slot, selection, defaults, recommendation: recommended, status, confirmed,
       baseline: saved?.record || targetBaseline, targetBaseline, canConfirm: !baseExposure.unknownOpen && selection.variant === "base",

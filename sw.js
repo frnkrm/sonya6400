@@ -1,5 +1,5 @@
 /* Bei Änderungen an der App VERSION und die Versionsmarke in index.html erhöhen. */
-const VERSION = "v16";
+const VERSION = "v17";
 const SCOPE = self.registration.scope;
 const PREFIX = "a6400:" + SCOPE + ":";
 const CACHE = PREFIX + VERSION;
@@ -8,7 +8,7 @@ const SHELL = [
   "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "icon-maskable-512.png", "apple-touch-icon.png", "og-image.png",
   "lens-catalog.js", "legacy.js", "camera.js", "camera-rules.mjs", "slot-archive.js", "slot-guide.js", "slot-ui.js", "slot-ui.css", "tips.js", "tips.css",
-  "app.js", "app.css", "guide-ui.js", "guide.css", "photo-calculations.js", "photo-tools.js", "photo-tools.css",
+  "app.js", "app.css", "ui-controls.js", "guide-ui.js", "guide.css", "photo-calculations.js", "photo-tools.js", "photo-tools.css",
   "transfer-profile.js", "transfer-engine.js", "transfer-ui.js", "transfer.css"
 ];
 const ASSETS = new Set(SHELL.map(name => new URL(name, SCOPE).href));
@@ -61,7 +61,7 @@ async function activate() {
   let previousVersion = false;
   // v15 hält den offenen Platz nur in history.state. Eine neue Navigation würde
   // die Auswahl verwerfen. Ein normales Neuladen erhält den Verlaufseintrag.
-  const preserveOpenSelection = await caches.has(PREFIX + "v15");
+  const preserveOpenSelection = (await caches.keys()).some(name => [PREFIX + "v15", PREFIX + "v16"].includes(name));
   for (const name of await caches.keys()) {
     if (name === CACHE) continue;
     if (name.startsWith(PREFIX)) {

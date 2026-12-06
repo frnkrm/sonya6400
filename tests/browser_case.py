@@ -16,12 +16,18 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def choose(page, control_id, value):
+    """Use the control a visitor can see, including groups that depend on the bag."""
+    select = page.locator(f"select#{control_id}")
+    if select.is_visible():
+        select.select_option(value)
+    else:
+        page.locator(f'input[type="radio"][name="{control_id}"][value="{value}"]').check()
+
+
 class BrowserCase(unittest.TestCase):
     def navigate(self, tab):
-        button = self.page.locator(f'nav [data-t="{tab}"]')
-        if not button.is_visible():
-            self.page.locator("#more-nav > summary").click()
-        button.click()
+        self.page.locator(f'nav [role="tab"][data-t="{tab}"]').click()
 
     @classmethod
     def setUpClass(cls):

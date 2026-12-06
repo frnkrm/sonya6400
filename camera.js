@@ -82,11 +82,11 @@
     const reasons = {
       forest: "Für einen Waldweg wirkt ein normaler Bildwinkel natürlich. Prüfe die Bildränder auf angeschnittene Stämme.",
       detail: "Die längste verfügbare Brennweite gibt entfernten Details mehr Platz im Bild.",
-      stars: "Der weiteste Bildwinkel zeigt mehr Himmel. Bei längeren Brennweiten früh auf Sternspuren prüfen."
+      stars: "Der weiteste Bildwinkel zeigt mehr Himmel. Prüfe bei längeren Brennweiten früh auf Sternspuren."
     };
     const reason = reasons[s.scene] || "Die kürzeste verfügbare Brennweite nimmt viel Umgebung ins Bild.";
-    let suggestion = reason + " Vorschlag aus deiner Tasche: " + best.model + " bei " + focal(best) + " mm.";
-    if (s.scene !== "stars" && s.depth === "near") suggestion += " Beim gewählten Objektiv die Naheinstellgrenze von " + profiles[s.lens].near + " ab Sensorebene beachten.";
+    let suggestion = reason + " Versuch das Objektiv aus deiner Tasche: " + best.model + " bei " + focal(best) + " mm.";
+    if (s.scene !== "stars" && s.depth === "near") suggestion += " Beachte beim gewählten Objektiv die Naheinstellgrenze von " + profiles[s.lens].near + " ab Sensorebene.";
     return suggestion;
   }
 
@@ -94,8 +94,7 @@
     const type = profiles[lens].stabilizer;
     if (type === "ohne") return "Dieses Objektiv hat keinen optischen Stabilisator. Die α6400 hat keine Sensorstabilisierung.";
     const control = type === "VC" ? "VC über SteadyShot an der Kamera" : "OSS über SteadyShot";
-    return tripod ? control + " am festen Stativ ausschalten. Beim Wechsel in die Hand wieder einschalten." :
-      control + " für die Handaufnahme einschalten. Bewegte Bildteile brauchen weiterhin eine passende Zeit.";
+    return "Schalte " + control + (tripod ? " am festen Stativ aus." : " für die Handaufnahme ein.");
   }
 
   function handDenominator(mm, minimum) {
@@ -107,7 +106,7 @@
     o.shutter = {kind: "minAuto", seconds: 1 / denominator};
     o.ss = String(denominator);
     o.t = "1/" + denominator + " s";
-    o.how = "In A mit Auto ISO die Umschaltschwelle „ISO AUTO Min. VS“ auf " + o.t + " stellen. Die Kamera misst die tatsächliche Zeit. Am ISO-Limit kann sie länger belichten.";
+    o.how = "Stell in A mit Auto ISO die Umschaltschwelle „ISO AUTO Min. VS“ auf " + o.t + ". Die Kamera misst die tatsächliche Zeit. Am ISO-Limit kann sie länger belichten.";
   }
 
   function fixedTime(o, seconds) {
@@ -115,12 +114,12 @@
     const time = (seconds < 0.5 ? "1/" + Math.round(1 / seconds) : String(seconds).replace(".", ",")) + " s";
     o.t = time;
     o.ss = time;
-    o.how = "Im Modus M " + time + " einstellen. Zeit und Blende sind vorgegeben.";
+    o.how = "Stell im Modus M " + time + " ein. Zeit und Blende sind vorgegeben.";
     if (o.isoTarget.kind === "auto") {
       o.how += " Am Auto-ISO-Limit kann das Bild zu dunkel werden.";
     } else {
       o.evn = null;
-      o.ev = "Belichtung manuell prüfen";
+      o.ev = "Prüfe die Belichtung manuell";
     }
   }
 
@@ -136,7 +135,7 @@
     const o = {
       tripod, dark, arch: false, mode: "A", slot: "Landschaft", aperture: s.depth === "near" ? 11 : 8,
       focus: stars ? "MF" : "AF-S", fs: stars ? "Manueller Fokus" : "Flexible Spot M", fieldId: stars ? "manual" : "spotM",
-      field: stars ? "Kein AF-Feld bei MF" : "Flexible Spot M", evn: 0, ev: "0 EV als Ausgangspunkt",
+      field: stars ? "Kein AF-Feld bei MF" : "Flexible Spot M", evn: 0, ev: "0 EV",
       isoTarget: {kind: "auto", min: 100, max: dark ? 6400 : 3200}, drive: tripod ? "Selbstauslöser 2 s" : "Einzelbild",
       driveId: tripod ? "timer2" : "single", drs: tripod ? "⏲ 2 s" : "Einzelbild", w: [], tip: []
     };
@@ -147,47 +146,48 @@
       const exposure = [8, 6, 5, 4, 3.2, 2.5, 2, 1.6, 1.3, 1, 0.8, 0.6, 0.5].find(time => time <= 128 / s.mm);
       fixedTime(o, exposure);
       o.reason = "Sterne bewegen sich im Bild. Kurze Brennweite, offene Blende und Stativ geben Spielraum für einen ersten Versuch.";
-      o.tip.push("An einem hellen Stern mit MF und Fokuslupe fein einstellen. Auch am Unendlichanschlag vergrößert prüfen. Bei Strichen Zeit verkürzen und ISO nach dem Probebild anpassen.");
+      o.tip.push("Prüfe auch am Unendlichanschlag mit der Fokuslupe, ob die Sterne scharf sind. Siehst du Striche, verkürze die Zeit und passe die ISO am Probebild an.");
     } else if (soft) {
       o.mode = "M";
       o.isoTarget = {kind: "fixed", value: 100};
       fixedTime(o, 1);
       o.reason = "Für weiches Wasser soll während der Belichtung Bewegung sichtbar werden. Beginne auf einem festen Stativ mit einer Sekunde.";
-      o.tip.push("Probebild bei fester ISO und Blende prüfen. Werden helle Wasserflächen zu hell, kann ein ND-Filter die gewünschte lange Zeit ermöglichen.");
-      if (moving) o.w.push("Weiches Wasser hat Vorrang. Blätter im Wind verwischen ebenfalls. Für schärfere Blätter die Priorität wechseln.");
+      o.tip.push("Prüfe das Probebild bei fester ISO und Blende. Werden helle Wasserflächen zu hell, kann ein ND-Filter die gewünschte lange Zeit ermöglichen.");
+      if (moving) o.w.push("Weiches Wasser hat Vorrang. Blätter im Wind verwischen ebenfalls. Wechsle die Priorität, wenn du scharfe Blätter möchtest.");
     } else if (moving || frozen) {
       o.mode = "M";
       const minimum = frozen ? (s.wind === "strong" ? 1000 : 500) : windMinimum;
       const denom = tripod ? minimum : handDenominator(s.mm, minimum);
       fixedTime(o, 1 / denom);
-      o.reason = frozen ? "Die kurze Zeit soll Strukturen im fließenden Wasser zeigen. Bei Schlieren weiter verkürzen." :
+      o.reason = frozen ? "Die kurze Zeit soll Strukturen im fließenden Wasser zeigen. Verkürze sie, wenn du Schlieren siehst." :
         "Wind bewegt Blätter und Gras auch am Stativ. Eine kurze Zeit begrenzt ihre Bewegung im Bild.";
-      o.tip.push("Alternative S: Zeit für die Bewegung vorgeben und die von der Kamera gewählte Blende prüfen. In M bleiben beide Werte unter deiner Kontrolle.");
-      if (water && s.water === "soft") o.w.push("Scharfe Blätter haben Vorrang. Das Wasser wirkt bei dieser Zeit weniger weich. Für beide Effekte getrennte Aufnahmen versuchen.");
+      o.tip.push("Als Alternative kannst du in S die Zeit vorgeben und die von der Kamera gewählte Blende prüfen. In M bleiben beide Werte unter deiner Kontrolle.");
+      if (water && s.water === "soft") o.w.push("Scharfe Blätter haben Vorrang. Das Wasser wirkt bei dieser Zeit weniger weich. Mach für beide Effekte getrennte Aufnahmen.");
     } else if (tripod) {
       o.isoTarget = {kind: "fixed", value: 100};
       o.shutter = {kind: "metered"};
       o.t = o.ss = "Auto";
-      o.how = "Modus A mit ISO 100. Die Kamera misst die Zeit. Vor dem Auslösen auf Bewegung achten.";
+      o.how = "In A misst die Kamera bei ISO 100 die Zeit. Achte vor dem Auslösen auf Bewegung.";
       o.reason = "Das Stativ trägt die Kamera, die Szene ist ruhig. ISO 100 erlaubt eine längere Belichtung.";
     } else {
       autoThreshold(o, handDenominator(s.mm, 125));
       o.reason = "Aus der Hand erhöht ein enger Bildwinkel die Sichtbarkeit des Verwackelns. Die Startschwelle berücksichtigt die gewählten " + s.mm + " mm.";
     }
 
-    if ((soft || stars) && s.support === "hand") o.w.unshift("Für dieses Bildziel zuerst auf ein Stativ oder eine feste Unterlage wechseln.");
+    if ((soft || stars) && s.support === "hand") o.w.unshift("Setz die Kamera für dieses Bildziel auf ein Stativ oder eine feste Unterlage.");
     if (!stars && s.depth === "near") {
-      o.reason += " Für den nahen Vordergrund f/11 versuchen und beide Entfernungen vergrößern.";
-      o.tip.push("Einen Fokuspunkt zwischen den relevanten Entfernungen wählen. Vordergrund und Ferne getrennt kontrollieren. Reicht die Schärfentiefe nicht, eine manuelle Fokusserie erwägen.");
+      o.reason += " Versuch für den nahen Vordergrund f/11 und vergrößere beide Entfernungen.";
+      o.tip.push("Wähle einen Fokuspunkt zwischen Vordergrund und Ferne. Erwäge bei zu wenig Schärfentiefe eine manuelle Fokusserie.");
     } else if (!stars) {
-      o.tip.push("Mit AF-S auf ein markantes Detail der entfernten Landschaft fokussieren. Bei Bedarf in DMF manuell nachstellen.");
+      o.tip.push("Fokussiere mit AF-S auf ein markantes Detail in der Ferne. In DMF kannst du den Fokus von Hand korrigieren.");
     }
-    if (s.scene === "sun") o.tip.push("Im Probebild helle Wolken und Sonnensaum mit Histogramm und Zebra kontrollieren. Lichter-Messung kann den Vordergrund abdunkeln. Bei zu großem Kontrast eine Belichtungsreihe für die spätere Zusammenführung aufnehmen.");
-    if (s.scene === "forest") o.tip.push("Im Wald die hellen Lücken zwischen den Bäumen prüfen. Bei Wind die tatsächliche Zeit kontrollieren.");
-    if (s.scene === "lake") o.tip.push("Am See Horizont und gewünschte Spiegelung prüfen. Bei Wellen entscheidet die tatsächliche Zeit über die Wasserstruktur.");
-    if (s.scene === "snow") o.tip.push("Helle Details im Probebild vergrößern. Sind die Abstufungen im Nebel sichtbar und gefällt dir die Helligkeit, passt die Belichtung. Wirkt weißer Schnee grau, ein etwas helleres Vergleichsbild aufnehmen. Für den Fokus eine Kontrastkante suchen.");
-    if (s.scene === "detail") o.tip.push("Für entfernte Details einen engeren Bildausschnitt mit langer Brennweite prüfen.");
-    o.wb = dark ? "AWB, Lichtstimmung im Probebild prüfen" : "Tageslicht oder AWB";
+    if (s.scene === "sun") o.tip.push("Prüfe helle Wolken und Sonnensaum mit Histogramm und Zebra. Die Lichter-Messung kann den Vordergrund abdunkeln. Nimm bei zu großem Kontrast eine Belichtungsreihe auf.");
+    if (s.scene === "forest") o.tip.push("Prüfe im Wald die hellen Lücken zwischen den Bäumen. Lies bei Wind die tatsächliche Zeit ab.");
+    if (s.scene === "lake") o.tip.push("Prüfe am See den Horizont und die Spiegelung. Bei Wellen entscheidet die tatsächliche Zeit über die Wasserstruktur.");
+    if (s.scene === "snow") o.tip.push("Vergrößere die hellen Details im Probebild. Sind die Abstufungen im Nebel sichtbar und gefällt dir die Helligkeit, passt die Belichtung. Wirkt weißer Schnee grau, mach ein helleres Vergleichsbild. Such für den Fokus eine Kontrastkante.");
+    if (s.scene === "detail") o.tip.push("Versuch für entfernte Details einen engeren Bildausschnitt mit langer Brennweite.");
+    o.tip.push("Öffne unter MENU → Kameraeinstlg.1 die Fokusvergrößerung zur Schärfekontrolle. Die Kantenanzeige (Peaking Setting → Peaking Display) hebt scharfe Kanten farbig hervor.");
+    o.wb = dark ? "AWB" : "Tageslicht oder AWB";
     return o;
   }
 
@@ -198,27 +198,26 @@
       o.reason = "Stativ und ruhige Architektur erlauben eine längere Belichtung bei ISO 100.";
       o.shutter = {kind: "metered"};
       o.t = o.ss = "Auto";
-      o.how = "In A die Zeit von der Kamera messen lassen. Für Lichtquellen f/8 als Startwert testen.";
+      o.how = "In A misst die Kamera die Zeit. Teste bei Lichtquellen f/8 als Startwert.";
     } else if (o.mode === "A") {
       autoThreshold(o, handDenominator(s.mm, base.denominator));
-      o.reason = s.motiv === "gruppe" ? "Mehrere Gesichter brauchen Schärfentiefe. Personen möglichst in einer Ebene aufstellen und auf die vordere Reihe fokussieren." :
-        s.look === "bokeh" ? "Die große Öffnung trennt das Motiv vom Hintergrund." : "Leichtes Abblenden gibt Spielraum beim Fokussieren. Schärfe im Probebild prüfen.";
+      o.reason = s.motiv === "gruppe" ? "Mehrere Gesichter brauchen Schärfentiefe. Stell die Personen möglichst in einer Ebene auf und fokussiere auf die vordere Reihe." :
+        s.look === "bokeh" ? "Die große Öffnung trennt das Motiv vom Hintergrund." : "Leichtes Abblenden gibt Spielraum beim Fokussieren. Prüfe die Schärfe im Probebild.";
     } else {
       const motion = s.bew === "act" ? 250 : s.bew === "geh" ? 125 : 30;
       const denom = Math.max(base.denominator, handDenominator(s.mm, motion));
       fixedTime(o, 1 / denom);
-      o.reason = "Bei wenig Licht hält M die Zeit für das Motiv fest. ISO nach dem Probebild prüfen.";
+      o.reason = "Bei wenig Licht hält M die Zeit für das Motiv fest. Prüfe die ISO am Probebild.";
     }
     const zoom = profiles[s.lens].range[0] !== profiles[s.lens].range[1];
-    const frame = zoom ? "Für den Bildausschnitt " + base.framingSuggestion + " ausprobieren." :
-      "Bei " + base.framingSuggestion + " den Bildausschnitt über den Standort wählen.";
-    const distance = base.groupDistance ? " Für die Gruppe etwa " + base.groupDistance + " Abstand als Startwert testen. Gruppengröße und Bildränder prüfen." : "";
+    const frame = zoom ? "Versuch für den Bildausschnitt " + base.framingSuggestion + "." :
+      "Wähle bei " + base.framingSuggestion + " den Bildausschnitt über deinen Standort.";
+    const distance = base.groupDistance ? " Versuch für die Gruppe etwa " + base.groupDistance + " Abstand als Startwert. Prüfe die Bildränder." : "";
     o.tip.push(frame + distance);
-    o.framingStep = zoom ? "Bei verändertem Ausschnitt die tatsächliche Zoomstellung im Kompass nachführen." :
-      "Mit dieser Festbrennweite durch einen Standortwechsel den Bildausschnitt anpassen.";
+    if (zoom) o.tip.push("Trage die tatsächliche Zoomstellung im Kompass ein, wenn du den Ausschnitt änderst.");
     if (s.motiv === "gruppe" && s.look === "bokeh") o.tip.push("Für die Gruppe hat die gemeinsame Schärfe Vorrang vor maximaler Freistellung.");
-    if (s.licht === "tag" && o.aperture <= 2.2) o.tip.push("Bei großer Öffnung die Lichter prüfen. Reichen 1/4000 s bei niedrigster ISO nicht, abblenden oder Schatten suchen.");
-    if (["daemm", "nacht"].includes(s.licht)) o.tip.push("Bei LED-Licht auf Streifen achten. Lautlose Aufnahme gegebenenfalls ausschalten.");
+    if (s.licht === "tag" && o.aperture <= 2.2) o.tip.push("Prüfe bei großer Öffnung die Lichter. Reichen 1/4000 s bei niedrigster ISO nicht, blende ab oder such Schatten.");
+    if (["daemm", "nacht"].includes(s.licht)) o.tip.push("Achte bei LED-Licht auf Streifen. Schalte bei Bedarf die lautlose Aufnahme aus.");
     return o;
   }
 
@@ -232,30 +231,34 @@
       drive: pan ? "Serienbild Mid" : "Selbstauslöser 2 s",
       isoTarget: pan ? {kind: "auto", min: 100, max: 6400} : {kind: "fixed", value: 100},
       reason: pan ? "Führe die Kamera schon vor dem Auslösen mit. Bleibt das Motiv erkennbar, während der Hintergrund streift, passt die Zeit." :
-        "Die Kamera auf eine feste Unterlage stellen. Die gewählte Zeit bestimmt mit der Geschwindigkeit des Motivs die Länge der Lichtspuren."
+        "Stell die Kamera auf eine feste Unterlage. Die gewählte Zeit bestimmt mit der Geschwindigkeit des Motivs die Länge der Lichtspuren."
     };
     o.fs = o.field;
     o.drs = o.drive;
     fixedTime(o, creativeTimes[s.technique][s.creativeTime]);
-    o.tip.push(pan ? "Ist auch das Motiv verwischt, gleichmäßiger mitziehen oder eine kürzere Zeit wählen." :
-      "Probebild vergrößern. Für längere Spuren länger belichten. Werden wichtige Stellen zu hell, abblenden oder einen ND-Filter einsetzen.");
+    o.tip.push(pan ? "Ist auch das Motiv verwischt, zieh gleichmäßiger mit oder wähle eine kürzere Zeit." :
+      "Vergrößere das Probebild. Belichte für längere Spuren länger. Werden wichtige Stellen zu hell, blende ab oder nutze einen ND-Filter.");
     return o;
   }
 
   function steps(s, o) {
-    const rows = [];
-    rows.push("Moduswahlrad auf " + o.mode + " stellen." + (o.tripod ? " Kamera auf ein festes Stativ setzen." : ""));
-    rows.push(profiles[s.lens].model + " bei " + o.fl + " verwenden." +
-      (profiles[s.lens].stabilizer === "ohne" ? "" : " " + o.stability));
-    if (o.framingStep) rows.push(o.framingStep);
-    rows.push("Blende f/" + o.f + " und ISO " + o.iso + " wählen. " + o.how + " Drehregler oben und Einstellrad hinten entsprechend der gewählten Radbelegung verwenden.");
-    const switchNote = profiles[s.lens].focusSwitch && o.focus !== "MF" ? " Den AF/MF-Schalter am Objektiv auf AF stellen." : "";
-    rows.push("Fokus " + o.focus + ", " + o.field + "." + switchNote + " " + (s.motiv === "landscape" ?
-      "Unter MENU → Kameraeinstlg.1 die Fokusvergrößerung aufrufen. In den Peaking-Einstellungen die Kantenanzeige einschalten (engl. Peaking Setting → Peaking Display). Peaking markiert Kanten. Zur Schärfekontrolle vergrößern." :
-      s.motiv === "portrait" ? "Ges/AugPrio. bei AF einschalten und Mensch wählen. Das nähere Auge kontrollieren." : "Den Fokuspunkt am Motiv prüfen."));
-    rows.push("Messmodus " + o.metering + ", Bildfolge " + o.drive + ", Weißabgleich " + o.wb + ". " + o.formatLabel + " wählen. " +
-      (o.mode === "M" && o.isoTarget.kind === "fixed" ? "Probebild aufnehmen, bei Bedarf Zeit, Blende oder ISO ändern." : "Belichtung mit " + o.ev + " beginnen und am Probebild prüfen."));
-    if (s.motiv === "landscape") rows.push(...o.tip.filter(text => !text.startsWith("Bei dieser Zoomstellung")));
+    const lens = profiles[s.lens];
+    const rows = ["Stell das Moduswahlrad auf " + o.mode + "."];
+    if (o.tripod) rows.push("Stell die Kamera auf ein festes Stativ.");
+    if (lens.range[0] !== lens.range[1]) rows.push("Stell den Zoom auf " + o.fl + ".");
+    if (lens.stabilizer !== "ohne") rows.push(o.stability);
+    rows.push("Wähle f/" + o.f + " und ISO " + o.iso + ".");
+    if (o.shutter.kind === "minAuto") rows.push("Stell die Umschaltschwelle „ISO AUTO Min. VS“ auf " + o.t + ".");
+    if (o.shutter.kind === "fixed") rows.push("Stell im Modus M " + o.t + " ein.");
+    if (lens.focusSwitch && o.focus !== "MF") rows.push("Stell den AF/MF-Schalter am Objektiv auf AF.");
+    if (o.focus === "MF") rows.push("Stell mit MF und der Fokuslupe auf einen hellen Stern scharf.");
+    else rows.push("Wähle " + o.focus + " und das Fokusfeld „" + o.field + "“.");
+    if (s.motiv === "portrait") rows.push("Wähle bei „Ges/AugPrio. bei AF“ die Einstellung „Ein“ und als Motiv „Mensch“.");
+    rows.push("Wähle die Bildfolge „" + o.drive + "“ und das Dateiformat " + o.formatLabel + ".");
+    if (o.evn !== null) rows.push("Stell die Belichtungskorrektur auf " + o.ev + ".");
+    rows.push(s.motiv === "landscape" && s.depth === "near" && s.scene !== "stars"
+      ? "Prüfe Vordergrund und Ferne getrennt in der Vergrößerung."
+      : s.motiv === "portrait" ? "Prüfe das nähere Auge im vergrößerten Probebild." : "Prüfe Schärfe und Helligkeit im Probebild.");
     return rows;
   }
 
@@ -276,12 +279,13 @@
     const iso = o.isoTarget;
     o.iso = iso.kind === "auto" ? "Auto " + iso.min + "–" + iso.max :
       iso.value + (s.motiv === "landscape" && s.scene === "stars" ? " (Testwert)" : " (fest)");
-    o.f = String(o.aperture);
+    o.f = o.aperture.toLocaleString("de-DE");
     o.fl = s.mm + " mm";
     o.formatLabel = options.format.find(([key]) => key === s.format)[1];
     o.stability = stability(s.lens, o.tripod);
-    if (limits.conservative) o.tip.push("Bei dieser Zoomstellung ist f/" + limits.open.toLocaleString("de-DE") + " sicher wählbar. Für maximale Öffnung die kleinste Blendenzahl am Display ablesen.");
-    if (s.format !== "raw") o.wb += " · JPEG-Farben im Probebild prüfen";
+    if (o.tripod && profiles[s.lens].stabilizer !== "ohne") o.tip.push("Schalte SteadyShot wieder ein, wenn du aus der Hand fotografierst.");
+    if (limits.conservative) o.tip.push("Bei dieser Zoomstellung ist f/" + limits.open.toLocaleString("de-DE") + " sicher wählbar. Lies für die maximale Öffnung die kleinste Blendenzahl am Display ab.");
+    if (s.format !== "raw") o.tip.push("Prüfe die JPEG-Farben und den Weißabgleich im Probebild.");
     o.sources = [
       {name: profiles[s.lens].brand + " · Objektivdaten", url: profiles[s.lens].source},
       {name: "Sony · ISO AUTO Min. VS", url: guide + "de/contents/TP0002275188.html"},

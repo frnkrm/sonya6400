@@ -78,3 +78,10 @@ test("C-02 · Ungültige Modell-/Objektivgrenzen, Typen und Moduskonflikte werde
   for (const patch of invalid) assert.throws(() => validate({...profile(), ...patch}));
   for (const malformed of [undefined, null, [], {}, {version: 1}]) assert.throws(() => validate(malformed));
 });
+
+test("Lesbare Dateifehler nennen die Grenzen für das gewählte Objektiv und die Zeit", () => {
+  const target = profile();
+  assert.throws(() => validate({...target, aperture: 0}), /f[\/]2,8 bis f[\/]22/);
+  assert.throws(() => validate({...target, focalMm: 999}), /17 mm bis 70 mm/);
+  assert.throws(() => validate({...target, shutter: {kind: "minAuto", seconds: 31}}), /1[\/]4000 s bis 30 s/);
+});

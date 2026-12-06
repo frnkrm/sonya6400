@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from browser_case import BrowserCase
+from browser_case import BrowserCase, choose
 from playwright.sync_api import expect
 
 
@@ -34,7 +34,7 @@ class StabilityTests(BrowserCase):
         self.page.goto(self.url + fragment)
 
     def active(self, group):
-        return self.page.locator(f"#f-{group} [aria-pressed=true]").get_attribute("data-value")
+        return self.page.locator(f"#compass-{group}").input_value()
 
     def open_compass(self):
         self.open()
@@ -61,14 +61,13 @@ class StabilityTests(BrowserCase):
         self.open(storage={"bag": '["s50","s50","invalid"]', "tab": "t2", "ck4_3": "1",
                            "st": '{"motiv":"gruppe","licht":"nacht","lens":"bad","look":7}'})
         expect(self.page.locator("#t2")).to_be_visible()
-        self.page.locator("#slot-archive > summary").click()
         self.page.locator("#old-slots > summary").click()
         expect(self.page.locator('[data-k="ck4_3"]')).to_be_checked()
         self.assertEqual(self.active("motiv"), "gruppe")
         self.assertEqual(self.active("licht"), "nacht")
         self.assertEqual(self.active("look"), "sweet")
         self.assertEqual(self.active("lens"), "s50")
-        expect(self.page.locator("#f-lens button")).to_have_count(1)
+        expect(self.page.locator("#compass-lens option")).to_have_count(1)
 
     def test_legacy_link(self):
         self.open("#s=portrait.wolke.steh.bokeh.sg30")
@@ -80,7 +79,7 @@ class StabilityTests(BrowserCase):
     def test_shared_settings_open_compass_then_keep_edits_and_tab(self):
         self.open("#s=portrait.tag.steh.bokeh.sg30", {"tab": "t3", "bag": '["tam","s50"]'})
         expect(self.page.locator("#t1")).to_be_visible()
-        self.page.locator('#f-licht [data-value="nacht"]').click()
+        choose(self.page, "compass-licht", "nacht")
         self.page.locator('nav [data-t="t4"]').click()
         self.page.reload()
         expect(self.page.locator("#t4")).to_be_visible()
@@ -88,10 +87,12 @@ class StabilityTests(BrowserCase):
         self.assertEqual(self.active("licht"), "nacht")
         self.assertEqual(self.active("lens"), "sg30")
         self.page.locator("#bagb").click()
-        expect(self.page.locator('[data-l="sg30"]')).not_to_be_checked()
-        self.page.locator('[data-l="s50"]').uncheck()
+        bag = self.page.locator("#bag-lenses")
+        self.assertEqual(bag.evaluate("s => Array.from(s.selectedOptions, o => o.value)"), ["tam", "s50"])
+        bag.select_option(["tam"])
+        self.assertEqual(self.page.evaluate("JSON.parse(localStorage.bag)"), ["tam", "s50"])
+        self.page.locator("#bag-save").click()
         self.assertEqual(self.page.evaluate("JSON.parse(localStorage.bag)"), ["tam"])
-        self.page.locator("#mdx").click()
         self.assertEqual(self.active("lens"), "sg30")
 
     def test_follow_link_in_same_tab_cancels_obsolete_measurement(self):
@@ -116,7 +117,7 @@ class StabilityTests(BrowserCase):
         focal.press("Tab")
         expect(focal).to_have_value("70")
         self.page.locator("#shb").click()
-        self.page.locator("#shl span").click()
+        self.page.get_by_role("button", name="Link kopieren").click()
         expect(self.page.locator("#shm")).to_contain_text("Link kopiert")
         link = self.page.evaluate("window.copied")
         self.assertIn("mm=70", link)
@@ -127,8 +128,7 @@ class StabilityTests(BrowserCase):
             page.goto(link)
             expect(page.locator("#guide-mm")).to_have_value("70")
             expect(page.locator("#wx")).to_contain_text("Geteilte Einstellung")
-            self.assertEqual(page.locator("#f-motiv [aria-pressed=true]").get_attribute("data-value"),
-                             "landscape")
+            expect(page.locator("#compass-motiv")).to_have_value("landscape")
         finally:
             other.close()
 
@@ -140,12 +140,17 @@ class StabilityTests(BrowserCase):
         """)
         self.open_compass()
         self.page.locator("#wxb").click()
-        for group, value, key in (("motiv","portrait","Enter"), ("licht","daemm","Space")):
-            button = self.page.locator(f'#f-{group} [data-value="{value}"]')
-            button.focus()
-            button.press(key)
-            expect(button).to_be_focused()
-            expect(button).to_have_attribute("aria-pressed", "true")
+        motive = self.page.locator("#compass-motiv")
+        motive.focus()
+        motive.press("Home")
+        expect(motive).to_be_focused()
+        expect(motive).to_have_value("portrait")
+        light = self.page.get_by_role("radiogroup", name="Licht")
+        light.get_by_role("radio", name="Dämmerung / Raumlicht").focus()
+        self.page.keyboard.press("Space")
+        dusk = light.get_by_role("radio", checked=True)
+        expect(dusk).to_be_focused()
+        expect(dusk).to_have_value("daemm")
         self.page.evaluate("locations[0].failure({code:1})")
         self.assertEqual(self.active("licht"), "daemm")
 
@@ -173,7 +178,7 @@ class StabilityTests(BrowserCase):
         self.page.locator("#wxb").click()
         with self.page.expect_request("https://api.open-meteo.com/**"):
             self.send_location()
-        self.page.locator('#f-licht [data-value="daemm"]').click()
+        choose(self.page, "compass-licht", "daemm")
         pending[0].fulfill(json=self.weather_data())
         expect(self.page.locator("#wx")).to_contain_text("manuell")
         self.assertEqual(self.active("licht"), "daemm")
@@ -192,7 +197,7 @@ class StabilityTests(BrowserCase):
         self.page.evaluate("locations[0].failure({code:1})")
         expect(self.page.locator("#wx")).to_contain_text("Schneeschauer")
         self.page.locator("#wxb").click()
-        self.page.locator('#f-licht [data-value="tag"]').click()
+        choose(self.page, "compass-licht", "tag")
         self.send_location()
         expect(self.page.locator("#wx")).to_contain_text("manuell")
         self.assertEqual(self.active("licht"), "tag")
@@ -235,7 +240,7 @@ class StabilityTests(BrowserCase):
         self.page.clock.fast_forward(8100)
         expect(self.page.locator("#wx")).to_contain_text("Wetterabfrage abgelaufen")
         pending[0].abort()
-        self.page.locator('#f-licht [data-value="nacht"]').click()
+        choose(self.page, "compass-licht", "nacht")
         self.assertEqual(self.active("licht"), "nacht")
 
 

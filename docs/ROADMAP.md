@@ -4,6 +4,7 @@ Stand 7. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Erg
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| Bedienung nach den UI-Regeln · v17 | Vier Direktzugänge, sichtbare Platz- und Transferzustände, Tastaturbedienung und ein offline nutzbarer Hilfeweg. | [Regeln und Bestandsprüfung](UI-REGELN.md) · [Prüfergebnisse](STATUS.md) |
 | Drei interne Speicherplätze und Tipps & Tricks · v16 | Drei Grundprofile nach Aufnahmeziel, frühere Belegung im Archiv, Hilfe nach sichtbarem Bildproblem. Persönlicher MR-Abruf und Bildvergleich offen. | [Plan 009](plans/009-drei-speicherplaetze-und-tipps.md) · [Matrix und Praxistest](research/sony-a6400-v16-pruefmatrix.md) · [Lokaler Prüfstand](STATUS.md) |
 | Aufnahmeprofile · offener Fotoversuch | Historische Ausgangsaufnahme von M3 und neue Vorlage MR 3 bei Nebel/Gegenlicht getrennt prüfen. | [Plan 006 mit Prüfablauf](plans/006-aufnahmeprofile-und-belichtung.md) |
 | Vier und sechs Speicherplätze · frühere Entwürfe | Die Alternativen bleiben als Vergleich erhalten. Die Begründung der heutigen Dreierbelegung steht in der Matrix. | [Plan 007](plans/007-vier-slot-profile-und-tipps.md) · [Plan 008](plans/008-speicherplaetze-und-tipps.md) · [Eingereichter Recherchebericht](research/sony-a6400-recherchebericht-plan-009.md) |

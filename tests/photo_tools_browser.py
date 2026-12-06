@@ -1,44 +1,20 @@
 """Bedienung der Aufnahmehilfen in der integrierten App mit Chromium."""
 
-import functools
-import os
-import shutil
-import threading
 import unittest
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
+
+from browser_case import BrowserCase, choose
 
 
-class PhotoToolsTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        root = Path(__file__).resolve().parents[1]
-
-        class Handler(SimpleHTTPRequestHandler):
-            def log_message(self, *_args):
-                pass
-
-        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=root))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        cls.addClassCleanup(server.server_close)
-        cls.addClassCleanup(server.shutdown)
-        cls.url = f"http://127.0.0.1:{server.server_port}/#s=landscape.tag.steh.sweet.tam"
-        playwright = sync_playwright().start()
-        cls.addClassCleanup(playwright.stop)
-        cls.browser = playwright.chromium.launch(
-            executable_path=os.environ.get("CHROMIUM_PATH") or shutil.which("chromium")
-        )
-        cls.addClassCleanup(cls.browser.close)
-
+class PhotoToolsTests(BrowserCase):
     def setUp(self):
         self.context = self.browser.new_context(viewport={"width": 360, "height": 800}, service_workers="block")
         self.addCleanup(self.context.close)
         self.page = self.context.new_page()
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
-        self.page.goto(self.url)
+        self.page.goto(self.url + "#s=landscape.tag.steh.sweet.tam")
         summary = self.page.locator(".photo-workbench > summary")
         summary.focus()
         summary.press("Enter")
@@ -52,32 +28,36 @@ class PhotoToolsTests(unittest.TestCase):
 
     def test_format_hdr_and_brackets(self):
         expect(self.field("contrast").locator('[value="hdr"]')).to_have_js_property("disabled", True)
-        self.field("format").select_option("jpeg")
+        choose(self.page, "pt-format", "jpeg")
         expect(self.page.locator("#hud .bd")).to_contain_text("JPEG")
         expect(self.page.locator("#steps")).to_contain_text("JPEG")
-        self.field("contrast").select_option("hdr")
+        choose(self.page, "pt-contrast", "hdr")
         self.field("moving").check()
         expect(self.field("hdr-result")).to_contain_text("Doppelkonturen")
-        self.field("format").select_option("rawjpeg")
+        choose(self.page, "pt-format", "rawjpeg")
         expect(self.field("contrast")).to_have_value("bracket")
+        expect(self.field("hdr-hint")).to_contain_text("jetzt die Belichtungsreihe ausgewählt")
         expect(self.field("contrast").locator('[value="hdr"]')).to_have_js_property("disabled", True)
-        self.field("iso").select_option("auto")
+        choose(self.page, "pt-iso", "auto")
         expect(self.field("hdr-result")).to_contain_text("variiert die ISO")
-        self.field("bits").locator("summary").click()
+        expect(self.page.locator(".photo-workbench details")).to_have_count(0)
+        expect(self.field("bits")).to_be_visible()
         expect(self.field("bits")).to_contain_text("12 Bit")
 
     def test_shutter_and_bulb_phases(self):
-        self.field("tool").select_option("shutter")
-        for value, phrase in (("bands", "Lautlose Aufnahme ausschalten"), ("rolling", "bewegte Formen"),
+        choose(self.page, "pt-tool", "shutter")
+        for value, phrase in (("bands", "lautlose Aufnahme aus"), ("rolling", "bewegte Formen"),
                               ("bokeh", "ersten Verschlussvorhang")):
-            self.field("effect").select_option(value)
+            choose(self.page, "pt-effect", value)
             expect(self.field("shutter-result")).to_contain_text(phrase)
         self.field("silent").check()
+        expect(self.field("silent-state")).to_have_text("Ein")
         expect(self.field("start")).to_be_disabled()
         self.field("silent").uncheck()
-        self.field("drive").select_option("hdr")
+        expect(self.field("silent-state")).to_have_text("Aus")
+        choose(self.page, "pt-drive", "hdr")
         expect(self.field("start")).to_be_disabled()
-        self.field("drive").select_option("single")
+        choose(self.page, "pt-drive", "single")
         self.field("bulb").fill("10")
         self.field("noise").check()
         self.page.clock.install()
@@ -89,28 +69,38 @@ class PhotoToolsTests(unittest.TestCase):
         expect(self.field("clock")).to_contain_text("beendet")
 
     def test_filter_and_interval(self):
-        self.field("tool").select_option("filter")
+        choose(self.page, "pt-tool", "filter")
         expect(self.field("nd-result")).to_contain_text("0,512 s")
         expect(self.field("thread")).to_contain_text("67 mm")
-        self.page.locator('#f-lens [data-value="s50"]').click()
+        choose(self.page, "compass-lens", "s50")
         expect(self.field("thread")).to_contain_text("49 mm")
-        self.field("direction").select_option("reverse")
+        choose(self.page, "pt-direction", "reverse")
         self.field("target").fill("0,512")
         expect(self.field("nd-result")).to_contain_text("6 ND-Stufen")
         self.field("base").fill("0")
-        expect(self.field("nd-result")).to_contain_text("positive Ausgangszeit")
-        self.field("tool").select_option("interval")
+        expect(self.field("base-error")).to_contain_text("Größer als 0 s")
+        expect(self.field("base")).to_have_attribute("aria-invalid", "true")
+        self.field("base").fill("1/125")
+        expect(self.field("base-error")).to_be_empty()
+        self.field("target").fill("1/250")
+        expect(self.field("target-error")).to_contain_text("mindestens der Ausgangszeit")
+        choose(self.page, "pt-tool", "interval")
         expect(self.field("interval-result")).to_contain_text("4,8 s")
         expect(self.field("interval-result")).to_contain_text("595,008 s")
+        self.field("gap").fill("61")
+        expect(self.field("gap-error")).to_contain_text("1–60 s")
+        self.field("gap").fill("5")
+        expect(self.field("gap-error")).to_be_empty()
         self.field("delay").fill("3")
         expect(self.field("interval-result")).to_contain_text("598,008 s")
         self.field("exposure").fill("6")
-        expect(self.field("interval-result")).to_contain_text("Intervall verlängern")
+        expect(self.field("interval-result")).to_contain_text("Verlängere das Intervall")
 
     def test_depth_and_offline_help_link(self):
-        self.field("tool").select_option("depth")
+        choose(self.page, "pt-tool", "depth")
         expect(self.field("depth-result")).to_contain_text("17 mm")
-        self.field("circle").fill("0,025")
+        self.field("circle").fill("")
+        self.field("circle").press_sequentially("0,025")
         expect(self.field("depth-result")).to_contain_text("0,025 mm Toleranz")
         link = self.page.locator('.photo-workbench a[href="#tipps"]')
         expect(link).to_be_visible()

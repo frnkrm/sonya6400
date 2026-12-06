@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-release" content="v16">
+<meta name="app-release" content="v17">
 <title>Sony α6400 Spickzettel: Einstellungen für Landschaft, Porträt und Street</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151916">
@@ -46,26 +46,29 @@
 <header class="masthead">
   <div class="brand"><span class="logo" aria-hidden="true">α</span><div><h1>Sony α6400</h1><span>Spickzettel</span></div></div>
   <nav id="nav" aria-label="Hauptnavigation">
-    <button type="button" data-t="t2" class="on" aria-current="page">Fotografieren</button>
-    <button type="button" data-t="t4">Tipps &amp; Tricks</button>
-    <details id="more-nav">
-      <summary>Mehr</summary>
-      <div class="nav-menu"><button type="button" data-t="t1">Freier Kompass</button><button type="button" data-t="t3">Einrichtung</button><button type="button" id="appb">App installieren</button></div>
-    </details>
+    <div role="tablist" aria-label="Hauptbereiche">
+      <a id="tab-t2" role="tab" data-t="t2" aria-controls="t2" aria-selected="true" tabindex="0" href="#fotografieren">Fotografieren</a>
+      <a id="tab-t4" role="tab" data-t="t4" aria-controls="t4" aria-selected="false" tabindex="-1" href="#tipps">Tipps &amp; Tricks</a>
+      <a id="tab-t1" role="tab" data-t="t1" aria-controls="t1" aria-selected="false" tabindex="-1" href="#kompass">Kompass</a>
+      <a id="tab-t3" role="tab" data-t="t3" aria-controls="t3" aria-selected="false" tabindex="-1" href="#einrichtung">Einrichtung</a>
+    </div>
   </nav>
 </header>
 <main id="main" tabindex="-1">
 
-<section class="tab" id="t1">
+<section class="tab" id="t1" role="tabpanel" aria-labelledby="tab-t1">
 <h2 class="page-title" id="compass-title">Freie Einstellungen</h2>
-<button type="button" class="text-button" id="compass-abgleich" hidden>Zum Profilabgleich</button>
-<div class="status"><div class="stx" id="wx" role="status" aria-live="polite">Licht selbst wählen oder am Standort schätzen.</div><button id="wxb" class="mini" type="button"><span>Neu messen</span></button></div>
-<div class="lh"><div class="lab">Objektiv</div><button class="mini" id="bagb" type="button"><span>Objektive verwalten</span></button></div><div id="f-lens" role="group" aria-label="Objektiv"></div>
+<a href="#fotografieren" class="text-button" id="compass-abgleich" hidden>Zum Profilabgleich</a>
+<div class="status"><div class="stx" id="wx" role="status" aria-live="polite">Wähle das Licht oder lass es für deinen Standort schätzen.</div><button id="wxb" class="mini" type="button"><span>Licht am Standort schätzen</span></button></div>
+<div class="lh"><button class="text-button" id="bagb" type="button">Objektive verwalten</button></div><p id="bag-feedback" role="status" aria-live="polite"></p>
+<div id="f-lens" class="compass-field"><label class="lab" id="label-lens" for="compass-lens">Objektiv</label><select id="compass-lens"></select></div>
 <div class="card">
-<div class="lab">Motiv</div><div class="row" id="f-motiv" role="group" aria-label="Motiv"></div>
-<div class="lab">Licht</div><div class="row" id="f-licht" role="group" aria-label="Licht"></div>
-<div id="subject-style"><div class="lab">Bewegung</div><div class="row" id="f-bew" role="group" aria-label="Bewegung"></div>
-<div class="lab">Look</div><div class="row" id="f-look" role="group" aria-label="Look"></div></div>
+<div id="f-motiv" class="compass-field"><label class="lab" id="label-motiv" for="compass-motiv">Motiv</label><select id="compass-motiv"></select></div>
+<div id="f-licht" class="compass-field"><label class="lab" id="label-licht" for="compass-licht">Licht</label><select id="compass-licht"></select></div>
+<div id="subject-style">
+<div id="f-bew" class="compass-field"><label class="lab" id="label-bew" for="compass-bew">Bewegung</label><select id="compass-bew"></select></div>
+<div id="f-look" class="compass-field"><label class="lab" id="label-look" for="compass-look">Bildwirkung</label><select id="compass-look"></select></div>
+</div>
 <div id="guide-inputs"></div>
 </div>
 <div class="hud" id="hud">
@@ -82,111 +85,133 @@
 <div id="photo-tools"></div>
 </section>
 
-<section class="tab on" id="t2" aria-label="Fotografieren">
+<section class="tab on" id="t2" role="tabpanel" aria-labelledby="tab-t2">
   <div id="slots">
     <div id="slot-picker">
-      <h2 class="page-title" tabindex="-1">Was fotografierst du?</h2>
-      <div id="slot-groups" role="group" aria-label="Speicherplätze in der Kamera"></div>
+      <h2 class="page-title" id="slot-picker-title" tabindex="-1">Was fotografierst du?</h2>
+      <div id="slot-groups" role="group" aria-labelledby="slot-picker-title"></div>
       <details id="slot-archive"><summary>Archiv und Kartenplätze</summary><div>
         <p id="slot-archive-intro"></p><div id="slot-archive-list"></div>
-        <button id="slot-card-switch" class="subtle-button" type="button" hidden>Karte gewechselt</button>
+        <button id="slot-card-switch" class="subtle-button" type="button" hidden>Kartenwechsel vermerken</button>
         <p id="slot-card-message" role="status"></p>
-        <details id="old-slots" hidden><summary>Frühere Einrichtungsnotizen</summary><div id="old-checks"></div></details>
       </div></details>
+      <div id="slot-archive-originals"></div>
+      <details id="old-slots" hidden><summary>Frühere Einrichtungsnotizen</summary><div id="old-checks"></div></details>
     </div>
     <div id="slot-detail" hidden>
-      <button id="slot-back" type="button" class="text-button">← Andere Aufnahme</button>
+      <a id="slot-back" href="#fotografieren" class="text-button">← Andere Aufnahme wählen</a>
       <div class="slot-heading"><span id="slot-badge" class="slot-code"></span><div><h2 id="slot-title" tabindex="-1"></h2><p id="slot-recall"></p></div></div>
       <div class="slot-workspace">
         <div class="slot-primary">
-          <div class="slot-feedback" id="slot-feedback" aria-live="polite" aria-atomic="true">
+          <div class="slot-feedback" id="slot-feedback" role="status" aria-live="polite" aria-atomic="true">
             <h3 id="slot-status" tabindex="-1"></h3>
-            <p id="slot-note"></p><ul id="slot-steps"></ul>
+            <p id="slot-note"></p><ol id="slot-steps"></ol>
             <div id="slot-check-block" hidden><p>Am Kameradisplay prüfen</p><ul id="slot-checks"></ul></div>
           </div>
           <details id="slot-setup"><summary id="slot-setup-label">Basis am Display vergleichen</summary><div>
             <p id="slot-setup-instructions"></p>
-            <label id="slot-format-label" for="slot-format">Mein Dateiformat
-              <select id="slot-format"><option value="rawjpeg">RAW+JPEG</option><option value="raw">RAW</option><option value="jpeg">JPEG</option></select>
-            </label>
+            <div id="slot-format-field" class="slot-control">
+              <label id="slot-format-label" for="slot-format">Dein Dateiformat</label>
+              <select id="slot-format" name="slot-format"><option value="rawjpeg">RAW + JPEG</option><option value="raw">RAW</option><option value="jpeg">JPEG</option></select>
+            </div>
             <p id="slot-setup-optics"></p><p id="slot-setup-time"></p><dl id="slot-settings" class="slot-values"></dl>
-            <details id="slot-register"><summary>Wie speichere ich die Basis?</summary><div><p id="slot-register-how"></p><p id="slot-register-detail"></p></div></details>
             <p id="slot-confirm-hint"></p>
+            <button type="button" class="subtle-button" id="slot-open-to-confirm" hidden>Offenblende angeben</button>
             <button type="button" id="slot-base-link" class="subtle-button" hidden>Zur Basis wechseln</button>
-            <button type="button" id="slot-confirm" class="slot-primary-button">Abruf und Werte bestätigt</button>
+            <button type="button" id="slot-confirm" aria-describedby="slot-confirm-hint" class="subtle-button">Abruf und Werte bestätigen</button>
             <button type="button" id="slot-forget" class="subtle-button" hidden>Bestätigung aufheben</button>
-            <button type="button" id="slot-card-confirm" class="slot-primary-button" hidden>Auf dieser Karte abgerufen und geprüft</button>
-            <button type="button" id="slot-card-switch-current" class="subtle-button" hidden>Karte gewechselt</button>
+            <button type="button" id="slot-card-confirm" aria-describedby="slot-optics-error" class="subtle-button" hidden>Kartenprofil bestätigen</button>
+            <button type="button" id="slot-card-switch-current" class="subtle-button" hidden>Kartenwechsel vermerken</button>
           </div></details>
+          <details id="slot-register"><summary>Basis in der Kamera speichern</summary><div><p id="slot-register-how"></p><p id="slot-register-detail"></p></div></details>
           <a id="slot-photo-check" class="photo-check" href="#tipps">Foto prüfen <span aria-hidden="true">→</span></a>
         </div>
         <div class="slot-secondary">
           <fieldset id="slot-fields"><legend>Für diese Aufnahme</legend></fieldset>
-          <label id="slot-depth-field" class="slot-toggle" hidden><input type="checkbox" id="slot-keep-depth">Schärfentiefe beibehalten</label>
+          <label id="slot-depth-field" class="slot-toggle" hidden><input type="checkbox" role="switch" id="slot-keep-depth">Schärfentiefe beibehalten <span id="slot-depth-state">Aus</span></label>
           <details id="slot-target" hidden><summary>Zielwerte dieser Variante</summary><div>
             <p id="slot-target-time"></p><dl id="slot-target-settings" class="slot-values"></dl>
           </div></details>
           <details id="slot-optics"><summary id="slot-optics-title">Objektiv</summary><div>
-            <div class="slot-control-grid"><label for="slot-lens">Montiertes Objektiv<select id="slot-lens"></select></label>
-              <label for="slot-mm">Brennweite (mm)<input type="number" step="1" inputmode="numeric" id="slot-mm" required></label>
-              <label id="slot-open-label" for="slot-display-open" hidden>Kleinste F-Zahl am Display<select id="slot-display-open"></select></label>
-            </div><p class="guide-error" id="slot-optics-error" role="status"></p>
-            <div class="slot-tools"><button type="button" class="subtle-button" id="slot-mounted">Objektiv und Zoom geprüft</button>
+            <div class="slot-control-grid">
+              <div class="slot-control"><label id="slot-lens-label" for="slot-lens">Montiertes Objektiv</label><select id="slot-lens" name="slot-lens"></select></div>
+              <div class="slot-control"><label for="slot-mm">Brennweite in mm <span id="slot-mm-required">(Pflicht)</span></label>
+                <input type="text" min="17" max="70" step="1" inputmode="numeric" id="slot-mm" required aria-describedby="slot-mm-range slot-optics-error">
+                <small id="slot-mm-range"></small><p class="guide-error" id="slot-optics-error" role="status"></p></div>
+              <div id="slot-open-field" class="slot-control" hidden><label id="slot-open-label" for="slot-display-open">Kleinste F-Zahl am Display</label><select id="slot-display-open" name="slot-display-open"></select></div>
+            </div>
+            <div class="slot-tools"><button type="button" class="subtle-button" id="slot-mounted" aria-describedby="slot-optics-error">Objektiv und Zoom bestätigen</button>
               <button type="button" class="text-button" id="slot-bag">Objektive verwalten</button></div>
+            <p id="slot-bag-feedback" role="status" aria-live="polite"></p>
           </div></details>
           <details id="slot-tips"><summary>Tipp zur Aufnahme</summary><div><p id="slot-tip"></p><a id="slot-symptom" href="#tipps">Foto prüfen</a></div></details>
-          <div class="slot-tools"><button class="text-button" type="button" id="slot-expert">Im Kompass öffnen</button><button class="text-button" type="button" id="slot-share">Einstellung teilen</button></div>
+          <div class="slot-tools"><button class="text-button" type="button" id="slot-expert" aria-describedby="slot-optics-error">Einstellung in den Kompass übernehmen</button><button class="text-button" type="button" id="slot-share" aria-describedby="slot-optics-error">Einstellung teilen</button></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="tab" id="t3" aria-labelledby="setup-title">
+<section class="tab" id="t3" role="tabpanel" aria-labelledby="tab-t3">
   <h2 class="page-title" id="setup-title" tabindex="-1">Einrichtung</h2>
-  <details><summary>Speicherplatz einrichten oder abrufen</summary><div>
-    <p>Sieh dir die vorhandene Belegung an. Stelle die Werte im Fotomodus A oder M ein. Unter MENU → Kamera-einstlg.1 → Speicher wählst du die gewünschte Nummer und drückst die Mitte. Damit ersetzt du die bisherige Belegung des Platzes.</p>
-    <p>Zum Kontrollieren das Wahlrad auf MR drehen, die Nummer wählen und die Mitte drücken. Für M1 bis M4 muss die Karte mit der Einrichtung eingelegt sein.</p>
+  <details><summary>Einstellungen auf einem Kameraplatz speichern</summary><div>
+    <ol class="setup-steps">
+      <li>Prüfe, welcher Platz frei ist oder ersetzt werden darf.</li>
+      <li>Stell die gewünschten Werte im Fotomodus A oder M ein.</li>
+      <li>Wähle MENU → Kamera-einstlg.1 → Speicher und bestätige die Platznummer mit der Mitte des Einstellrads.</li>
+      <li>Dreh das Wahlrad auf MR, ruf die Nummer erneut auf und vergleiche die Werte.</li>
+    </ol>
+    <p>Für M1 bis M4 brauchst du die Karte, auf der du den Platz eingerichtet hast.</p>
   </div></details>
   <details id="mein-objektiv"><summary>Mein Objektiv</summary><div id="setup-optics"></div></details>
   <details><summary>Tasten und Fn-Menü</summary><div>
-    <p>Du kannst die drei Speicher mit deiner bisherigen Tastenbelegung verwenden. Wenn du häufig das Fokusfeld änderst, kannst du es z. B. auf C2 legen. Unter MENU → Kamera-einstlg.2 → BenutzerKey findest du die Belegung für Fotos.</p>
+    <p>Du kannst die Aufnahmeprofile mit deiner bisherigen Tastenbelegung verwenden. Änderst du häufig das Fokusfeld, kannst du es auf C2 legen. Unter MENU → Kamera-einstlg.2 → BenutzerKey findest du die Belegung für Fotos.</p>
     <p>Für das Fn-Menü bieten sich Fokusfeld, Bildfolgemodus, Weißabgleich und Messmodus an. Unter Kamera-einstlg.2 → Funkt.menü-Einstlg. belegst du bis zu zwölf Felder. Drücke danach Fn und prüfe dein Kürzel. Über MENU → Kamera-einstlg.1 erreichst du die Funktionen auch einzeln.</p>
-    <p>Zum Fokussieren den Auslöser halb drücken, wenn „AF b. Auslösung“ aktiv ist. Wer den Autofokus auf eine eigene Taste gelegt hat, verwendet diese.</p>
-    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002279524.html">Sony · Tastenbelegung</a> · <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242298.html">Sony · Fn-Menü</a>
+    <p>Drück den Auslöser halb, wenn „AF b. Auslösung“ aktiv ist. Hast du eine eigene AF-Taste belegt, drück diese.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002279524.html" target="_blank" rel="noopener">Sony · Tastenbelegung (extern)</a> <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242298.html" target="_blank" rel="noopener">Sony · Fn-Menü (extern)</a>
   </div></details>
   <details><summary>Mit dem Handy auslösen</summary><div>
-    <p>Unter MENU → Netzwerk → Strg mit Smartphone die Steuerung einschalten und „Verbindung“ wählen. Den QR-Code mit Imaging Edge Mobile scannen. Den Bildausschnitt am Handy prüfen und dort auslösen.</p>
-    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274973.html">Sony · Fernaufnahme mit Android</a> · <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274970.html">Sony · Fernaufnahme mit iPhone</a>
+    <p>Schalte unter MENU → Netzwerk → Strg mit Smartphone die Steuerung ein. Wähle „Verbindung“ und scanne den QR-Code mit Imaging Edge Mobile. Prüfe den Bildausschnitt auf dem Handy und löse dort aus.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274973.html" target="_blank" rel="noopener">Sony · Fernaufnahme mit Android (extern)</a> <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274970.html" target="_blank" rel="noopener">Sony · Fernaufnahme mit iPhone (extern)</a>
   </div></details>
   <details><summary>Fotos aufs Handy übertragen</summary><div>
-    <p>In der Wiedergabe „An Smartph. send.“ wählen. Für JPEGs in Imaging Edge Mobile die Importgröße „Original“, „2M“ oder „VGA“ wählen. Beim WLAN-Versand wandelt die α6400 RAW in JPEG um. Für das Original-ARW einen kompatiblen Kartenleser oder USB-Direktimport verwenden.</p>
-    <a href="https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264727.html">Sony · Bilder senden</a> · <a href="https://helpx.adobe.com/lightroom/mobile/add-and-capture-photos/add-and-import-photos/import-photos-from-card-or-cameras.html">Adobe · Direktimport</a>
+    <p>Wähle in der Wiedergabe „An Smartph. send.“. Wähle in Imaging Edge Mobile die Importgröße „Original“, „2M“ oder „VGA“. Beim WLAN-Versand wandelt die α6400 RAW in JPEG um. Für die RAW-Datei (.ARW) nutze einen kompatiblen Kartenleser oder den USB-Direktimport.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/en/contents/TP0002264727.html" target="_blank" rel="noopener">Sony · Bilder senden (extern)</a> <a href="https://helpx.adobe.com/lightroom/mobile/add-and-capture-photos/add-and-import-photos/import-photos-from-card-or-cameras.html" target="_blank" rel="noopener">Adobe · Direktimport (extern)</a>
   </div></details>
   <details><summary>Standort in Fotos speichern</summary><div>
-    <p>In Imaging Edge Mobile die Standortinfos-Verknüpfung einrichten und das Handy mit der Kamera über Bluetooth koppeln. An der Kamera unter Netzwerk → StO.infoVerknEinst die Verknüpfung einschalten. Das Standortsymbol an der Kamera zeigt, ob sie gerade Daten empfängt.</p>
-    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274902.html">Sony · Standortinfos verknüpfen</a>
+    <p>Richte in Imaging Edge Mobile die Standortinfos-Verknüpfung ein und kopple dein Handy per Bluetooth mit der Kamera. Schalte an der Kamera unter Netzwerk → StO.infoVerknEinst die Verknüpfung ein. Prüfe am Standortsymbol, ob die Kamera Daten empfängt.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002274902.html" target="_blank" rel="noopener">Sony · Standortinfos verknüpfen (extern)</a>
   </div></details>
   <details><summary>Profil vom PC über USB übertragen</summary><div>
-    <p>Im freien Kompass „Kameraverbindung &amp; Profil“ öffnen und die Empfehlung als JSON speichern. Am Rechner die lokale App starten und die Datei laden. An der Kamera „Strg mit Smartphone“ ausschalten und unter MENU → Einstellung → USB-Verbindung „PC-Fernbedienung“ wählen.</p>
-    <p>Über USB erst die Istwerte lesen, dann die Übertragung starten. Die Rücklesung zeigt, welche Werte angekommen sind. Einen MR-Platz anschließend über das Kameramenü registrieren.</p>
-    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242460.html">Sony · USB-Verbindung</a>
+    <ol class="setup-steps">
+      <li>Öffne im Kompass „Kameraverbindung &amp; Profil“ und speichere die Empfehlung als JSON-Datei.</li>
+      <li>Starte am Rechner die lokale App und lade die Datei.</li>
+      <li>Schalte an der Kamera „Strg mit Smartphone“ aus und wähle unter MENU → Einstellung → USB-Verbindung „PC-Fernbedienung“.</li>
+      <li>Lies die Istwerte über USB und starte nach dem Vergleich die Übertragung.</li>
+    </ol>
+    <p>Die Rücklesung zeigt dir, welche Werte angekommen sind. Wenn du sie als MR-Platz behalten möchtest, speichere sie über das Kameramenü.</p>
+    <a href="https://helpguide.sony.net/ilc/1810/v1/de/contents/TP0002242460.html" target="_blank" rel="noopener">Sony · USB-Verbindung (extern)</a>
+  </div></details>
+  <details><summary id="appb">Spickzettel auf dem Handy installieren</summary><div>
+    <p><b>iPhone und iPad</b><br>Öffne diese Seite in Safari. Tippe auf „Teilen“ und dann auf „Zum Home-Bildschirm“.</p>
+    <p><b>Android</b><br>Öffne diese Seite in Chrome. Wähle im Browsermenü „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
   </div></details>
 </section>
-<section class="tab" id="t4" aria-labelledby="tips-title">
-  <div class="tips-navigation"><button type="button" id="tips-back-slot" class="text-button" hidden>← Zurück zu meinem Slot</button><a id="tips-back-index" href="#tipps" hidden>Alle Tipps</a></div>
+<section class="tab" id="t4" role="tabpanel" aria-labelledby="tab-t4">
+  <div class="tips-navigation"><a id="tips-back-slot" href="#fotografieren" hidden>Zurück zu meinem Slot</a><a id="tips-back-index" href="#tipps" hidden>Alle Tipps</a></div>
   <h2 class="page-title" id="tips-title" tabindex="-1">Tipps &amp; Tricks</h2>
   <div id="tips-content"></div>
 </section>
 </main>
 
-<div class="md" id="md" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="mdt" tabindex="-1"><div class="gr"></div><h3 id="mdt"></h3><div id="mdb"></div><button class="chip on" id="mdx" type="button"><span>Fertig</span></button></div></div>
+<div class="md" id="md" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="mdt" tabindex="-1"><h3 id="mdt"></h3><div id="mdb"></div><button class="text-button" id="mdx" type="button">Dialog schließen</button></div></div>
 
 <script src="lens-catalog.js"></script>
 <script src="legacy.js"></script>
 <script src="camera.js"></script>
 <script src="slot-archive.js"></script>
 <script src="slot-guide.js"></script>
+<script src="ui-controls.js"></script>
 <script src="guide-ui.js"></script>
 <script src="photo-calculations.js"></script>
 <script src="photo-tools.js"></script>

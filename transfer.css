@@ -1,27 +1,35 @@
 .transfer-body { overflow-wrap: anywhere; }
+.transfer-body [hidden], .transfer-body[hidden] { display: none; }
+.transfer-body section, .transfer-body p, .transfer-body h3, .transfer-body h4 { margin-block: 8px; }
+.transfer-body > section { margin: 0; padding: 8px 16px 16px; }
 .transfer-body a { color: var(--or2); }
-.transfer-body p { margin: 0.6rem 0; }
-.transfer-actions, .transfer-inputs { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin-block: 0.8rem; }
-.transfer-inputs label, .transfer-file { display: grid; gap: 0.25rem; min-width: 0; font-size: 0.9rem; }
-.transfer-body [hidden] { display: none; }
-.transfer-body button:disabled { opacity: 0.55; cursor: default; }
+#transfer-usb-help a { display: inline-flex; min-height: 44px; align-items: center; }
+.transfer-actions, .transfer-inputs { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 8px; align-items: end; }
+.transfer-inputs { align-items: start; }
+.transfer-inputs > div, .transfer-file { display: grid; gap: 8px; max-width: 100%; min-width: 0; }
+.transfer-actions button, .transfer-body summary { min-height: 44px; min-width: 44px; }
+.transfer-body button:disabled { color: var(--mu); cursor: default; }
 .transfer-body select, .transfer-body input[type="file"] {
-  max-width: 100%;
+  box-sizing: border-box;
   min-height: 44px;
-  padding: 0.5rem;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 8px;
   font: inherit;
+  font-size: 16px;
   color: var(--tx);
   background: var(--s2);
-  border-radius: 0.65rem;
-  border: 1px solid #59606c;
+  border-radius: 8px;
+  border: 1px solid var(--ln);
   color-scheme: dark;
 }
-#transfer-status { color: var(--or2); }
-.transfer-row { padding: 0.65rem 0; border-bottom: 1px solid var(--ln); }
-.transfer-field-status { margin-inline-start: 0.7rem; color: var(--mu); }
-.transfer-row p { margin: 0.15rem 0; }
-#transfer-manual ul { padding-inline-start: 1.2rem; }
-#transfer-manual h3 { margin-top: 1rem; }
-#transfer-capabilities dd { margin: 0 0 0.5rem; }
-.transfer-file { max-width: 100%; grid-template-columns: minmax(0, 1fr); }
-.transfer-file input { width: 100%; min-width: 0; }
+.transfer-file { grid-template-columns: minmax(0, 1fr); }
+.transfer-file input { width: 100%; }
+.transfer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-block: 8px; border-bottom: 1px solid var(--ln); }
+.transfer-target { text-align: right; }
+.transfer-row > p, .transfer-row > .transfer-field-status { grid-column: 1 / -1; }
+.transfer-field-status { display: block; color: var(--mu); }
+.transfer-problem { border-inline-start: 4px solid currentColor; padding-inline-start: 8px; }
+#transfer-manual ul { padding-inline-start: 24px; }
+#transfer-capabilities dd { margin: 0 0 8px; }
+#transfer-file-status:empty { display: none; }

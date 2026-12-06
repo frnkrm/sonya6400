@@ -40,11 +40,11 @@
     return {
       framingSuggestion: typeof lens.framing === "string" ? lens.framing : lens.framing[s.motiv],
       groupDistance: group ? lens.groupDistance : null,
-      mode, arch, dark, slot, aperture, denominator, isoTarget, evn, ev: (evn > 0 ? "+" : "") + evn + " EV",
+      mode, arch, dark, slot, aperture, denominator, isoTarget, evn, ev: (evn > 0 ? "+" : "") + evn.toLocaleString("de-DE").replace("-", "−") + " EV",
       driveId, drive, drs: drive, focus: arch ? "AF-S" : city && !movement ? "DMF oder AF-S" : "AF-C",
       fs: historical ? (portrait ? "Spot M" : city ? "Flex. Spot M" : "Zone") : field,
       fieldId, field,
-      wb: sunny ? "Tageslicht / AWB" : s.licht === "wolke" ? "Wolkig / AWB" : "AWB, am Probebild prüfen"
+      wb: sunny ? "Tageslicht / AWB" : s.licht === "wolke" ? "Wolkig / AWB" : "AWB"
     };
   }
   const compass = {profiles, calculate};

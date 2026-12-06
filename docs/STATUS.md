@@ -1,6 +1,24 @@
 # Projektstand
 
-Lokaler Arbeitsstand v16.
+Version 17.
+
+## Bedienung nach den UI-Regeln (v17)
+
+Die vier Reiter sind direkt erreichbar. Die Platzübersicht zeigt den lokalen Status je Basis. Kurze exklusive Auswahlen lassen sich mit den Pfeiltasten ändern. Die Objektivverwaltung speichert eine Auswahl erst nach Bestätigung. Beim Teilen haben Link, PNG und Systemfreigabe getrennte Aktionen. Eine USB-Rücklesung mit passendem Wert bestätigt das betroffene Feld. Eine fehlende oder abweichende Rückmeldung lässt das Ergebnis offen. [Verbindliche UI-Regeln und v16-Ausgangsbefunde](UI-REGELN.md)
+
+| Prüfung für v17 | Beobachtung |
+| --- | --- |
+| Node-Gesamtlauf | 91 von 91 Tests bestanden, ohne übersprungene Fälle. Enthalten sind Kamera- und Slotregeln, importierte Profile, Transferlogik mit Metadaten zur Rücklesung sowie der lokale Dienst und seine Adapter. |
+| Chromium-Gesamtlauf | 66 von 66 Fällen bestanden, darunter sieben neue Bedienprüfungen. Geprüft wurden unter anderem Tastaturnavigation, sichtbare Feldfehler, bewusstes Speichern der Objektivliste, der markierbare Link bei gesperrter Zwischenablage sowie Abbruch und Fehler beim System-Teilen. |
+| Offline-Start und Update | 14 von 14 PWA-Fällen bestanden. Bei einer fehlenden Pflichtdatei blieb die geöffnete v16-Variante offline nutzbar. Nach vollständigem Download startete derselbe Tab offline mit v17, der bestätigten MR-2-Basis und der ausgewählten 1/2000-s-Variante. |
+| Mobile Bedienung | Bei 320 CSS-Pixeln Ansichtsbreite erreichten in fünf geprüften Ansichten alle 120 sichtbaren Klickziele mindestens 44 × 44 CSS-Pixel, bei 100 % wie bei 200 % Schriftgröße. Die Ansichten liefen seitlich nicht über. |
+| Textkontrast | 352 geprüfte Kombinationen aus sichtbarem Text und Hintergrund in fünf Ansichten erreichten mindestens 4,5 zu 1. Texte auf Farbverläufen waren von dieser Messung ausgenommen. |
+
+Die [Entwicklungsanleitung](DEVELOPMENT.md) enthält die Befehle und die Referenzfälle für die Prüfung.
+
+Der Abgleich der persönlichen MR-Belegung an der Kamera (H-07), Vergleichsaufnahmen, System-Teilen auf einem physischen Mobilgerät und eine Prüfung der Screenreader-Sprachausgabe sind offen. [Geräteprotokoll](plans/003-kameraverbindung-und-presettransfer.md#hardwareprotokoll)
+
+Der Verlauf der Integration und die zugehörigen Prüfungen sind bei GitHub einsehbar. Den aktuell ausgelieferten Stand kennzeichnet die HTML-Marke `app-release` auf der Produktionsseite. [Pull Request #2](https://github.com/frnkrm/sonya6400/pull/2) · [GitHub Actions](https://github.com/frnkrm/sonya6400/actions) · [Produktionsseite](https://sonyalpha6400.frnkrm.com/)
 
 ## Drei interne Speicher und Tipps & Tricks (v16)
 

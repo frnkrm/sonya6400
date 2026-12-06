@@ -30,10 +30,11 @@ test("K-01, K-26 · Berglandschaft erhält eigenständige Anleitung mit gemeinsa
   const o = rec({scene: "mountains"});
   assert.equal(o.mode, "A");
   assert.equal(o.focus, "AF-S");
-  assert.match(o.steps.join(" "), /Peaking Setting.*Peaking Display/);
+  assert.match(o.tip.join(" "), /Peaking Setting.*Peaking Display/);
   assert.equal(o.aperture, 8);
   assert.equal(o.slot, "Landschaft");
-  assert.ok(o.steps.some(step => step.includes("f/" + o.f) && step.includes(o.iso) && step.includes(o.t)));
+  assert.ok(o.steps.some(step => step.includes("f/" + o.f) && step.includes(o.iso)));
+  assert.ok(o.steps.some(step => step.includes("ISO AUTO Min. VS") && step.includes(o.t)));
   assert.match(o.reason, /Hand/);
   assert.ok(o.sources.some(link => link.url.includes("sony.net")));
 });
@@ -42,8 +43,9 @@ test("K-02, K-03, K-13 · Stativ, Rückkehr zur Hand und Wind am Stativ", () => 
   const tripod = rec({support: "tripod"});
   assert.equal(tripod.iso, "100 (fest)");
   assert.match(tripod.drive, /2 s/);
-  assert.match(tripod.stability, /VC über SteadyShot.*ausschalten/);
-  assert.match(rec({support: "hand"}).stability, /VC über SteadyShot.*einschalten/);
+  assert.match(tripod.tip.join(" "), /Schalte SteadyShot wieder ein.*Hand/);
+  assert.match(tripod.stability, /Schalte VC über SteadyShot.*aus/);
+  assert.match(rec({support: "hand"}).stability, /Schalte VC über SteadyShot.*ein/);
   const light = rec({wind: "light", support: "tripod"});
   assert.equal(light.mode, "M");
   assert.equal(light.t, "1/250 s");
@@ -56,8 +58,8 @@ test("K-04, K-05 · Vordergrund, Ferne und Fokuslupe", () => {
   assert.equal(near.aperture, 11);
   assert.match(near.steps.join(" "), /Vordergrund und Ferne getrennt/);
   const far = rec({depth: "far"});
-  assert.match(far.steps.join(" "), /AF-S.*DMF/);
-  assert.match(far.steps.join(" "), /Peaking.*Kanten.*vergrößern/);
+  assert.match(far.tip.join(" "), /AF-S.*DMF/);
+  assert.match(far.tip.join(" "), /Fokusvergrößerung.*Peaking.*Kanten/);
 });
 
 test("K-06, K-26 · Bildziel und Priorität ändern Zeit und begründen Zielkonflikt", () => {
@@ -75,9 +77,9 @@ test("K-06, K-26 · Bildziel und Priorität ändern Zeit und begründen Zielkonf
 
 test("K-07, K-08, K-16 · Heller Himmel, Wald, Schnee und Nebel", () => {
   const sun = rec({scene: "sun"});
-  assert.match(sun.steps.join(" "), /Histogramm und Zebra.*Lichter-Messung.*Vordergrund.*Reihe|Histogramm und Zebra.*Belichtungsreihe/);
+  assert.match(sun.tip.join(" "), /Histogramm und Zebra.*Lichter-Messung.*Vordergrund.*Reihe|Histogramm und Zebra.*Belichtungsreihe/);
   const snow = rec({scene: "snow"});
-  assert.match(snow.steps.join(" "), /Abstufungen im Nebel.*passt die Belichtung.*weißer Schnee grau.*helleres Vergleichsbild/);
+  assert.match(snow.tip.join(" "), /Abstufungen im Nebel.*passt die Belichtung.*weißer Schnee grau.*helleres Vergleichsbild/);
   assert.equal(snow.evn, 0);
   assert.match(rec({scene: "forest"}).tip.join(" "), /hellen Lücken/);
 });
@@ -88,7 +90,7 @@ test("K-09 · Sterne auf Stativ mit MF und brennweitenabhängiger Testzeit", () 
   assert.equal(wide.focus, "MF");
   assert.equal(wide.aperture, 1.4);
   assert.equal(wide.t, "8 s");
-  assert.match(wide.steps.join(" "), /Unendlichanschlag vergrößert prüfen.*Strichen Zeit verkürzen/);
+  assert.match(wide.tip.join(" "), /Unendlichanschlag.*Fokuslupe.*Striche.*verkürze die Zeit/);
   const long = rec({scene: "stars", lens: "t210", mm: 210});
   assert.equal(long.aperture, 6.3);
   assert.ok(parseFloat(long.t.replace(",", ".")) < 8);
@@ -132,6 +134,8 @@ test("Messmodus, Fokusfeld und neutrale Belichtung sind unabhängige Angaben", (
   assert.match(night.steps.join(" "), /AF\/MF-Schalter.*AF/);
   const archived = legacy.calculate({...baseline, motiv: "city", look: "bokeh", licht: "nacht"}, {historical: true});
   assert.equal(archived.evn, -0.7);
+  assert.equal(archived.ev, "−0,7 EV");
+  assert.equal(rec({lens: "sg30", motiv: "portrait", look: "bokeh"}).f, "1,4");
   assert.match(archived.slot, /M2/);
 });
 
@@ -163,19 +167,19 @@ test("K-14 · Weitwinkel, Normal, Tele und Naheinstellgrenze aus der eigenen Tas
 test("K-11, K-14 · Bildausschnitt als Vorschlag getrennt von der gewählten Brennweite", () => {
   const portrait = rec({motiv: "portrait", lens: "tam", mm: 32});
   assert.equal(portrait.fl, "32 mm");
-  assert.match(portrait.tip.join(" "), /50–70 mm ausprobieren/);
-  assert.match(portrait.steps.join(" "), /tatsächliche Zoomstellung/);
+  assert.match(portrait.tip.join(" "), /Versuch.*50–70 mm/);
+  assert.match(portrait.tip.join(" "), /tatsächliche Zoomstellung/);
   assert.match(rec({motiv: "street", lens: "tam"}).tip.join(" "), /24–35 mm/);
   const group = rec({motiv: "gruppe", lens: "s50"});
   assert.match(group.tip.join(" "), /50 mm.*Standort.*5–8 m.*Startwert/);
-  assert.match(group.steps.join(" "), /Festbrennweite.*Standortwechsel/);
+  assert.ok(group.tip.some(text => text.includes("50 mm (fix)") && text.includes("Standort")));
 });
 
 test("K-15 · Auto-ISO-Schwelle, M mit Auto ISO sowie M mit fester ISO", () => {
   assert.match(rec({}).how, /Am ISO-Limit.*länger/);
   assert.match(rec({wind: "light"}).how, /M.*Zeit und Blende.*Auto-ISO-Limit.*dunkel/);
   assert.doesNotMatch(rec({scene: "stars"}).how, /Auto-ISO/);
-  assert.match(rec({wind: "strong"}).steps.join(" "), /Alternative S.*Zeit.*Blende/);
+  assert.match(rec({wind: "strong"}).tip.join(" "), /Alternative.*S.*Zeit.*Blende/);
   assert.equal(rec({scene: "stars"}).evn, null);
   assert.deepEqual(rec({scene: "stars", wind: "strong", depth: "near"}), rec({scene: "stars"}));
 });

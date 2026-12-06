@@ -2,6 +2,14 @@
 
 Hier stehen nachvollziehbare Änderungen am Projekt. Neue Einträge kommen nach oben; zukünftige Vorhaben stehen in der [Roadmap](docs/ROADMAP.md).
 
+## Bedienung nach den UI-Regeln (v17)
+
+- Fotografieren, Tipps & Tricks, Kompass und Einrichtung haben eigene Linkziele. Mit den Pfeiltasten wechselst du zwischen den vier Reitern. Die Platzkarten zeigen schon vor dem Öffnen, welche Basis du abgeglichen hast.
+- Kleine Auswahlen sind direkt bedienbar. Eingabefelder nennen Einheit und Grenzen. Die Objektivverwaltung übernimmt Änderungen mit „Objektivauswahl speichern“.
+- Die Fotohilfe zeigt den ersten Handgriff am Gerät beim sichtbaren Bildproblem. Der Teilendialog bietet „Link kopieren“, „PNG-Karte speichern“ und auf unterstützten Geräten die Systemfreigabe an. Wenn die Zwischenablage gesperrt ist, kannst du den Link markieren.
+- Die Transferansicht benennt gesperrte Aktionen und unterscheidet pro Feld zwischen geschriebenem und bestätigt zurückgelesenem Wert. Ein vollständiges Offline-Update übernimmt die offene v16-Aufnahme beim nächsten regulären Laden.
+- Für spätere Änderungen gilt die gleiche [UI-Checkliste](docs/UI-REGELN.md). Die Ergebnisse der Softwareprüfung und offene Geräteversuche stehen im [Projektstand](docs/STATUS.md).
+
 ## Drei interne Speicher und Tipps & Tricks (v16)
 
 - Die Aufnahmeansicht beginnt mit Menschen & Alltag, schneller Bewegung und ruhenden Motiven. Die vier Kartenplätze stehen für persönliche Belegungen zur Verfügung. Frühere Rezepte, Links und bestätigte Einzelwerte behalten ihre ursprüngliche Zuordnung.

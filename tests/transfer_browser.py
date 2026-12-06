@@ -9,7 +9,7 @@ import unittest
 
 from playwright.sync_api import expect
 
-from browser_case import BrowserCase
+from browser_case import BrowserCase, choose
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +132,9 @@ class TransferFlow(BrowserCase):
         summary.press("Enter")
         expect(self.page.locator("#transfer-export")).to_be_visible()
         expect(self.page.locator("#transfer-apply")).to_be_disabled()
+        expect(self.page.locator("#transfer-state")).to_have_text("Nicht verbunden")
+        expect(self.page.locator("#transfer-panel details, #transfer-extras details details")).to_have_count(0)
+        expect(self.page.locator("#transfer-action-hint")).to_be_visible()
 
     def reset_camera(self):
         state = self.fixture / "state"
@@ -163,12 +166,13 @@ class TransferFlow(BrowserCase):
         with self.page.expect_download() as imported_export:
             self.page.locator("#transfer-export").click()
         self.assertEqual(json.loads(Path(imported_export.value.path()).read_text()), target)
-        self.page.locator("#transfer-source").select_option("usb")
+        choose(self.page, "transfer-source", "usb")
         self.page.locator("#transfer-read").click()
         expect(self.page.locator("#transfer-apply")).to_be_enabled()
         self.assertFalse(writes.exists())
         self.page.locator("#transfer-apply").press("Enter")
         expect(self.page.locator("#transfer-status")).to_contain_text("bestätigt", ignore_case=True)
+        expect(self.page.locator("#transfer-state")).to_have_text("Zurückgelesen")
         self.assertEqual(len(writes.read_text().splitlines()), 3)
         self.assertEqual(json.loads(state.read_text()), {"imgsettings/iso": "100", "capturesettings/f-number": "8",
                                                        "capturesettings/shutterspeed": "1"})
@@ -180,7 +184,7 @@ class TransferFlow(BrowserCase):
         state, writes = self.reset_camera()
         self.open_panel(self.companion + "#s=landscape.tag.steh.sweet.tam&scene=water&water=soft")
         page = self.page
-        page.locator("#transfer-source").select_option("usb")
+        choose(page, "transfer-source", "usb")
         expect(page.get_by_role("link", name="Windows-Anleitung")).to_be_visible()
         button = page.get_by_role("button", name="Nur ISO übertragen")
         expect(button).to_be_disabled()
@@ -211,8 +215,8 @@ class TransferFlow(BrowserCase):
             "name": "a6400-M-17mm.json", "mimeType": "application/json", "buffer": json.dumps(target).encode()
         })
         expect(page.locator("#transfer-status")).to_contain_text("Dateiprofil geladen")
-        page.locator("#transfer-source").select_option("usb")
-        transport = page.get_by_label("USB-Zugriff")
+        choose(page, "transfer-source", "usb")
+        transport = page.locator("#transfer-transport")
         expect(transport).to_have_value("windows")
         read = page.get_by_role("button", name="Windows-Istwerte lesen")
         apply = page.get_by_role("button", name="Einstellungen übertragen")
@@ -223,18 +227,18 @@ class TransferFlow(BrowserCase):
         rows = page.locator("#transfer-rows")
         self.assertEqual(rows.inner_text().count("Übertragbar"), 2)
         expect(rows.locator("section").nth(1)).to_contain_text("In Kamerastufen versuchen")
-        expect(page.locator("#transfer-manual")).to_contain_text("Auto-ISO-Grenzen 100–12800")
+        expect(page.locator("#transfer-manual")).to_contain_text("Auto-ISO-Grenzen 100–12.800")
         writes = self.fixture / "profile-writes"
         self.assertFalse(writes.exists())
 
         # Ein Wechsel zum Einzeltest oder zu WSL verwirft die Profilvorschau.
-        transport.select_option("tests")
+        choose(page, "transfer-transport", "tests")
         expect(page.locator("#transfer-windows")).to_be_visible()
         expect(apply).to_be_hidden()
-        transport.select_option("gphoto")
+        choose(page, "transfer-transport", "gphoto")
         expect(page.get_by_role("button", name="USB-Istwerte lesen")).to_be_visible()
         expect(apply).to_be_disabled()
-        transport.select_option("windows")
+        choose(page, "transfer-transport", "windows")
         expect(apply).to_be_disabled()
         read.click()
         expect(apply).to_be_enabled()
@@ -261,7 +265,7 @@ class TransferFlow(BrowserCase):
         page = self.page
         button = page.get_by_role("button", name="ISO über Windows lesen")
         expect(button).to_be_hidden()
-        page.locator("#transfer-source").select_option("usb")
+        choose(page, "transfer-source", "usb")
         expect(button).to_be_visible()
         reads = self.fixture / "native-reads"
         self.assertFalse(reads.exists())
@@ -297,16 +301,17 @@ class TransferFlow(BrowserCase):
         fail.touch()
         self.addCleanup(fail.unlink)
         button.click()
-        expect(page.locator("#transfer-status")).to_contain_text("Windows-Lesetest: Kamera getrennt")
+        expect(page.locator("#transfer-problem")).to_contain_text("Kamera getrennt")
+        expect(page.locator("#transfer-state")).to_have_text("Fehler")
         expect(page.locator("#transfer-status")).not_to_contain_text("ISO 400")
         expect(page.locator("#transfer-apply")).to_be_disabled()
-        page.locator("#transfer-source").select_option("simulation")
+        choose(page, "transfer-source", "simulation")
         expect(button).to_be_hidden()
 
     def test_windows_step_requires_fresh_read_and_deliberate_click(self):
         self.open_panel(self.companion)
         page = self.page
-        page.locator("#transfer-source").select_option("usb")
+        choose(page, "transfer-source", "usb")
         read = page.get_by_role("button", name="ISO über Windows lesen")
         step = page.get_by_role("button", name="ISO von 400 auf 500 ändern")
         status = page.locator("#transfer-status")
@@ -330,11 +335,13 @@ class TransferFlow(BrowserCase):
         read.click()
         step.click()
         expect(status).to_contain_text("ISO-Schritt unbestätigt")
-        expect(status).to_contain_text("erneut lesen")
+        expect(page.locator("#transfer-problem")).to_contain_text("erneut über Windows")
         expect(step).to_be_disabled()
         result.write_text(json.dumps({"model": "ILCE-6400", "iso": 500}))
         read.click()
         expect(status).to_contain_text("ISO 500 · gelesen")
+        expect(page.locator("#transfer-state")).to_have_text("Zurückgelesen")
+        expect(page.locator("#transfer-problem")).to_be_hidden()
         expect(step).to_be_disabled()
         self.assertEqual(calls.read_text().splitlines(), ["step", "step"])
 
@@ -347,17 +354,17 @@ class TransferFlow(BrowserCase):
         page.route("**/api/windows-iso-step", lambda route: delayed.append(route))
         with page.expect_request("**/api/windows-iso-step"):
             step.click()
-        page.locator('#f-lens [data-value="s50"]').click()
+        choose(page, "compass-lens", "s50")
         delayed[0].fulfill(response=delayed[0].fetch())
-        expect(status).to_contain_text("Ergebnis des vorherigen Windows-Schritts")
+        expect(status).to_contain_text("Ergebnis des vorherigen Windows-Schritts", ignore_case=True)
         expect(page.locator("#transfer-history")).to_contain_text("ISO 500 bestätigt zurückgelesen")
         expect(step).to_be_disabled()
 
     def test_windows_aperture_and_shutter_steps(self):
         page = self.page
         self.open_panel(self.companion)
-        page.locator("#transfer-source").select_option("usb")
-        picker = page.get_by_label("Windows-Test")
+        choose(page, "transfer-source", "usb")
+        picker = page.locator("#transfer-test")
         status = page.locator("#transfer-status")
         read = page.locator("#transfer-windows")
         step = page.locator("#transfer-windows-step")
@@ -372,7 +379,7 @@ class TransferFlow(BrowserCase):
              "Belichtungszeit ab 1/125 s um eine Stufe verkürzen", "1/160 s"),
         ]:
             with self.subTest(field=field):
-                picker.select_option(field)
+                choose(page, "transfer-test", field)
                 expect(step).to_have_text(button)
                 expect(step).to_be_disabled()
                 reading.write_text(json.dumps({"value": start, "stepKey": "ab" * 32}))
@@ -380,9 +387,9 @@ class TransferFlow(BrowserCase):
                 expect(status).to_contain_text(display)
                 expect(step).to_be_enabled()
                 self.assertEqual(log.read_text().splitlines() if log.exists() else [], calls)
-                picker.select_option("iso")
+                choose(page, "transfer-test", "iso")
                 expect(step).to_be_disabled()
-                picker.select_option(field)
+                choose(page, "transfer-test", field)
                 expect(step).to_be_disabled()
                 read.click()
                 expect(step).to_be_enabled()
@@ -398,7 +405,7 @@ class TransferFlow(BrowserCase):
         other.touch()
         self.addCleanup(other.unlink)
         reading.write_text(json.dumps({"value": 800, "stepKey": "ab" * 32}))
-        picker.select_option("aperture")
+        choose(page, "transfer-test", "aperture")
         read.click()
         expect(step).to_be_enabled()
         step.click()
@@ -410,8 +417,8 @@ class TransferFlow(BrowserCase):
     def test_windows_exposure_read_and_blocked_reasons(self):
         self.open_panel(self.companion)
         page = self.page
-        page.locator("#transfer-source").select_option("usb")
-        picker = page.get_by_label("Windows-Test")
+        choose(page, "transfer-source", "usb")
+        picker = page.locator("#transfer-test")
         reading = self.fixture / "exposure-reading"
         self.addCleanup(reading.unlink, missing_ok=True)
         for field, raw, block, expected, reason in [
@@ -423,7 +430,7 @@ class TransferFlow(BrowserCase):
         ]:
             with self.subTest(field=field, raw=raw):
                 reading.write_text(json.dumps({"value": raw, "stepBlock": block}))
-                picker.select_option(field)
+                choose(page, "transfer-test", field)
                 page.locator("#transfer-windows").click()
                 status = page.locator("#transfer-status")
                 expect(status).to_contain_text(expected)
@@ -436,7 +443,7 @@ class TransferFlow(BrowserCase):
         reject.touch()
         self.addCleanup(reject.unlink)
         self.open_panel(self.companion + "#s=landscape.tag.steh.sweet.tam&scene=water&water=soft")
-        self.page.locator("#transfer-source").select_option("usb")
+        choose(self.page, "transfer-source", "usb")
         self.page.locator("#transfer-read").click()
         self.page.locator("#transfer-apply").click()
         expect(self.page.locator("#transfer-status")).to_contain_text("Teilweise übernommen")
@@ -447,6 +454,42 @@ class TransferFlow(BrowserCase):
         self.assertEqual(writes.read_text().splitlines(), ["imgsettings/iso 100"])
         self.assertEqual(json.loads(state.read_text())["capturesettings/f-number"], "4")
         expect(self.page.locator("#transfer-apply")).to_be_disabled()
+
+    def test_acknowledged_write_needs_readback_and_error_persists_until_fixed(self):
+        page = self.page
+        self.open_panel(self.url + "#s=landscape.tag.steh.sweet.tam")
+        state = page.locator("#transfer-state")
+        problem = page.locator("#transfer-problem")
+        read = page.locator("#transfer-read")
+        apply = page.locator("#transfer-apply")
+        # Dieselbe sichtbare Gruppe mit Tastatur und Touch bedienen.
+        mode = page.get_by_role("radiogroup", name="Simulierter Kameramodus")
+        mode.get_by_role("radio", name="A · Blendenpriorität").press("ArrowRight")
+        expect(mode.get_by_role("radio", name="M · Manuell")).to_be_checked()
+        mode.get_by_role("radio", name="M · Manuell").press("ArrowLeft")
+        read.click()
+        expect(state).to_have_text("Verbunden")
+        page.evaluate("""() => {
+            const proto = TransferEngine.SimulationAdapter.prototype;
+            window.originalSimulationWrite = proto.write;
+            proto.write = async () => {};
+        }""")
+        apply.click()
+        expect(state).to_have_text("Geschrieben")
+        expect(problem).to_contain_text("lies die Istwerte neu")
+        expect(page.locator("#transfer-rows section").first).to_contain_text("Zielwert unbestätigt")
+        expect(page.locator("#transfer-rows")).not_to_contain_text("Rücklesung bestätigt")
+        read.click()
+        expect(state).to_have_text("Fehler")
+        expect(problem).to_be_visible()
+        page.evaluate("() => { TransferEngine.SimulationAdapter.prototype.write = window.originalSimulationWrite; }")
+        apply.click()
+        expect(state).to_have_text("Zurückgelesen")
+        expect(problem).to_be_hidden()
+        read.click()
+        expect(page.locator("#transfer-rows")).to_contain_text("Bereits eingestellt")
+        expect(page.locator("#transfer-rows")).not_to_contain_text("Geschrieben")
+        expect(apply).to_be_disabled()
 
     def test_invalid_file_and_offline_simulation(self):
         page = self.page
@@ -459,13 +502,16 @@ class TransferFlow(BrowserCase):
             {"name": "falsch.json", "mimeType": "application/json", "buffer": b'{"version":9}'}
         )
         expect(page.locator("#transfer-status")).to_contain_text("abgelehnt")
+        expect(page.locator("#transfer-file-problem")).to_contain_text("Wähle")
+        expect(page.locator("#transfer-state")).to_have_text("Fehler")
         expect(page.locator("#transfer-read")).to_be_disabled()
         page.locator("#transfer-current").click()
-        page.locator("#transfer-mode").select_option("M")
+        expect(page.locator("#transfer-file-problem")).to_be_hidden()
+        choose(page, "transfer-mode", "M")
         page.locator("#transfer-read").click()
         expect(page.locator("#transfer-manual")).to_contain_text("Moduswahlrad")
         expect(page.locator("#transfer-apply")).to_be_disabled()
-        page.locator("#transfer-mode").select_option("A")
+        choose(page, "transfer-mode", "A")
         page.locator("#transfer-read").click()
         expect(page.locator("#transfer-status")).to_contain_text("Simulation")
         page.locator("#transfer-apply").click()

@@ -18,8 +18,9 @@ const S={
 var $=function(i){return document.getElementById(i)};
 
 /* ---------- Navigation ---------- */
-const tabs = Array.from(document.querySelectorAll('nav button[data-t]'));
-const moreNav = $('more-nav');
+const tabs = Array.from(document.querySelectorAll('#nav [role="tab"]'));
+const directTab = hash => tabs.find(link => link.hash === hash)?.dataset.t;
+const plainClick = event => !event.defaultPrevented && !event.button && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
 let viewingLink = false;
 let slotView;
 let compassSlot = null;
@@ -35,11 +36,9 @@ function showTab(id) {
   for (const button of tabs) {
     const active = button.dataset.t === id;
     button.classList.toggle('on', active);
-    if (active) button.setAttribute('aria-current', 'page');
-    else button.removeAttribute('aria-current');
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
   }
-  moreNav.classList.toggle('active', !!moreNav.querySelector('[aria-current="page"]'));
-  moreNav.open = false;
   window.scrollTo(0, 0);
   S.set('tab', id);
   if (id === 't3') TipsUI.renderSetup(personalOptics);
@@ -55,7 +54,7 @@ function storeHistory(method = 'replaceState', url = location.href) {
   if (restoring) return;
   const hash = new URL(url, location.href).hash;
   history[method]({tab:activeTab(), hash, slotView:descriptor(slotView.current()),
-    compassView:{slot:descriptor(compassSlot), selection:st, linked:viewingLink}, tipSource}, '', url);
+    compassView:{slot:descriptor(compassSlot), selection:st, autoLight, linked:viewingLink}, tipSource}, '', url);
 }
 
 function visitTab(id, {picker = false, focus = true, slug = ''} = {}) {
@@ -63,7 +62,7 @@ function visitTab(id, {picker = false, focus = true, slug = ''} = {}) {
   if (previous !== 't4') tipSource = previous;
   const previousHash = location.hash;
   const cameFromLink = viewingLink;
-  let hash = '';
+  let hash = tabs.find(tab => tab.dataset.t === id).hash;
   if (id === 't4') hash = '#tipps' + (slug ? '/' + slug : '');
   if (id === 't1' && previous === 't2') {
     const current = slotView.current();
@@ -85,26 +84,33 @@ function visitTab(id, {picker = false, focus = true, slug = ''} = {}) {
   storeHistory(previous === id && previousHash === hash ? 'replaceState' : 'pushState', url);
   if (focus) title?.focus();
 }
-for (const button of tabs) button.addEventListener('click', () =>
-  visitTab(button.dataset.t, {picker:button.dataset.t === 't2'}));
-document.addEventListener('pointerdown', event => {
-  if (!moreNav.contains(event.target)) moreNav.open = false;
-});
-moreNav.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    moreNav.open = false;
-    moreNav.querySelector('summary').focus();
-  }
-});
+function activateTab(link) {
+  visitTab(link.dataset.t, {picker:link.dataset.t === 't2', focus:false});
+  link.focus();
+}
+for (const [i, link] of tabs.entries()) {
+  link.addEventListener('click', event => {
+    if (!plainClick(event)) return;
+    event.preventDefault();
+    activateTab(link);
+  });
+  link.addEventListener('keydown', event => {
+    const next = {ArrowRight:(i + 1) % tabs.length, ArrowLeft:(i + tabs.length - 1) % tabs.length,
+      Home:0, End:tabs.length - 1, ' ':i}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    activateTab(tabs[next]);
+  });
+}
 
 /* ---------- Kompass-Daten ---------- */
 var LENS = LegacyCompass.profiles;
 var OPT={
  lens:[],
- motiv:[["portrait","🧑 Porträt"],["gruppe","👥 Gruppe"],["street","🚶 Street"],["city","🌃 City Lights / Architektur"],["landscape","🏔️ Landschaft"]],
- licht:[["tag","☀️ Tag / Sonne"],["wolke","☁️ Bewölkt"],["daemm","🌆 Dämmerung / Raumlicht"],["nacht","🌙 Nacht"]],
- bew:[["steh","🧍 Stehend"],["geh","🚶 Gehend"],["act","🏃 Action"]],
- look:[["bokeh","🔮 Max Bokeh"],["sweet","🎯 Mehr Schärfentiefe"]]
+ motiv:[["portrait","Porträt"],["gruppe","Gruppe"],["street","Straße"],["city","Stadt & Architektur"],["landscape","Landschaft"]],
+ licht:[["tag","Sonne"],["wolke","Bewölkt"],["daemm","Dämmerung / Raumlicht"],["nacht","Nacht"]],
+ bew:[["steh","Steht still"],["geh","Geht"],["act","Schnell"]],
+ look:[["bokeh","Weicher Hintergrund"],["sweet","Mehr Schärfentiefe"]]
 };
 var defaults={lens:"tam",motiv:"street",licht:"tag",bew:"geh",look:"sweet"};
 var coreKeys=["motiv","licht","bew","look","lens"];
@@ -129,10 +135,6 @@ var st=normalizeState(storedState);
 // Alte Speicherstände enthalten keine Herkunft. Eine vorhandene Lichtwahl gilt als bewusst gewählt.
 let autoLight=!storedState||!allowed("licht",storedState.licht)||storedState.autoLight===true;
 function saveSelection(){
- if (!viewingLink) {
-   const item = descriptor(compassSlot);
-   S.set("st", JSON.stringify({...st, autoLight, slot:item?.id, slotSchema:item?.schema, intent:item?.intent}));
- }
  if (slotView && !restoring) {
    const url = viewingLink && activeTab() === 't1' ? shareUrl(st, compassSlot?.id, compassSlot?.plan) : location.href;
    storeHistory('replaceState',url);
@@ -181,7 +183,6 @@ function changeSelection(patch){
  if (sameSelection(next, normalizeState(st)) && !Object.hasOwn(patch, 'licht')) return;
  matchSlot(next);
  st = compassSlot ? {...compassSlot.plan.selection} : next;
- if (Object.hasOwn(patch, 'lens') || Object.hasOwn(patch, 'mm')) rememberOptics(st);
  if(Object.hasOwn(patch,"licht")){
   cancelWeather();
   autoLight=false;
@@ -193,43 +194,35 @@ function changeSelection(patch){
 function calc(selection){
  return CameraGuide.recommend(selection);
 }
-function btn(cls,txt){var b=document.createElement("button");b.className="chip "+cls;b.type="button";b.setAttribute("aria-label",txt.replace(/^[^\p{L}\p{N}]+/u,""));var sp=document.createElement("span");sp.textContent=txt;b.appendChild(sp);return b}
-function render(){
- // Ein Link kann vorübergehend ein fremdes Objektiv zeigen. Nur der Bag-Dialog ändert den Besitz.
- const visibleLenses=bag.includes(st.lens)?bag:[...bag,st.lens];
- OPT.lens=visibleLenses.map(k=>[k,LENS[k].s]);
- for(const [key,options] of Object.entries(OPT)){
-  const box=$("f-"+key);
-  // Auswahlknöpfe behalten ihren DOM-Knoten und damit den Tastaturfokus.
-  const ids=options.map(([id])=>id).join(" ");
-  if(box.dataset.options!==ids){
-   box.replaceChildren();
-   for(const [id,label] of options){
-    const button=btn("",label);
-    button.dataset.value=id;
-    button.addEventListener("click",()=>changeSelection({[key]:id}));
-    box.appendChild(button);
+function render() {
+ // Geteilte Objektive gehören zur aktuellen Aufnahme. Nur der Bag-Dialog ändert die persönliche Liste.
+ const visibleLenses = bag.includes(st.lens) ? bag : [...bag, st.lens];
+ OPT.lens = visibleLenses.map(id => [id, LENS[id].n.replace(/(\d)\.(\d)/g, "$1,$2")]);
+ for (const [key, options] of Object.entries(OPT)) {
+   const select = $("compass-" + key);
+   const signature = JSON.stringify(options);
+   if (select.dataset.options !== signature) {
+     select.replaceChildren(...options.map(([id, name]) => new Option(name, id)));
+     select.dataset.options = signature;
    }
-   box.dataset.options=ids;
-  }
-  for(const button of box.children){
-   const active=button.dataset.value===st[key];
-   button.classList.toggle("on",active);
-   button.setAttribute("aria-pressed",String(active));
-  }
+   select.value = st[key];
+   UIControls.syncChoice(select, $("label-" + key));
  }
  var o=compassSlot?.plan.recommendation || calc(st),L=LENS[st.lens];
  $("compass-title").textContent = compassSlot ? "Slot " + compassSlot.id + " im Kompass" : "Freie Einstellungen";
  $("compass-abgleich").hidden = !compassSlot;
- if (compassSlot) $("compass-abgleich").textContent = compassSlot.plan.confirmed ? "Zur Slotansicht" : "Zum Profilabgleich";
+ if (compassSlot) {
+   $("compass-abgleich").textContent = compassSlot.plan.confirmed ? "Zur Slotansicht" : "Zum Profilabgleich";
+   $("compass-abgleich").href = shareUrl(compassSlot.plan.selection, compassSlot.id, compassSlot.plan);
+ }
  const node = (tag, text, cls) => {
    const result = document.createElement(tag);
-   if (text !== undefined) result.textContent = text;
+   if (text !== undefined) result.textContent = UIControls.displayValue(text);
    if (cls) result.className = cls;
    return result;
  };
  $("subject-style").hidden = st.motiv === "landscape" || Boolean(st.technique);
- $("shooting-warnings").replaceChildren(...o.w.map(text => node("div", text, "warn")));
+ $("shooting-warnings").replaceChildren(...o.w.map(text => node("div", "⚠ " + text, "warn")));
  const head = node("div", undefined, "hh");
  head.append(node("span", o.slot, "pill"), node("span", L.n, "mu"));
  const viewfinder = node("div", undefined, "evf");
@@ -245,14 +238,18 @@ function render(){
    "ISO AUTO Min. VS · Die Kamera misst die Belichtungszeit. Am ISO-Limit kann sie länger werden.";
  viewfinder.append(info, exposure, node("div", timing, "mu"));
  $("readout").replaceChildren(head, viewfinder);
- const table = node("table");
+ const list = node("dl", undefined, "settings-list");
  const rows = [...exposureRows(o), ["Brennweite", o.fl], ["Zeit einstellen", o.how]];
+ const states = {ready:"Nach dem Abruf bereit", setup:"Einmal einrichten", change:"Diesen Wert ändern", check:"Am Display prüfen"};
  for (const [label, value] of rows) {
-   const row = table.insertRow();
-   row.insertCell().textContent = label;
-   row.insertCell().textContent = value;
+   const description = node("dd", value);
+   const target = compassSlot?.plan.targetSettings.find(row => row.label === label);
+   const status = states[target?.status] || (label === "Zeit einstellen" ? "Bedienhinweis" :
+     label === "Belichtungszeit" && o.mode === "A" ? "Kameramessung" : "Startwert");
+   description.append(node("small", status, "setting-status"));
+   list.append(node("dt", label), description);
  }
- $("shooting-settings").replaceChildren(table);
+ $("shooting-settings").replaceChildren(list);
  if(st.motiv!=="landscape"){
   for(const text of o.tip){
    const note=document.createElement("p");
@@ -262,7 +259,7 @@ function render(){
  }
  const timeLabel = o.shutter.kind === "fixed" ? "Feste Zeit " :
    o.shutter.kind === "metered" ? "Belichtungszeit nach Kameramessung. " : "ISO AUTO Min. VS ";
- $("sr").textContent = o.slot + ", Modus " + o.mode + ", Blende f/" + o.f + ", " + timeLabel +
+ $("sr").textContent = o.slot + ", Modus " + o.mode + ", Blende f/" + UIControls.displayValue(o.f) + ", " + timeLabel +
    (o.shutter.kind === "metered" ? "" : time + ", ") + "ISO " + o.iso + ".";
  const instructions = o.steps;
  $("steps-heading").hidden = !instructions.length;
@@ -299,7 +296,7 @@ try{
     registration.addEventListener("updatefound",function(){
      var worker=registration.installing;
      if(worker && navigator.serviceWorker.controller) worker.addEventListener("statechange",function(){
-      if(worker.state==="installed") toast("Neue Version verfügbar. Die Seite wird aktualisiert.");
+      if(worker.state==="installed") toast("Eine neue Version ist bereit. Lade die Seite bei Gelegenheit neu.");
      });
     });
    }).catch(function(){});
@@ -312,40 +309,91 @@ function toast(m){var d=document.createElement("div");d.className="toast";d.setA
 var MD=$("md");
 var opener=null;
 function setInert(v){["header","main","nav"].forEach(function(s){var e=document.querySelector(s);if(e){if(v)e.setAttribute("inert","");else e.removeAttribute("inert")}})}
-function openMd(ti,h){opener=moreNav.contains(document.activeElement)?moreNav.querySelector('summary'):document.activeElement;moreNav.open=false;$("mdt").textContent=ti;$("mdb").innerHTML=h;MD.hidden=false;setInert(true);MD.querySelector(".sh").focus()}
-function closeMd(){MD.hidden=true;setInert(false);if(opener&&opener.focus)opener.focus();opener=null}
-MD.addEventListener("keydown",function(e){
- if(e.key==="Escape"){closeMd();return}
- if(e.key!=="Tab")return;
- var sh=MD.querySelector(".sh"),f=[].slice.call(sh.querySelectorAll("button,input"));if(!f.length)return;
- var a=f[0],z=f[f.length-1],cur=document.activeElement;
- if(e.shiftKey&&(cur===a||cur===sh)){e.preventDefault();z.focus()}
- else if(!e.shiftKey&&cur===z){e.preventDefault();a.focus()}
+function makeNode(tag, text, attrs = {}) {
+ const item = document.createElement(tag);
+ if (text !== null && text !== undefined) item.textContent = text;
+ for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, value);
+ return item;
+}
+
+function openMd(title, ...content) {
+ opener = document.activeElement;
+ $("mdt").textContent = title;
+ $("mdb").replaceChildren(...content);
+ MD.hidden = false;
+ setInert(true);
+ MD.querySelector(".sh").focus();
+}
+function closeMd() {
+ MD.hidden = true;
+ setInert(false);
+ if (opener?.isConnected) opener.focus();
+ opener = null;
+}
+MD.addEventListener("keydown", event => {
+ if (event.key === "Escape") { closeMd(); return; }
+ if (event.key !== "Tab") return;
+ const controls = Array.from(MD.querySelectorAll("button, input, select, textarea, a[href]"))
+   .filter(el => !el.disabled && el.getClientRects().length);
+ if (!controls.length) return;
+ const first = controls[0];
+ const last = controls[controls.length - 1];
+ if (event.shiftKey && [first, MD.querySelector(".sh")].includes(document.activeElement)) {
+   event.preventDefault(); last.focus();
+ } else if (!event.shiftKey && document.activeElement === last) {
+   event.preventDefault(); first.focus();
+ }
 });
-$("mdx").addEventListener("click",closeMd);
-MD.addEventListener("click",function(e){if(e.target===MD)closeMd()});
-$("appb").addEventListener("click",function(){openMd("App installieren","<ol><li><b>iOS Safari:</b> Teilen → Zum Home-Bildschirm</li><li><b>Android Chrome:</b> Menü (⋮) → App installieren (oder Zum Startbildschirm hinzufügen)</li></ol><p class='mu'>Dann startet der Spickzettel wie eine App im Vollbild, ohne Adressleiste.</p>")});
-function openBag(){
+$("mdx").addEventListener("click", closeMd);
+MD.addEventListener("click", event => { if (event.target === MD) closeMd(); });
+
+function openBag() {
  const savedBag = savedJSON("bag");
  const customized = Array.isArray(savedBag) && savedBag.some(id => allowed("lens",id));
- const hint = customized ? "Wähle die Objektive für deinen Kompass." : "Drei Beispiele sind vorausgewählt. Wähle deine eigenen Objektive.";
- var h = '<p class="mu">' + hint + '</p>';
- Object.keys(LENS).forEach(function(k){h+='<label class="ck"><input type="checkbox" data-l="'+k+'"'+(bag.indexOf(k)>=0?" checked":"")+'><span>'+LENS[k].n+'</span></label>'});
- openMd("Meine Objektive",h);
-}
-$("bagb").addEventListener("click",openBag);
-$("mdb").addEventListener("change",function(e){
- var i=e.target;if(!i.dataset||!i.dataset.l)return;
- var k=i.dataset.l,nb=Object.keys(LENS).filter(function(x){return x===k?i.checked:bag.indexOf(x)>=0});
- if(!nb.length){i.checked=true;return}
- bag=nb;S.set("bag",JSON.stringify(bag));
- if (!bag.includes(personalOptics.lens)) {
-   const replacement = normalizeState({...st, lens: bag[0], mm: undefined});
-   rememberOptics(replacement);
+ const hint = makeNode("p", (customized ? "" : "Drei Beispiele sind vorausgewählt. ") +
+   "Wähle deine Objektive. Für mehrere Einträge hältst du am Computer Strg oder ⌘ gedrückt.", {id:"bag-help"});
+ const label = makeNode("label", "Objektive für deinen Kompass", {for:"bag-lenses"});
+ const select = makeNode("select", null, {id:"bag-lenses", multiple:"", size:"9", "aria-describedby":"bag-help bag-note"});
+ for (const [id,lens] of Object.entries(LENS)) {
+   const option = new Option(lens.n.replace(/(\d)\.(\d)/g, "$1,$2"), id);
+   option.selected = bag.includes(id);
+   select.add(option);
  }
- if(k===st.lens&&!i.checked)changeSelection({lens:bag[0]});else render();
- slotView.refreshBag(i.checked ? null : k);
-});
+ const save = makeNode("button", "Objektivauswahl speichern", {type:"button", id:"bag-save", class:"slot-primary-button"});
+ const note = makeNode("p", "", {id:"bag-note", role:"status", "aria-live":"polite"});
+ const selected = () => Array.from(select.selectedOptions, option => option.value);
+ function validateBag() {
+   const next = selected();
+   const same = next.length === bag.length && next.every(id => bag.includes(id));
+   save.disabled = !next.length || (customized && same);
+   select.setAttribute("aria-invalid", String(!next.length));
+   note.textContent = !next.length ? "Wähle mindestens ein Objektiv." : customized && same ?
+     "Deine gespeicherte Auswahl ist aktuell." : next.length + (next.length === 1 ? " Objektiv ausgewählt." : " Objektive ausgewählt.");
+ }
+ select.addEventListener("change", validateBag);
+ save.addEventListener("click", () => {
+   const next = selected();
+   if (!next.length || save.disabled) return;
+   const previous = bag;
+   bag = next;
+   S.set("bag", JSON.stringify(bag));
+   if (!bag.includes(personalOptics.lens)) {
+     const replacement = normalizeState({...st, lens:bag[0], mm:undefined});
+     rememberOptics(replacement);
+   }
+   if (previous.includes(st.lens) && !bag.includes(st.lens)) changeSelection({lens:bag[0]});
+   else render();
+   const slotLens = slotView.current()?.plan.selection.lens;
+   slotView.refreshBag(previous.includes(slotLens) && !bag.includes(slotLens) ? slotLens : null);
+   closeMd();
+   const openedFromSlot = activeTab() === 't2';
+   const feedback = openedFromSlot ? $("slot-bag-feedback") : $("bag-feedback");
+   if (feedback) feedback.textContent = "Deine Objektivauswahl ist übernommen.";
+ });
+ openMd("Welche Objektive nutzt du?", label, hint, select, save, note);
+ validateBag();
+}
+$("bagb").addEventListener("click", openBag);
 
 /* ---------- Teilen ---------- */
 var MN={portrait:"Porträt",gruppe:"Gruppe",street:"Street",city:"City Lights",landscape:"Landschaft"},LN={tag:"Tag / Sonne",wolke:"Bewölkt",daemm:"Dämmerung / Raumlicht",nacht:"Nacht"},BN={steh:"Stehend",geh:"Gehend",act:"Action"},KN={bokeh:"Max Bokeh",sweet:"Mehr Schärfentiefe"};
@@ -400,7 +448,7 @@ function drawCard(canvas, {selection, recommendation:r, plan}) {
    x.font = weight + " " + size + "px system-ui, sans-serif";
    const font = x.font;
    let line = "";
-   for (const word of String(text).split(/\s+/)) {
+   for (const word of UIControls.displayValue(text).split(/\s+/)) {
      const next = line ? line + " " + word : word;
      if (line && x.measureText(next).width > right - left) {
        lines.push({text:line, left, y, font, color});
@@ -441,12 +489,9 @@ function drawCard(canvas, {selection, recommendation:r, plan}) {
  rows.push(["Brennweite", selection.mm + " mm"]);
  const rules = [];
  for (const [label, value] of rows) {
-   const top = y;
-   block(label, {right:425, size:28, color:"#b8c5bd"});
-   const labelEnd = y;
-   y = top;
-   block(value, {left:445, size:32, weight:650});
-   y = Math.max(y, labelEnd) + 10;
+   block(label, {size:48, color:"#b8c5bd"});
+   block(value, {size:54, weight:650});
+   y += 8;
    rules.push(y);
    y += 12;
  }
@@ -467,7 +512,18 @@ function drawCard(canvas, {selection, recommendation:r, plan}) {
 let shareContext;
 function openShare(slotId, plan){
  shareContext = {slotId, plan, selection: plan?.selection || st, recommendation: plan?.recommendation || calc(st)};
- openMd("📤 Einstellung teilen",'<canvas id="cv" class="cv" role="img" aria-label="Vorschaubild der gewählten Einstellung zum Teilen"></canvas><button class="chip on" type="button" id="shs"><span>Teilen (Instagram, WhatsApp …)</span></button><button class="chip" type="button" id="shd"><span>Bild speichern</span></button><button class="chip" type="button" id="shl"><span>Link kopieren</span></button><p class="mu" id="shm">Der Link öffnet die App mit genau dieser Einstellung.</p>');
+ const canvas = makeNode("canvas", "", {id:"cv", class:"cv", role:"img", "aria-label":"Vorschau der PNG-Karte mit den gewählten Aufnahmewerten"});
+ const link = makeNode("button", "Link kopieren", {id:"shl", type:"button", class:"slot-primary-button"});
+ const image = makeNode("button", "PNG-Karte speichern", {id:"shd", type:"button", class:"chip"});
+ const share = makeNode("button", "System-Teilen öffnen", {id:"shs", type:"button", class:"chip"});
+ share.hidden = typeof navigator.share !== "function";
+ const note = makeNode("p", "", {id:"shm", role:"status", "aria-live":"polite"});
+ const fallbackLabel = makeNode("label", "Link zum Kopieren", {for:"share-link-fallback",id:"share-link-label"});
+ const fallback = makeNode("input", null, {id:"share-link-fallback",type:"text",readonly:"", "aria-describedby":"shm"});
+ fallbackLabel.hidden = fallback.hidden = true;
+ const preview = makeNode("details");
+ preview.append(makeNode("summary", "PNG-Karte ansehen"), canvas);
+ openMd("Wie möchtest du die Einstellung teilen?", link, image, share, note, fallbackLabel, fallback, preview);
  drawCard($("cv"),shareContext);
 }
 function cardBlob(cb){drawCard($("cv"),shareContext);$("cv").toBlob(cb,"image/png")}
@@ -479,16 +535,49 @@ $("mdb").addEventListener("click",function(e){
  const st=shareContext.selection;
  const sharedLink=shareUrl(st,shareContext.slotId,shareContext.plan);
  var m=$("shm");
- if(id==="shl"){var u=sharedLink;
-  var done=function(){m.textContent="Link kopiert."},fail=function(){m.textContent=u};
-  try{navigator.clipboard.writeText(u).then(done,fail)}catch(er){fail()}return}
+ if (id === "shl") {
+   const fallback = () => {
+     const field = $("share-link-fallback");
+     if (!field) return;
+     $("share-link-label").hidden = field.hidden = false;
+     field.value = sharedLink;
+     m.textContent = "Du kannst den Link hier markieren und selbst kopieren.";
+     field.focus(); field.select();
+   };
+   try {
+     navigator.clipboard.writeText(sharedLink).then(() => {
+       if (m.isConnected) {
+         $("share-link-fallback").hidden = $("share-link-label").hidden = true;
+         m.textContent = "Link kopiert.";
+       }
+     }, fallback);
+   } catch { fallback(); }
+   return;
+ }
+ const plan = shareContext.plan;
+ const title = "Sony α6400 · " + (plan?.slot.name || MN[st.motiv]);
+ function handoff(file) {
+   const data = {title, url:sharedLink};
+   if (file && navigator.canShare?.({files:[file]})) data.files = [file];
+   navigator.share(data).then(() => { m.textContent = "An die gewählte App übergeben."; },
+     error => { m.textContent = error.name === "AbortError" ? "Du hast das Teilen abgebrochen." :
+       "Dein Gerät hat das Teilen abgelehnt. Wähle „Link kopieren“ oder „PNG-Karte speichern“."; });
+ }
+ if (id === "shs" && !navigator.canShare?.({files:[new File([], "karte.png", {type:"image/png"})]})) {
+   handoff();
+   return;
+ }
  cardBlob(function(bl){
-  if(!bl){m.textContent="Bild konnte nicht erstellt werden.";return}
-  var f=new File([bl],"a6400-"+st.motiv+"-"+st.licht+".png",{type:"image/png"});
-  if(id==="shs"&&navigator.share){
-   var d={title:"Sony α6400 Spickzettel",text:MN[st.motiv]+" · "+LN[st.licht]+": meine α6400-Einstellung "+sharedLink};
-   if(navigator.canShare&&navigator.canShare({files:[f]}))d.files=[f];else d.url=sharedLink;
-   navigator.share(d).catch(function(){});return}
+  if (!bl) { m.textContent = "Die PNG-Karte fehlt. Versuch es erneut."; return; }
+  const slug = plan ? (plan.archived ? "archiv-" : "") + "mr-" + plan.slot.id.toLowerCase() + "-" + plan.slot.name :
+    MN[st.motiv] + "-" + LN[st.licht];
+  const filename = slug.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue")
+    .replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
+  const f = new File([bl], "sonya6400-" + filename + ".png", {type:"image/png"});
+  if (id === "shs") {
+    handoff(f);
+    return;
+  }
   const a = document.createElement("a");
   const downloadUrl = URL.createObjectURL(bl);
   a.href = downloadUrl;
@@ -497,7 +586,7 @@ $("mdb").addEventListener("click",function(e){
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-  m.textContent=id==="shs"?"Teilen wird hier nicht unterstützt. Das Bild wurde gespeichert.":"Bild gespeichert.";
+  m.textContent="Der PNG-Download wurde angefordert.";
  });
 });
 
@@ -549,7 +638,7 @@ function weatherReading(data){
 function detect(){
  cancelWeather();
  const generation=weatherGeneration;
- WX.textContent="Standort wird geprüft …";
+ WX.textContent="Lädt … Dein Standort wird für die Lichtschätzung geprüft.";
  function fallback(why){
   if(generation===weatherGeneration)setLight(byClock(),why+" Schätzung nach Uhrzeit.");
  }
@@ -593,7 +682,7 @@ function rememberSlot() {
 
 slotView = SlotUI.mount({
   store: S, lensState: () => personalOptics, rememberOptics, getBag: () => bag,
-  openBag, changed: rememberSlot, share: openShare,
+  openBag, changed: rememberSlot, share: openShare, linkFor:(id, plan) => shareUrl(plan.selection, id, plan),
   inspect() { visitTab('t1'); }
 });
 
@@ -622,10 +711,12 @@ function restoreCompass(item) {
     }
   }
   viewingLink = item.linked === true;
+  if (typeof item.autoLight === "boolean") autoLight = item.autoLight;
 }
 
-$('compass-abgleich').addEventListener('click', () => {
-  if (!compassSlot) return;
+$('compass-abgleich').addEventListener('click', event => {
+  if (!compassSlot || !plainClick(event)) return;
+  event.preventDefault();
   restoreSlot(descriptor(compassSlot));
   visitTab('t2', {focus:false});
   $('slot-title').focus();
@@ -637,10 +728,14 @@ function showTips(slug) {
   const result = item?.plan.recommendation || (tipSource === 't1' ? calc(st) : null);
   const context = result ? {mode:result.mode, isoKind:result.isoTarget.kind,
     slotId:item?.id, archived:item?.plan.archived, lens:selection.lens, mm:selection.mm, shutter:result.shutter} : {};
-  return TipsUI.render(slug, context);
+  const heading = TipsUI.render(slug, context);
+  if (item) $('tips-back-slot').href = shareUrl(item.plan.selection, item.id, item.plan);
+  return heading;
 }
 
-$('tips-back-slot').addEventListener('click', () => {
+$('tips-back-slot').addEventListener('click', event => {
+  if (!plainClick(event)) return;
+  event.preventDefault();
   if (tipSource === 't1' && compassSlot) restoreSlot(descriptor(compassSlot));
   visitTab('t2', {focus:false});
   $('slot-title').focus();
@@ -658,7 +753,7 @@ function restorePage() {
   const hasEntry = entry?.hash === location.hash;
   const last = hasEntry ? entry.tab : S.get('tab');
   const tipRoute = /^#tipps(?:\/([^/]*))?$/.exec(location.hash);
-  let tab = tabExists(last) ? last : 't2';
+  let tab = directTab(location.hash) || (tabExists(last) ? last : 't2');
   let slug = '';
   restoring = true;
   try {
@@ -687,7 +782,7 @@ function restorePage() {
         intent:storedState.intent, selection:storedState} : null;
       restoreCompass(hasEntry && entry.compassView ? entry.compassView : {slot:legacy, selection:initialSelection});
       if (!restoreSlot(hasEntry ? entry.slotView : null)) slotView.picker();
-      if (tipRoute || last === 't5') {
+      if (tipRoute || (!location.hash && last === 't5')) {
         tab = 't4';
         slug = tipRoute?.[1] || (last === 't5' ? 'lightroom' : '');
         if (!tipRoute) history.replaceState(entry, '', '#tipps/' + slug);
@@ -701,6 +796,9 @@ function restorePage() {
   storeHistory();
 }
 
+for (const key of Object.keys(OPT)) {
+  $("compass-" + key).addEventListener("change", event => changeSelection({[key]:event.target.value}));
+}
 restorePage();
 window.addEventListener('popstate', () => {
   if (location.hash !== '#main') restorePage();
