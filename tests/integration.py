@@ -4,7 +4,7 @@ import json
 import struct
 import unittest
 from playwright.sync_api import expect
-from browser_case import BrowserCase
+from browser_case import BrowserCase, choose
 
 
 class CompassFlow(BrowserCase):
@@ -153,7 +153,8 @@ class CompassFlow(BrowserCase):
         self.assertNotIn("bereit", picture.lower())
         self.assertEqual(page.evaluate("window.clippedText"), [])
         with page.expect_download() as image:
-            page.get_by_role("button", name="Bild speichern").click()
+            page.get_by_role("button", name="PNG-Karte speichern").click()
+        self.assertRegex(image.value.suggested_filename, r"^sonya6400-[a-z0-9-]+\.png$")
         png = Path(image.value.path()).read_bytes()
         self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(struct.unpack(">I", png[16:20])[0], 1080)
@@ -170,7 +171,7 @@ class CompassFlow(BrowserCase):
         expect(other.locator("#slot-status")).not_to_have_text("Nach dem Abruf bereit")
         self.assertEqual(other.evaluate("JSON.parse(localStorage.bag)"), ["s50"])
         self.assertEqual(other.evaluate("JSON.parse(localStorage.optics).lens"), "s50")
-        expect(other.locator("#slot-lens")).to_have_value("tam")
+        expect(other.locator('input[name="slot-lens"][value="tam"]')).to_be_checked()
         page.keyboard.press("Escape")
         expect(page.locator("#slot-share")).to_be_focused()
         page.locator("#slot-expert").click()
@@ -194,7 +195,7 @@ class CompassFlow(BrowserCase):
                 self.navigate("t2")
                 page.locator('#slot-picker [data-slot="3"]').click()
                 page.locator("#slot-optics > summary").click()
-                page.locator("#slot-lens").select_option(lens)
+                choose(page, "slot-lens", lens)
                 self.confirm_base()
                 self.variant("tripod")
                 steps = page.locator("#slot-steps")
@@ -207,7 +208,7 @@ class CompassFlow(BrowserCase):
                 expect(steps).not_to_contain_text("Min. VS")
                 self.variant("base")
                 expect(page.locator("#slot-steps li")).to_have_count(0)
-                expect(page.locator("#slot-detail")).to_contain_text("abrufen", ignore_case=True)
+                expect(page.locator("#slot-recall")).to_contain_text("Wahlrad MR → 3 → Mitte")
                 page.locator("#slot-expert").click()
                 page.locator("#transfer-panel > summary").click()
                 expect(page.locator("#transfer-panel")).to_contain_text("Standard")
@@ -223,12 +224,13 @@ class CompassFlow(BrowserCase):
         page = self.page
         page.locator("#slot-optics > summary").click()
         page.locator("#slot-bag").click()
-        page.locator('[data-l="sg16"]').check()
-        page.locator("#mdx").click()
-        lens = page.locator("#slot-lens")
-        lens.select_option("sg16")
+        bag = page.locator("#bag-lenses")
+        selected = bag.evaluate("s => Array.from(s.selectedOptions, o => o.value)")
+        bag.select_option([*selected, "sg16"])
+        page.locator("#bag-save").click()
+        choose(page, "slot-lens", "sg16")
         self.confirm_base()
-        lens.select_option("t210")
+        choose(page, "slot-lens", "t210")
         mm = page.locator("#slot-mm")
         mm.fill("100")
         mm.press("Tab")
@@ -249,12 +251,12 @@ class CompassFlow(BrowserCase):
         expect(page.locator("#slot-steps")).not_to_contain_text("f/2,8")
         expect(page.locator("#slot-steps")).not_to_contain_text("f/5,6")
         self.variant("base")
-        lens.select_option("sg16")
+        choose(page, "slot-lens", "sg16")
         expect(page.locator("#slot-feedback")).to_have_attribute("data-state", "ready")
         fresh = self.context.new_page()
         fresh.goto(self.url)
         fresh.locator('#slot-picker [data-slot="1"]').click()
-        expect(fresh.locator("#slot-lens")).to_have_value("sg16")
+        expect(fresh.locator('input[name="slot-lens"][value="sg16"]')).to_be_checked()
 
     def test_old_slot_link_preserves_portrait_or_sport(self):
         for fragment, expected in (
@@ -279,28 +281,30 @@ class CompassFlow(BrowserCase):
                 self.page.goto(self.url + fragment)
                 expect(self.page.locator("#t1")).to_be_visible()
                 expect(self.page.locator("#slot-detail")).to_be_hidden()
-                expect(self.page.locator("#f-motiv [aria-pressed=true]")).to_have_attribute("data-value", subject)
+                expect(self.page.locator("#compass-motiv")).to_have_value(subject)
 
     def test_compass_details_navigation_and_bag_dialog(self):
         page = self.page
         page.goto(self.url + "#s=gruppe.nacht.geh.bokeh.t210&mm=210")
         hud = page.locator("#hud")
         hud.get_by_text("Alle Einstellungen und Hinweise", exact=True).click()
-        values = hud.locator("table tr").evaluate_all(
-            "(rows) => Object.fromEntries(rows.map(row => [...row.cells].map(td => td.textContent)))"
-        )
-        self.assertEqual(values["Blende"], "f/6.3")
+        values = hud.locator("#shooting-settings dt").evaluate_all("""labels => Object.fromEntries(
+            labels.map(label => [label.textContent, label.nextElementSibling.firstChild.textContent]))""")
+        statuses = hud.locator("#shooting-settings dd > small")
+        expect(statuses).to_have_count(len(values))
+        self.assertTrue(all(status.strip() for status in statuses.all_text_contents()))
+        self.assertEqual(values["Blende"], "f/6,3")
         self.assertEqual(values["Brennweite"], "210 mm")
         for tab in ("t3", "t4"):
             button = page.locator(f'nav [data-t="{tab}"]')
             self.navigate(tab)
             expect(page.locator("#" + tab)).to_be_visible()
-            expect(button).to_have_attribute("aria-current", "page")
+            expect(button).to_have_attribute("aria-selected", "true")
         self.navigate("t1")
         page.locator("#bagb").click()
         page.locator("#mdx").focus()
         page.keyboard.press("Tab")
-        expect(page.locator("#mdb input").first).to_be_focused()
+        expect(page.locator("#bag-lenses")).to_be_focused()
         page.keyboard.press("Escape")
         expect(page.locator("#bagb")).to_be_focused()
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 360)
@@ -322,7 +326,7 @@ class CompassFlow(BrowserCase):
             self.assertIn(label, labels)
         self.assertIn("Vorrang: Scharfe Blätter", " ".join(labels))
         with page.expect_download() as pending:
-            page.get_by_role("button", name="Bild speichern").click()
+            page.get_by_role("button", name="PNG-Karte speichern").click()
         download = pending.value
         png = Path(download.path()).read_bytes()
         self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
@@ -332,7 +336,7 @@ class CompassFlow(BrowserCase):
         page.keyboard.press("Escape")
         expect(page.locator("#shb")).to_be_focused()
         page.set_viewport_size({"width": 740, "height": 360})
-        page.locator("#guide-scene").select_option("stars")
+        choose(page, "guide-scene", "stars")
         expect(page.locator("#steps")).to_contain_text("Fokuslupe")
         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 

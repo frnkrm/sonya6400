@@ -29,7 +29,7 @@ test("C-01/04: A-Vorschau und Übertragung trennen Auto ISO, Grenzen und Min. VS
   assert.deepEqual(statuses(plan), ["ready", "ready", "manual"]);
   assert.equal(plan.rows[0].target, "auto");
   assert.equal(plan.rows[2].target, null);
-  assert.match(plan.manual.join(" "), /100–3200.*1\/125/);
+  assert.match(plan.manual.join(" "), /100–3\.200.*1\/125/);
   assert.deepEqual(adapter.writes, []);
   const result = await apply(adapter, landscape, snapshot);
   assert.equal(result.status, "confirmed");
@@ -45,8 +45,10 @@ test("C-04: real gelesene Istwerte, eine Schreiboperation pro Ziel, bereits pass
   assert.equal(result.status, "confirmed");
   assert.deepEqual(result.rows.map(row => row.current), [100,8,1/250]);
   assert.deepEqual(statuses(result), ["verified","verified","verified"]);
+  assert.deepEqual(result.written, ["iso", "aperture", "shutter"]);
   const repeated = await apply(adapter, manual, result.snapshot);
   assert.equal(repeated.status, "unchanged");
+  assert.deepEqual(repeated.written, []);
   assert.deepEqual(statuses(repeated), ["already","already","already"]);
   assert.deepEqual(adapter.writes, ["iso","aperture","shutter"]);
 });
@@ -88,6 +90,7 @@ test("C-04: abgewiesene Blende kennzeichnet bestätigte ISO und überspringt die
   const result = await apply(adapter, manual, await adapter.read());
   assert.equal(result.status,"partial");
   assert.deepEqual(statuses(result), ["verified","rejected","skipped"]);
+  assert.deepEqual(result.written, ["iso"]);
   assert.deepEqual(adapter.writes, ["iso"]);
   assert.equal(result.rows[0].current, 100);
 });
@@ -128,6 +131,7 @@ test("C-04: ausbleibende und abweichende Rücklesung bewirken keinen zweiten Sch
     assert.deepEqual(adapter.writes, ["iso"]);
     assert.equal(result.status, "failed");
     assert.equal(result.rows[0].status, current === null ? "unverified" : "mismatch");
+    assert.deepEqual(result.written, ["iso"]);
     assert.equal(result.rows[0].current, current);
     assert.equal(result.stale, true);
   }

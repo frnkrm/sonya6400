@@ -1,22 +1,27 @@
 .photo-workbench { color-scheme: dark; }
-.photo-workbench section { margin-top: 1.25rem; }
-.photo-workbench label { display: block; margin: .8rem 0; color: var(--tx); }
-.photo-workbench input:not([type=checkbox]), .photo-workbench select {
+.photo-workbench section { margin-top: 24px; }
+.photo-workbench .pt-field { margin: 16px 0; min-width: 0; }
+.pt-field > label { display: block; margin-bottom: 8px; color: var(--tx); font-weight: 600; }
+.pt-field > input, .pt-field > select {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 46px;
-  margin-top: .3rem;
-  padding: .55rem .7rem;
+  min-height: 48px;
+  padding: 8px;
   border: 1px solid #616678;
-  border-radius: .6rem;
+  border-radius: 8px;
   background: var(--s2);
   color: var(--tx);
   font: inherit;
+  font-size: 1rem;
 }
-.photo-workbench .pt-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; }
-.pt-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--or); }
-.photo-workbench output { display: block; margin: .6rem 0; color: var(--tx); }
-.photo-workbench output:empty, .photo-workbench [hidden] { display: none; }
-.photo-workbench .pt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0 .8rem; }
-.photo-workbench .pt-sources a { color: var(--or2); }
+.pt-check { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.pt-check input { width: 24px; height: 24px; accent-color: var(--or); }
+.pt-check span { color: var(--mu); }
+.pt-hint, .pt-error { display: block; margin-top: 8px; }
+.pt-hint { color: var(--mu); }
+.pt-error { color: var(--wa); }
+.photo-workbench output { display: block; margin: 8px 0; color: var(--tx); }
+.photo-workbench output:empty, .photo-workbench [hidden], .pt-error:empty { display: none; }
+.pt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 0 16px; }
+.photo-workbench a { display: inline-flex; align-items: center; min-height: 48px; color: var(--or2); }

@@ -46,35 +46,37 @@
     };
     const manual = [];
     if (snapshot.mode !== profile.mode) {
-      manual.push("Moduswahlrad auf " + profile.mode + " stellen und Kamera erneut lesen.");
+      manual.push("Stell das Moduswahlrad auf " + profile.mode + " und lies die Kamera erneut.");
     }
     if (profile.iso.kind === "auto") {
-      manual.push("Auto-ISO-Grenzen " + profile.iso.min + "–" + profile.iso.max + " an der Kamera einstellen.");
+      manual.push("Stell die Auto-ISO-Grenzen " + profile.iso.min.toLocaleString("de-DE") + "–" +
+        profile.iso.max.toLocaleString("de-DE") + " an der Kamera ein.");
     }
     if (!scope && profile.shutter.kind === "minAuto") {
       const denominator = 1 / profile.shutter.seconds;
-      const time = Number.isInteger(denominator) && denominator > 1 ? "1/" + denominator : profile.shutter.seconds;
-      manual.push("ISO AUTO Min. VS auf " + time + " s als Umschaltschwelle einstellen.");
+      const time = Number.isInteger(denominator) && denominator > 1 ? "1/" + denominator : profile.shutter.seconds.toLocaleString("de-DE", {maximumFractionDigits: 6});
+      manual.push("Stell die Umschaltschwelle „ISO AUTO Min. VS“ auf " + time + " s.");
     }
-    if (!scope) manual.push("Profilobjektiv und " + profile.focalMm + " mm vor Ort prüfen. Fokus, Stabilisierung und Bildfolge gemäß Bedienfolge einstellen.");
+    if (!scope) manual.push("Prüfe das Objektiv bei " + profile.focalMm.toLocaleString("de-DE") +
+      " mm und stell Fokus, Stabilisierung und Bildfolge an der Kamera ein.");
     const selected = scope === "iso" ? ["iso"] : fields;
     const rows = selected.map(field => {
       const target = targets[field];
       const {current, writable, choices, relative} = snapshot.fields[field];
       let message;
       if (target === null) message = profile.shutter.kind === "minAuto"
-        ? "Umschaltschwelle manuell einstellen." : "Die Kamera bestimmt die Zeit.";
-      else if (snapshot.mode !== profile.mode) message = "Zuerst den Moduswahlrad-Schritt ausführen.";
-      else if (current === null) message = "Istwert kann nicht gelesen werden.";
+        ? "Stell die Umschaltschwelle an der Kamera ein." : "Die Kamera bestimmt die Zeit.";
+      else if (snapshot.mode !== profile.mode) message = "Stell das Moduswahlrad auf " + profile.mode + ".";
+      else if (current === null) message = "Du kannst den Istwert am Kameradisplay prüfen.";
       else if (current === target) return {field, target, current, status: "already"};
       else if (!writable) message = "Die Kamera erlaubt hierfür keinen Schreibzugriff.";
       else if (relative && typeof current === "number") return {
         field, target, current, status: "ready", relative: true,
         message: "Die Kamera meldet einzelne Stufen. Ob das Ziel erreichbar ist, zeigt die Rücklesung nach jedem Schritt."
       };
-      else if (!choices.includes(target)) message = "Zielwert wird in den aktuellen Kameraoptionen nicht angeboten.";
+      else if (!choices.includes(target)) message = "Deine Kamera bietet diesen Zielwert aktuell nicht an.";
       else return {field, target, current, status: "ready"};
-      if (target !== null && snapshot.mode === profile.mode) manual.push(labels[field] + " vor Ort prüfen. " + message);
+      if (target !== null && snapshot.mode === profile.mode) manual.push("Prüfe den Wert für " + labels[field] + " am Kameradisplay.");
       return {field, target, current, status: "manual", message};
     });
     return {rows, manual};
@@ -132,7 +134,7 @@
     }
     const expected = structuredClone(expectedSnapshot);
     const {rows, manual} = preview(input, expected, scope);
-    const result = {rows, manual, status: "unchanged", stale: false, snapshot: null};
+    const result = {rows, manual, written: [], status: "unchanged", stale: false, snapshot: null};
     function stop(message, stale) {
       for (const row of rows) {
         if (row.status === "ready") row.status = "skipped";
@@ -179,6 +181,8 @@
           row.message = error.message;
           return stop(error.message, true);
         }
+        // Nur der Schreibbefehl wurde angenommen. Erst die unabhängige Rücklesung bestätigt den Zielwert.
+        result.written.push(row.field);
         row.status = "unverified";
         row.current = null;
         // Zeitversetzte Anzeigen nur erneut lesen. Pro Feld gibt es einen Auftrag an den Adapter.

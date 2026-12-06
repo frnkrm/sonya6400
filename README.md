@@ -14,7 +14,11 @@ Ein deutschsprachiger Spickzettel fürs Fotografieren mit der Sony α6400. Wähl
 
 Wähle die Nummer an der Kamera und drücke die Mitte des Einstellrads. Gleiche die Basis beim ersten Abruf mit der Anzeige am Gerät ab. Beim nächsten passenden Abruf kannst du sofort fotografieren. Eine Bildvariante zeigt die geänderten Werte. Bei einem Objektivwechsel oder einem unbekannten Wert nennt die Website die konkrete Displayprüfung. Die Bestätigung gilt lokal für die geprüfte Belegung.
 
+Von **Fotografieren** gelangst du mit einem Klick zu **Tipps & Tricks**, **Kompass** oder **Einrichtung**. Alle vier Bereiche haben eine eigene Adresse. Mit der Tastatur wechselst du zwischen den Reitern über die Pfeiltasten.
+
 **Tipps & Tricks** hilft nach der Aufnahme. Wähle das sichtbare Problem und prüfe das nächste Vergleichsbild. Der freie Kompass enthält weitere Kameraeinstellungen, neun Objektivprofile und Fotorechner. Unter **Archiv und Kartenplätze** bleiben die sieben Vorlagen aus v15 erreichbar. Die Kartenplätze M1–M4 stehen für deine eigene Belegung zur Verfügung. [Zuordnung aller Motive und Quellen](docs/research/sony-a6400-v16-pruefmatrix.md)
+
+Über **Objektive verwalten** wählst du die Objektive für deinen Kompass aus. Klicke auf **Objektivauswahl speichern**, um die Auswahl zu übernehmen. Unter **Einstellung teilen** kannst du den Link kopieren oder die **PNG-Karte speichern**. Unterstützt dein Gerät die Systemfreigabe, kannst du die Einstellung auch an eine andere App übergeben.
 
 ## Die α6400 unter Windows per USB testen
 
@@ -24,7 +28,7 @@ Beim Gerätetest mit v10 bestätigten die automatische Rücklesung und die α640
 
 ## Eine Empfehlung an die Kamera übertragen
 
-Wähle nach der Slotwahl **Im Kompass öffnen**. Du kannst dein Motiv auch direkt im Kompass zusammenstellen. Die optionale Verbindung zeigt, welche Werte für ISO, Blende und Belichtungszeit im gewählten Modus übertragen werden können. Die Rückmeldung nennt den pro Feld zurückgelesenen Wert. Fokus, Stabilisierung und weitere manuelle Schritte bleiben im Kompass sichtbar.
+Wähle nach der Slotwahl **Einstellung in den Kompass übernehmen**. Du kannst dein Motiv auch direkt im Kompass zusammenstellen. Die optionale Verbindung zeigt, welche Werte für ISO, Blende und Belichtungszeit im gewählten Modus übertragen werden können. Die Rückmeldung nennt den pro Feld zurückgelesenen Wert. Fokus, Stabilisierung und weitere manuelle Schritte bleiben im Kompass sichtbar.
 
 Öffne im Kompass **Kameraverbindung & Profil** und wähle **Empfehlung als JSON speichern**. Öffne die lokale Anwendung auf dem Rechner am USB-Kabel, wähle **Profil aus Datei laden** und verbinde deine α6400 im USB-Modus **PC-Fernbedienung**. Stelle die Verbindung in der Oberfläche auf **USB am Computer** und lies die Istwerte ein. Prüfe die Vorschau und klicke auf **Einstellungen übertragen**. Zum Ausprobieren ohne Kamera gibt es eine gekennzeichnete Simulation. Beim Test des Windows-Profils unter v12 bestätigten Kompass und Kameradisplay nach der Übertragung im Modus M alle drei Zielwerte: ISO Auto, f/3,5 und 1/125 s. [Lokale Einrichtung](docs/DEVELOPMENT.md#lokale-usb-anwendung) · [Hardwareprotokoll](docs/plans/003-kameraverbindung-und-presettransfer.md#hardwareprotokoll)
 
@@ -39,7 +43,7 @@ Zu den aufklappbaren Hilfen gehören ND-Filter, Intervallaufnahmen, Langzeitbeli
 - Statische Website mit **HTML, CSS und JavaScript**, aus Netlify nach GitHub exportiert.
 - Die Slotwahl startet in [index.html](index.html). Die zuständigen Regel- und Oberflächenmodule beschreibt die [Architektur](docs/ARCHITECTURE.md).
 - Der Browser lädt die Projektdateien direkt. Python 3 genügt für den lokalen Webserver.
-- Einstellungen bleiben lokal im Browser. Für die Wetterfunktion werden nach Standortfreigabe gerundete Koordinaten an Open-Meteo gesendet.
+- Der Browsertab merkt sich deine ausprobierte Aufnahme und Lichtwahl für Neuladen und Zurück. Deine Objektivliste, die am Gerät geprüfte Optik und bestätigte Platzwerte bleiben lokal gespeichert. Für die Lichtschätzung werden nach deiner Standortfreigabe gerundete Koordinaten an Open-Meteo gesendet.
 - Bekannte technische Befunde und noch nicht geprüfte fachliche Aussagen stehen in [STATUS](docs/STATUS.md).
 
 ## Lokal starten
@@ -60,7 +64,8 @@ Dann **[http://localhost:8080/](http://localhost:8080/)** öffnen. Datei bearbei
 
 | Datei | Wofür? |
 | --- | --- |
-| [Plan 009 · Drei interne Speicher](docs/plans/009-drei-speicherplaetze-und-tipps.md) | Aktueller Auftrag, Einrichtungswerte und verbindliche Abnahme |
+| [Verbindliche UI-Regeln](docs/UI-REGELN.md) | Checkliste für Änderungen an Bedienung, Texten, Tipps und PNG-Karte. Der Anhang dokumentiert den Ausgangsstand v16. |
+| [Plan 009 · Drei interne Speicher](docs/plans/009-drei-speicherplaetze-und-tipps.md) | Umgesetzter Auftrag für v16, Einrichtungswerte und Abnahmekriterien |
 | [Quellen- und Testmatrix v16](docs/research/sony-a6400-v16-pruefmatrix.md) | Motivzuordnung, Gerätebelege und praktische Prüfschritte |
 | [Plan 005 · Slot-Refactoring](docs/plans/005-slot-refactoring.md) | Slotbelegung, Ergebnisse und priorisierte Folgearbeiten für Web, Hardware und spätere Clients |
 | [Slotprüfung](docs/research/sony-a6400-slotpruefung.md) | Historische sieben Vorschläge aus v15 und Datenblätter aller neun Objektive |

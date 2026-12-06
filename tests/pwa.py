@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser_case import choose
+
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = re.search(r'const VERSION = "([^"]+)"', (ROOT / "sw.js").read_text())[1]
 # Diese Revision enthält den tatsächlich veröffentlichten v3-Client.
@@ -29,6 +31,7 @@ V12 = "66724917d205f1fb9574835feed96cf32b3ae6f3"
 V13 = "f9b43efed486e8b576c8db4819d9255ccae90830"
 V14 = "25a5594e375894191ae4f7c69388ac293b643008"
 V15 = "a009bc444d983ce5e47d927804f0ac6f24a821b1"
+V16 = "14bc1cef00ef96e9a4ddd1ffbf8b6018f9a34a78"
 
 
 class Deploy(SimpleHTTPRequestHandler):
@@ -152,6 +155,20 @@ class OfflineAndUpdate(unittest.TestCase):
             await outcome;
         }""")
 
+    def wait_for_controller_change(self):
+        self.tab.evaluate("""async () => {
+            const reg = await navigator.serviceWorker.ready;
+            const switched = new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("Workerwechsel ausgeblieben")), 15000);
+                navigator.serviceWorker.addEventListener("controllerchange", () => {
+                    clearTimeout(timeout);
+                    resolve();
+                }, {once: true});
+            });
+            await reg.update();
+            await switched;
+        }""")
+
     def check_offline_slot_upgrade(self, commit, version, previous_tab):
         self.serve_previous_app(commit)
         self.tab.goto(self.url)
@@ -211,18 +228,7 @@ class OfflineAndUpdate(unittest.TestCase):
 
         self.http.offline = False
         self.http.failure = None
-        page.evaluate("""async () => {
-            const reg = await navigator.serviceWorker.ready;
-            const switched = new Promise((resolve, reject) => {
-                const timeout = setTimeout(() => reject(new Error("Workerwechsel ausgeblieben")), 15000);
-                navigator.serviceWorker.addEventListener("controllerchange", () => {
-                    clearTimeout(timeout);
-                    resolve();
-                }, {once: true});
-            });
-            await reg.update();
-            await switched;
-        }""")
+        self.wait_for_controller_change()
         self.http.offline = True
         self.assertTrue(page.reload().from_service_worker)
         expect(page.locator('meta[name=app-release]')).to_have_attribute("content", RELEASE)
@@ -255,6 +261,46 @@ class OfflineAndUpdate(unittest.TestCase):
         self.assertTrue(direct.goto(self.url + "#tipps/nebel-schnee").from_service_worker)
         expect(direct.locator("#t4")).to_be_visible()
         expect(direct.locator("#t4")).to_contain_text("Nebel")
+
+    def test_v16_upgrade_recovers_from_missing_module_and_retains_open_variant(self):
+        self.serve_previous_app(V16)
+        page = self.tab
+        page.goto(self.url)
+        page.wait_for_function("!!navigator.serviceWorker.controller")
+        expect(page.locator('meta[name=app-release]')).to_have_attribute("content", "v16")
+        page.locator('#slot-picker [data-slot="2"]').click()
+        page.locator("#slot-setup > summary").click()
+        page.locator("#slot-confirm").click()
+        page.locator('input[name="variant"][value="faster"]').check()
+        expect(page.locator("#slot-steps li")).to_have_count(1)
+        snapshot = page.evaluate("localStorage.getItem('slot.v2.baseline.action')")
+        self.assertTrue(snapshot)
+        self.assertEqual(page.evaluate("location.hash"), "")
+
+        self.http.legacy = False
+        self.http.failure = "/ui-controls.js"
+        self.wait_for_failed_update()
+        self.http.offline = True
+        self.assertTrue(page.reload().from_service_worker)
+        expect(page.locator('meta[name=app-release]')).to_have_attribute("content", "v16")
+        expect(page.locator('input[name="variant"][value="faster"]')).to_be_checked()
+        expect(page.locator("#slot-steps")).to_contain_text("1/2000")
+
+        self.http.offline = False
+        self.http.failure = None
+        self.wait_for_controller_change()
+        self.http.offline = True
+        self.assertTrue(page.reload().from_service_worker)
+        expect(page.locator('meta[name=app-release]')).to_have_attribute("content", RELEASE)
+        expect(page.get_by_role("tab", selected=True)).to_have_attribute("data-t", "t2")
+        expect(page.locator('input[name="variant"][value="faster"]')).to_be_checked()
+        expect(page.locator("#slot-steps")).to_contain_text("1/2000")
+        self.assertEqual(page.evaluate("localStorage.getItem('slot.v2.baseline.action')"), snapshot)
+        page.locator('input[name="variant"][value="base"]').check()
+        expect(page.locator("#slot-status")).to_have_text("Nach dem Abruf bereit")
+        direct = self.context.new_page()
+        self.assertTrue(direct.goto(self.url + "#kompass").from_service_worker)
+        expect(direct.get_by_role("tab", selected=True)).to_have_attribute("data-t", "t1")
 
     def test_v4_client_upgrades_to_offline_transfer_view(self):
         self.serve_previous_app(V4)
@@ -313,7 +359,7 @@ class OfflineAndUpdate(unittest.TestCase):
             json={"model": "ILCE-6400", "iso": None, "rawIso": "0xCAFE1234"}
         ))
         self.tab.locator("#transfer-panel > summary").click()
-        self.tab.locator("#transfer-source").select_option("usb")
+        choose(self.tab, "transfer-source", "usb")
         self.tab.locator("#transfer-windows").click()
         expect(self.tab.locator("#transfer-status")).to_contain_text("Kamera hat geantwortet")
         expect(self.tab.locator("#transfer-status")).to_contain_text("0xCAFE1234")
@@ -332,7 +378,7 @@ class OfflineAndUpdate(unittest.TestCase):
             json={"model": "ILCE-6400", "iso": 400}
         ))
         self.tab.locator("#transfer-panel > summary").click()
-        self.tab.locator("#transfer-source").select_option("usb")
+        choose(self.tab, "transfer-source", "usb")
         self.tab.locator("#transfer-windows").click()
         expect(self.tab.locator("#transfer-status")).to_contain_text("ILCE-6400 · ISO 400")
         expect(self.tab.locator("#transfer-native-help")).to_contain_text("M und feste ISO 400")
@@ -354,8 +400,8 @@ class OfflineAndUpdate(unittest.TestCase):
             json={"model": "ILCE-6400", "field": "aperture", "value": 800, "stepBlock": "access"}
         ))
         self.tab.locator("#transfer-panel > summary").click()
-        self.tab.locator("#transfer-source").select_option("usb")
-        self.tab.get_by_label("Windows-Test").select_option("aperture")
+        choose(self.tab, "transfer-source", "usb")
+        choose(self.tab, "transfer-test", "aperture")
         self.tab.get_by_role("button", name="Blende über Windows lesen").click()
         expect(self.tab.locator("#transfer-status")).to_contain_text("Blende f/8")
         expect(self.tab.locator("#transfer-windows-step")).to_be_disabled()
@@ -371,7 +417,7 @@ class OfflineAndUpdate(unittest.TestCase):
             json={"token": "fixture", "windowsProfile": True, "windowsIso": True, "windowsExposure": True}
         ))
         self.tab.locator("#transfer-panel > summary").click()
-        self.tab.locator("#transfer-source").select_option("usb")
+        choose(self.tab, "transfer-source", "usb")
         expect(self.tab.get_by_role("button", name="Windows-Istwerte lesen")).to_be_visible()
         expect(self.tab.get_by_role("button", name="Einstellungen übertragen")).to_be_disabled()
 

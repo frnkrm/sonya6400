@@ -1,4 +1,5 @@
 """Direktlinks, Kamerakontext und Bedienbarkeit der Offline-Fotohilfe."""
+import re
 import unittest
 
 from playwright.sync_api import expect
@@ -43,9 +44,25 @@ class TipsTests(BrowserCase):
                 expect(direct.locator("#tips-back-index")).to_be_visible()
                 expect(direct.get_by_role("heading", name="Erster Versuch")).to_be_visible()
                 expect(direct.get_by_role("heading", name="Am neuen Foto prüfen")).to_be_visible()
-                more = direct.locator("#tips-content details").filter(has=direct.get_by_text("Mehr erfahren", exact=True))
+                more = direct.locator("#tips-content details").filter(has=direct.locator("summary").filter(has_text=re.compile(r"^Mehr erfahren")))
                 more.locator("summary").first.click()
                 expect(more.locator('a[href^="https://"]').first).to_be_visible()
+                direct.close()
+
+        for target, label, direction in (("zu-hell", "Helle Details fehlen", "Minus"),
+                                         ("zu-dunkel", "Weißer Schnee wirkt grau", "Plus")):
+            with self.subTest(fog_target=target):
+                direct = self.context.new_page()
+                response = direct.goto(self.url + "#tipps/nebel-schnee")
+                self.assertTrue(response.from_service_worker)
+                expect(direct.locator(".tips-action")).to_contain_text("lass die Einstellung so")
+                link = direct.get_by_role("link", name=re.compile(label))
+                expect(link).to_be_visible()
+                expect(link).to_have_attribute("href", "#tipps/" + target)
+                link.click()
+                expect(direct).to_have_url(self.url + "#tipps/" + target)
+                direct.get_by_role("combobox", name="Kameramodus", exact=True).select_option("A-auto")
+                expect(direct.locator("#tips-mode-instruction")).to_contain_text("Richtung " + direction)
                 direct.close()
 
     def test_photo_check_and_browser_history_restore_personal_variant(self):
@@ -59,7 +76,6 @@ class TipsTests(BrowserCase):
         page.locator('a[href="#tipps/person-verwischt"]:visible').first.click()
         expect(page).to_have_url(self.url + "#tipps/person-verwischt")
         expect(page.locator("#tips-title")).to_be_focused()
-        page.locator("#tips-mode-help > summary").click()
         expect(page.locator("#tips-mode")).to_have_value("M-auto")
         # MR 2 has a fixed 1/2000 s here; a faster attempt uses 1/4000 s.
         expect(page.locator("#tips-mode-instruction")).to_contain_text("1/4000")

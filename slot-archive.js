@@ -9,31 +9,31 @@
   const background = {key: "look", label: "Hintergrund", choices: [["sweet", "Mehr zeigen"], ["bokeh", "Weich zeichnen"]]};
   const slots = [
     {id: "1", name: "Alltag & Straße", medium: "internal", description: "Spaziergang und Street",
-      tip: "Bei gehenden Menschen auf die tatsächliche Zeit im Sucher achten. Am ISO-Limit kann sie länger werden.",
+      tip: "Prüfe bei gehenden Menschen die tatsächliche Zeit im Sucher. Am ISO-Limit kann sie länger werden.",
       base: {motiv: "street", licht: "tag", bew: "geh", look: "sweet"}, options: [movement, background]},
     {id: "2", name: "Porträt & Mode", medium: "internal", description: "Menschen, Posen und Outfits",
-      tip: "Auf das nähere Auge fokussieren. Für ein ganzes Outfit „Ganzes Outfit“ wählen.",
+      tip: "Fokussiere auf das nähere Auge. Wähle für eine Ganzkörperaufnahme „Ganzes Outfit“.",
       base: {motiv: "portrait", licht: "tag", bew: "steh", look: "bokeh"},
       options: [movement, {key: "look", label: "Bildziel", choices: [["bokeh", "Gesicht freistellen"], ["sweet", "Ganzes Outfit"]]}]},
     {id: "3", name: "Porträt bei wenig Licht", medium: "internal", description: "Innenraum und Nacht",
-      tip: "Das Gesicht zur nächsten Lichtquelle drehen. Bei Streifen unter LED-Licht die lautlose Aufnahme ausschalten.",
+      tip: "Dreh das Gesicht zur nächsten Lichtquelle. Schalte bei Streifen unter LED-Licht die lautlose Aufnahme aus.",
       base: {motiv: "portrait", licht: "daemm", bew: "steh", look: "bokeh"},
       options: [movement, {key: "licht", label: "Licht", choices: [["daemm", "Raumlicht"], ["nacht", "Nacht"]]}]},
     {id: "M1", name: "Gruppe", medium: "card", description: "Mehrere Gesichter scharf abbilden",
-      tip: "Alle möglichst gleich weit von der Kamera entfernt aufstellen. Danach die Gesichter vorne und hinten im Foto vergrößern.",
+      tip: "Stell alle möglichst gleich weit von der Kamera entfernt auf. Vergrößere die Gesichter vorne und hinten im Foto.",
       base: {motiv: "gruppe", licht: "tag", bew: "steh", look: "sweet"},
       options: [movement, {key: "licht", label: "Licht", choices: [["tag", "Hell"], ["daemm", "Wenig Licht"]]}]},
     {id: "M2", name: "Neon & Stadt bei Nacht", medium: "card", description: "Lichter aus der Hand",
-      tip: "Helle Schriftzüge im Probebild prüfen. Verlieren sie ihre Farbe, die Belichtung etwas reduzieren.",
+      tip: "Prüfe helle Schriftzüge im Probebild. Nimm das nächste Foto etwas dunkler auf, wenn die Schrift ihre Farbe verliert.",
       base: {motiv: "city", licht: "nacht", bew: "geh", look: "bokeh"},
       options: [{key: "bew", label: "Bewegung", choices: [["geh", "Langsam"], ["act", "Schnell"]]}]},
     {id: "M3", name: "Landschaft & Details", medium: "card", description: "Auch für Architektur und Produkte",
-      tip: "Die nächste und fernste wichtige Kante im Foto vergrößern. Wackelt die Kamera beim Auslösen auf dem Stativ, den 2-s-Selbstauslöser nutzen.",
+      tip: "Vergrößere die nächste und die fernste wichtige Kante im Foto. Wackelt das Stativ beim Auslösen, nutze den Selbstauslöser mit 2 s.",
       base: {motiv: "landscape", licht: "tag", bew: "steh", look: "sweet"},
       options: [{key: "depth", label: "Schärfebereich", choices: [["far", "Eine Entfernung"], ["near", "Nah bis fern"]]},
         {key: "support", label: "Kamera", choices: [["hand", "Aus der Hand"], ["tripod", "Auf dem Stativ"]]}]},
     {id: "M4", name: "Sport & Action", medium: "card", description: "Schnelle Bewegung einfrieren",
-      tip: "Das Motiv mitziehen. Bei wenig Licht bietet 1/500 s mehr Spielraum, schnelle Hände und Füße können verwischen.",
+      tip: "Zieh die Kamera mit dem Motiv mit. Bei wenig Licht bietet 1/500 s mehr Spielraum. Schnelle Hände und Füße können verwischen.",
       base: {motiv: "street", licht: "tag", bew: "act", look: "bokeh"},
       options: [{key: "licht", label: "Licht", choices: [["tag", "Hell"], ["daemm", "Wenig Licht"]]}]}
   ];
@@ -93,7 +93,7 @@
     } else {
       row("iso", "ISO", iso.value);
     }
-    if (r.evn !== null) row("ev", "Belichtungskorrektur", r.evn, (r.evn > 0 ? "+" : "") + String(r.evn).replace(".", ",") + " EV");
+    if (r.evn !== null) row("ev", "Belichtungskorrektur", r.evn, (r.evn > 0 ? "+" : "") + String(r.evn).replace(".", ",").replace("-", "−") + " EV");
     row("focus", "Fokusmodus", r.focus);
     row("field", "Fokusfeld", r.fieldId, r.field);
     if (["trackingSpotM", "trackingZone"].includes(r.fieldId)) row("subject", "Motiverkennung", "human", "Mensch");
@@ -154,8 +154,8 @@
         else steps.push(row);
       }
     }
-    recommendation.steps = [...steps.map(row => row.label + " auf " + row.value + " stellen."),
-      ...checks.map(row => row.label + " am Display prüfen, Ziel " + row.value + ".")];
+    recommendation.steps = [...steps.map(row => "Stell „" + row.label + "“ auf " + row.value + "."),
+      ...checks.map(row => "Vergleiche „" + row.label + "“ am Display mit " + row.value + ".")];
     return {archived: true, slot, intent: "v15-" + id, selection, recommendation, defaults, baseline, settings,
       targetBaseline, targetSettings, steps, checks, confirmed: Boolean(saved)};
   }

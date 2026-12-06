@@ -1,6 +1,6 @@
 # Entwicklung und Veröffentlichung
 
-Arbeitsfassung v16. Historische Protokolle enthalten die jeweiligen Prüfversionen.
+Arbeitsfassung v17. Historische Protokolle enthalten die jeweiligen Prüfversionen.
 
 Zurück zum [Überblick](../README.md) · [Architektur](ARCHITECTURE.md) · [Befunde](STATUS.md) · [Roadmap](ROADMAP.md)
 
@@ -44,7 +44,7 @@ node --test tests/*.test.js
 python3 -m unittest discover -s tests -p '*.py' -v
 ```
 
-Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Die in [pwa.py](../tests/pwa.py) benannten historischen Git-Objekte müssen lokal verfügbar sein. Dazu gehören v12 (`66724917d205f1fb9574835feed96cf32b3ae6f3`), v13 (`f9b43efed486e8b576c8db4819d9255ccae90830`), v14 (`25a5594e375894191ae4f7c69388ac293b643008`) und ein bestehender v15-Client. Bei einer flachen Kopie die Historie bis zum ältesten Prüffall v3 ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
+Die Browsertests nutzen einen lokalen Server und isolierte Browserprofile. Die in [pwa.py](../tests/pwa.py) benannten historischen Git-Objekte müssen lokal verfügbar sein. Dazu gehören v12 (`66724917d205f1fb9574835feed96cf32b3ae6f3`), v13 (`f9b43efed486e8b576c8db4819d9255ccae90830`), v14 (`25a5594e375894191ae4f7c69388ac293b643008`), ein bestehender v15-Client und v16 (`14bc1cef00ef96e9a4ddd1ffbf8b6018f9a34a78`). Bei einer flachen Kopie die Historie bis zum ältesten Prüffall v3 ergänzen. Die geprüfte Cloud-Umgebung verwendet Node 24.22.3, Python 3.12, Playwright 1.62.0 und Chromium 156. Die PWA-Prüfung nutzt die DevTools-Kommandos `PWA.install` und `PWA.launch` des vollständigen Chromium-Browsers. `CHROMIUM_PATH` kann auf dessen Programmdatei zeigen.
 
 Auf einem Entwicklungsrechner ohne Playwright kann eine virtuelle Python-Umgebung außerhalb des Repositorys verwendet werden:
 
@@ -57,6 +57,17 @@ export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwrig
 ```
 
 Die [Architekturübersicht](ARCHITECTURE.md) ordnet Funktionen ihren Quelldateien zu. Zu Änderungen an Kamera- oder Objektivdaten gehören der Abgleich mit der [Fachreferenz](research/sony-a6400-kamera-objektive.md) und die betroffenen Kriterien in [Plan 002](plans/002-landschaft-und-kamerafunktionen.md).
+
+## Bedienung gezielt prüfen
+
+Lies vor Änderungen an sichtbaren Inhalten die [UI-Regeln](UI-REGELN.md) und verwende die Checkliste in der [PR-Vorlage](../.github/pull_request_template.md). Das gilt auch für Fehlertexte, Tipps und PNG-Ausgaben.
+
+```bash
+python3 -m unittest discover -s tests -p 'ui_rules.py' -v
+python3 -m unittest discover -s tests -p 'pwa.py' -v
+```
+
+Die [Bedienfälle](../tests/ui_rules.py) prüfen unter anderem Reiter und Radio-Chips mit Tastatur, sichtbare Feldfehler, die bewusste Übernahme der Objektivauswahl und die Freigabe über Zwischenablage oder Systemdialog. Die [PWA-Fälle](../tests/pwa.py) laden auch einen v16-Client mit bestätigter MR-2-Basis und offener 1/2000-s-Variante. Eine fehlende Pflichtdatei muss die alte Fassung offline benutzbar lassen. Nach vollständigem Download müssen dieselbe Basis und Variante beim Neuladen in v17 erscheinen.
 
 ## Arbeitsablauf
 
@@ -109,14 +120,14 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 - [ ] Von der bestätigten Basis eine Variante auswählen und zurückwechseln. Die Basis bleibt erhalten. Bei MR 3 Stativ mit Tamron beziehungsweise Sigma nur wirksame Änderungen zählen.
 - [ ] Frühere Nummer 2 (Porträt) und M4 (Sport) per altem Link öffnen. Neue MR 2 und ein geteilter Link im frischen Browser brauchen einen eigenen Abgleich. Blockierten Speicher, fremde Optik, Kartenwechsel und alte Checklisten getrennt prüfen.
 - [ ] Slot, freier Kompass, PNG und exportiertes JSON auf Zeitart und Objektivgrenze vergleichen. Ein v1-Teilprofil für die Standard-Schwelle muss die manuelle Einstellung ausdrücklich benennen.
-- [ ] Tipps direkt und über das gewählte Motiv öffnen. Mit der Zurück-Funktion muss dieselbe Aufnahme wieder erscheinen. Offline-Neustart sowie fehlgeschlagenes und erfolgreiches Update von v15 prüfen.
+- [ ] Tipps direkt und über das gewählte Motiv öffnen. Mit der Zurück-Funktion muss dieselbe Aufnahme wieder erscheinen. Offline-Neustart sowie fehlgeschlagene und erfolgreiche Updates aus v15 und v16 prüfen.
 - [ ] Motiv, Licht, Bewegung, Look und Objektiv einzeln ändern; keine JavaScript-Fehler oder leeren Werte.
 - [ ] Besonders prüfen: dunkles Gruppenfoto, bewegte Personen, City/Sweetspot als Stativmodus und lichtschwaches Teleobjektiv.
 - [ ] Werte in Hauptansicht, Schrittfolge und geteiltem Bild stimmen überein.
 
 ### Gespeicherte Einstellungen
 
-- [ ] Bag bearbeiten; mindestens ein Objektiv bleibt ausgewählt.
+- [ ] Objektivauswahl ändern und den Dialog mit Escape schließen. Bei erneutem Öffnen gilt die bisherige Auswahl. Eine leere Auswahl erklärt den fehlenden Eintrag. Erst „Objektivauswahl speichern“ übernimmt die Änderung.
 - [ ] Das aktuell verwendete Objektiv ausblenden; die App wechselt nachvollziehbar zu einem verfügbaren Objektiv.
 - [ ] Auswahl, frühere Haken und bestätigte Basis je Slot nach Neuladen prüfen. Das Aufheben einer Bestätigung betrifft nur diesen Slot.
 - [ ] In einem getrennten Testprofil blockierten Speicher und ungültige gespeicherte Auswahlwerte testen.
@@ -127,8 +138,8 @@ Diese Punkte beschreiben Prüfziele. Sie sind kein Nachweis, dass bereits alle T
 - [ ] Link kopieren und in einem frischen Tab öffnen; alle fünf Auswahlwerte übernehmen.
 - [ ] Link mit einem Objektiv außerhalb des bisherigen Bags prüfen.
 - [ ] Ungültiger Link verursacht keinen Absturz.
-- [ ] PNG speichern; Motiv, Objektiv und Werte prüfen. Native Teilen-Funktion auf einem unterstützten Mobilgerät separat prüfen.
-- [ ] App-, Bag- und Teilen-Dialog mit Tastatur bedienen: Fokus sichtbar, Tab/Shift+Tab bleiben im Dialog, Escape schließt, Fokus kehrt zum Auslöser zurück.
+- [ ] Den PNG-Download ausdrücklich anklicken und Motiv, Objektiv und Zahlenformat prüfen. Ist die Zwischenablage gesperrt, muss ein markierbarer Link erscheinen. Bei Abbruch der Systemfreigabe darf kein Download starten. Die Übergabe an eine echte App auf einem unterstützten Mobilgerät separat prüfen.
+- [ ] Objektiv- und Teilendialog mit der Tastatur bedienen. Beim Öffnen springt der sichtbare Fokus hinein. Tab und Umschalt+Tab bleiben im Dialog. Escape schließt ihn und gibt dem Auslöser den Fokus zurück. Die Installationshilfe unter Einrichtung mit der Tastatur aufklappen.
 
 ### Wetter und Offline-Betrieb
 
