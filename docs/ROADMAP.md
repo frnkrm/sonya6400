@@ -1,9 +1,10 @@
 # Roadmap
 
-Stand 6. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
+Stand 7. Dezember 2026. Die Pläne ordnen jede Anforderung ihrer Abnahme zu. Ergebnisse der veröffentlichten und der lokal geprüften Version lassen sich über den [Projektstand](STATUS.md) unterscheiden.
 
 | Paket | Umfang | Nachweise |
 | --- | --- | --- |
+| Drei interne Speicherplätze und Tipps & Tricks · Entwurf | Der Vorschlag bündelt die Motive in „Menschen & Alltag“, „Schnelle Bewegung“ und „Ruhende Motive“. M1 bis M4 bleiben für die persönliche Belegung frei. Die Tipps setzen beim sichtbaren Problem im Foto an. | [Entwicklungs-Prompt · Plan 009](plans/009-drei-speicherplaetze-und-tipps.md) · [Eingereichter Recherchebericht](research/sony-a6400-recherchebericht-plan-009.md) |
 | Sechs Speicherplätze und Tipps & Tricks · Entwurf | Die Vorlage sieht sechs Plätze mit je höchstens zwei Optionen vor. Landschaft wird im Kompass aufgerufen. Zehn Hilfekarten setzen beim sichtbaren Bildproblem an. | [Plan 008](plans/008-speicherplaetze-und-tipps.md) |
 | Vier Slotprofile und Tipps & Tricks · Entwurf | Eingereichter Entwicklungsauftrag für die spätere Umsetzung. Die Zuordnung des internen Platzes 3 ist in der Vorlage offen. | [Plan 007 im Wortlaut](plans/007-vier-slot-profile-und-tipps.md) |
 | Aufnahmeprofile · geplant | Zuerst M3 bei Nebel und Gegenlicht prüfen, danach Trefferquote und Handgriffe aller sieben Slots anhand von Vergleichsaufnahmen bewerten | [Plan 006 mit Prüfablauf und Abnahmekriterien](plans/006-aufnahmeprofile-und-belichtung.md) |
