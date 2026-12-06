@@ -8,6 +8,7 @@ Diese Hinweise gelten für das gesamte Projekt. Konkrete aktuelle Nutzeraufträg
 2. Die betroffenen Quelldateien im aktuellen Branch prüfen; Dokumentation kann hinter dem Code liegen.
 3. Passende Punkte in [ROADMAP](docs/ROADMAP.md), [Plan 001](docs/plans/001-stabilisierung.md), [Plan 002](docs/plans/002-landschaft-und-kamerafunktionen.md), [Plan 003](docs/plans/003-kameraverbindung-und-presettransfer.md) und [Plan 005](docs/plans/005-slot-refactoring.md) beachten. Bereits abgenommene Arbeit anhand des aktuellen Codes erhalten; nicht erneut aufbauen.
 4. Nur den beauftragten Umfang umsetzen. Ein dokumentierter Vorschlag ist kein Auftrag zur sofortigen Implementierung.
+5. Bei jeder Änderung an nutzersichtbaren Inhalten (Oberfläche, Texte, Hilfe, PNG-Karte, Fehlermeldungen) docs/UI-REGELN.md lesen und einhalten. Eine konkrete Nutzeranweisung hat Vorrang. Abweichungen werden im Abschlussbericht begründet.
 
 ## Technischer Rahmen
 
@@ -30,6 +31,7 @@ Diese Hinweise gelten für das gesamte Projekt. Konkrete aktuelle Nutzeraufträg
 
 ## Fachliche Inhalte und Oberfläche
 
+- Für nutzersichtbare Inhalte gelten die [UI-Regeln](docs/UI-REGELN.md).
 - Kameraspezifikationen, Menüwege und Objektivgrenzen anhand passender primärer Herstellerquellen verifizieren; Quellen in der Dokumentation festhalten.
 - Bei Kamera- und Objektivänderungen die [Fachreferenz](docs/research/sony-a6400-kamera-objektive.md) und die zugehörigen Abnahmekriterien K-01 bis K-26 verwenden. Die Kennungen bei späteren Teilumsetzungen erhalten; geplante Funktionen nicht als vorhanden darstellen.
 - Vorhandene Aussagen und heuristische Empfehlungen nicht als unabhängig bestätigte Fakten darstellen.
